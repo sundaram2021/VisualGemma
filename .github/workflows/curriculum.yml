@@ -38,10 +38,17 @@ jobs:
         run: |
           python3 judge_curriculum.py --candidates build/curriculum/candidates.jsonl \
             --render-dir build/evidence/render --out build/evidence/judge
+      - name: Adjudicate judge disagreements with a second judge
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 adjudicate.py --candidates build/curriculum/candidates.jsonl \
+            --render-dir build/evidence/render --reviews build/evidence/judge/reviews.jsonl \
+            --out build/evidence/adjudicated
       - name: Export only examples that passed render and review
         run: |
           python3 pipeline.py --candidates build/curriculum/candidates.jsonl \
-            --renders build/evidence/render/renders.jsonl --reviews build/evidence/judge/reviews.jsonl --out build/export
+            --renders build/evidence/render/renders.jsonl --reviews build/evidence/adjudicated/reviews-merged.jsonl --out build/export
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:
@@ -51,6 +58,7 @@ jobs:
             build/evidence/render/renders.jsonl
             build/evidence/render/**/contact.jpg
             build/evidence/judge/
+            build/evidence/adjudicated/
             build/export/
           if-no-files-found: error
           retention-days: 30

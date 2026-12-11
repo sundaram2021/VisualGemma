@@ -119,6 +119,7 @@ def generate(root, output, model, limit, dry_run):
                 "brief_id": brief["id"],
                 "teacher_model": returned_model,
                 "prompt": brief["prompt"],
+                "checks": brief["checks"],
                 "target_seconds": 15,
                 **{field: result.get(field) for field in ("scene", "narration", "code")},
             }
@@ -133,7 +134,7 @@ def generate(root, output, model, limit, dry_run):
     write_jsonl(output / "candidates.jsonl", rows)
     write_jsonl(output / "failures.jsonl", failures)
     print(json.dumps({"requested": len(batch), "staged": len(rows), "failed": len(failures)}, indent=2))
-    return int(bool(failures))
+    return int(not rows)  # partial batches are usable evidence; empty is a failed run
 
 
 def main():
@@ -141,7 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("build/nebius-pilot"))
     parser.add_argument("--model", default=MODEL)
-    parser.add_argument("--limit", type=int, choices=range(1, 5), default=4)
+    parser.add_argument("--limit", type=int, choices=range(1, 25), default=4)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
