@@ -1,0 +1,139 @@
+"""Review source and four sampled video frames with a Nebius vision model."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import base64
+import json
+import os
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from generate import ENDPOINT
+from pipeline import digest, index, read_jsonl, write_jsonl
+
+FIELDS = ("correctness", "layout", "pedagogy", "narration_alignment")
+MODELS = (
+    "Qwen/Qwen3.5-397B-A17B",
+    "moonshotai/Kimi-K2.6",
+    "google/gemma-3-27b-it",
+    "openbmb/MiniCPM-V-4_5",
+    "Qwen/Qwen2.5-VL-72B-Instruct",
+)
+RUBRIC = """Review a short educational animation for inclusion in a training set.
+The image is a 2-by-2 grid of frames in chronological reading order. Use both image and source.
+Review correctness against the prompt and reference checks. Check that visual states and answer match.
+Review layout for readable, unclipped, non-overlapping elements in stable frames. Ignore partial opacity during transitions.
+Review pedagogy for a readable sequence of instructional states. Review narration_alignment for whether the spoken script describes the visual events in their order or accurately summarizes them. Estimate reading pace for the clip duration.
+Return exactly one JSON object: correctness, layout, pedagogy, narration_alignment as booleans, and notes as a short string explaining any concrete failure. No code fences. When uncertain about a required answer, mark correctness false.
+"""
+
+
+def request_review(model, key, row, receipt, image):
+    data = json.dumps({
+        "prompt": row["prompt"], "narration": row["narration"], "code": row["code"],
+        "reference_checks": row.get("checks", []), "duration_seconds": receipt["duration_seconds"],
+    }, ensure_ascii=False)
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": RUBRIC},
+            {"role": "user", "content": [
+                {"type": "text", "text": data},
+                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(image).decode()}},
+            ]},
+        ],
+        "temperature": 0.1,
+        "max_tokens": 4096,
+    }
+    if model.startswith("Qwen/Qwen3.5"):
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
+    request = Request(ENDPOINT, data=json.dumps(payload).encode(), method="POST",
+                      headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urlopen(request, timeout=90) as response:
+            result = json.loads(response.read(500_000))
+        content = result["choices"][0]["message"]["content"]
+        if not isinstance(content, str):
+            raise ValueError("no judge reply")
+        content = content.strip().removeprefix("```json").removesuffix("```").strip()
+        judgment = json.loads(content)
+        if not isinstance(judgment, dict) or any(type(judgment.get(field)) is not bool for field in FIELDS):
+            raise ValueError("judge reply has missing or invalid verdicts")
+        if not isinstance(judgment.get("notes"), str):
+            raise ValueError("judge reply has no notes")
+        return {field: judgment[field] for field in (*FIELDS, "notes")}
+    except HTTPError as error:
+        raise ValueError(f"Nebius review HTTP {error.code}") from None
+    except (URLError, TimeoutError, KeyError, IndexError, TypeError, json.JSONDecodeError):
+        raise ValueError("invalid or incomplete Nebius review") from None
+
+
+def available_models(key):
+    request = Request(ENDPOINT.rsplit("/", 2)[0] + "/models", headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            ids = {item["id"] for item in json.load(response)["data"]}
+        return [model for model in MODELS if model in ids] or list(MODELS)
+    except (OSError, ValueError, KeyError, TypeError):
+        return list(MODELS)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidates", type=Path, required=True)
+    parser.add_argument("--render-dir", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    key = os.environ.get("NEBIUS_API_KEY")
+    if not key:
+        parser.error("NEBIUS_API_KEY is required")
+    rows = index(read_jsonl(args.candidates), "id")
+    renders = index(read_jsonl(args.render_dir / "renders.jsonl"), "id")
+    ready = [row for row in rows.values() if renders[row["id"]]["success"] is True]
+    args.out.mkdir(parents=True, exist_ok=False)
+    if not ready:
+        parser.error("no usable renders")
+    anchor = rows["coin-relative-frequency"]
+    receipt = renders[anchor["id"]]
+    image = (args.render_dir / anchor["id"] / "contact.jpg").read_bytes()
+    wrong = dict(anchor, narration="After four flips there are zero heads. After eight flips there are seven heads.")
+    controls = {}
+    for model in available_models(key):
+        try:
+            positive = request_review(model, key, anchor, receipt, image)
+            negative = request_review(model, key, wrong, receipt, image)
+            controls[model] = {"positive": positive, "negative": negative}
+            if positive["correctness"] and positive["narration_alignment"] and not (
+                negative["correctness"] and negative["narration_alignment"]
+            ):
+                break
+        except ValueError as error:
+            controls[model] = {"error": str(error)}
+    else:
+        (args.out / "controls.json").write_text(json.dumps(controls, indent=2))
+        parser.error("no Nebius vision judge passed the controls")
+    (args.out / "controls.json").write_text(json.dumps(controls, indent=2))
+    print(f"Calibrated judge: {model}", flush=True)
+
+    def review(row):
+        render = renders[row["id"]]
+        metadata = {"id": row["id"], "fingerprint": digest(row), "video_sha256": render["video_sha256"],
+                    "judge_model": model, "evidence": "source, narration and four frames"}
+        image_data = (args.render_dir / row["id"] / "contact.jpg").read_bytes()
+        try:
+            verdict = request_review(model, key, row, render, image_data)
+            return {**metadata, **verdict}
+        except ValueError as error:
+            return {**metadata, "error": str(error)}
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(review, ready))
+    valid = [row for row in results if "error" not in row]
+    write_jsonl(args.out / "reviews.jsonl", valid)
+    write_jsonl(args.out / "review-errors.jsonl", [row for row in results if "error" in row])
+    print(json.dumps({"judge_model": model, "reviewed": len(valid), "errors": len(results) - len(valid),
+                      "all_checks_passed": sum(all(row[field] for field in FIELDS) for row in valid)}))
+
+
+if __name__ == "__main__":
+    main()

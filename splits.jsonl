@@ -6,3 +6,7 @@
 {"family":"linear-least-squares","split":"eval"}
 {"family":"linked-list-reversal","split":"eval"}
 {"family":"conditional-probability","split":"eval"}
+{"family":"insertion-sort","split":"train"}
+{"family":"queue-fifo","split":"train"}
+{"family":"matrix-transform","split":"train"}
+{"family":"arithmetic-mean","split":"train"}

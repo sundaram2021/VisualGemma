@@ -1,0 +1,53 @@
+name: Render and review VisualGemma curriculum
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [runs/curriculum-v0]
+    paths: ['.github/workflows/curriculum.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build deterministic curriculum
+        run: python3 build_curriculum.py --out build/curriculum
+      - name: Render original scenes in an offline container
+        run: |
+          mkdir -p build/evidence
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 10g --cpus 6 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "${{ github.workspace }}:/project:ro" -v "${{ github.workspace }}/build/evidence:/output" \
+            --entrypoint python manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660 \
+            /project/render_curriculum.py --candidates /project/build/curriculum/candidates.jsonl --out /output/render --workers 4 \
+            > build/evidence/render.log 2>&1 || { tail -80 build/evidence/render.log; exit 1; }
+          tail -1 build/evidence/render.log
+      - name: Review rendered frames with Nebius
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 judge_curriculum.py --candidates build/curriculum/candidates.jsonl \
+            --render-dir build/evidence/render --out build/evidence/judge
+      - name: Export only examples that passed render and review
+        run: |
+          python3 pipeline.py --candidates build/curriculum/candidates.jsonl \
+            --renders build/evidence/render/renders.jsonl --reviews build/evidence/judge/reviews.jsonl --out build/export
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: curriculum-audit
+          path: |
+            build/curriculum/candidates.jsonl
+            build/evidence/render/renders.jsonl
+            build/evidence/judge/
+            build/export/
+          if-no-files-found: error
+          retention-days: 30

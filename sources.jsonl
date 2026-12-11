@@ -3,3 +3,4 @@
 {"source_id":"prism","status":"eval-only","url":"https://huggingface.co/datasets/posprivacy/PRISM","license":"Apache-2.0 (dataset card)","reason":"Upstream test split. Candidate for separate evaluation after checking coverage and provenance."}
 {"source_id":"nl2manim","status":"pending","url":"https://huggingface.co/datasets/Diwanshuydv/NL2MANIM_Dataset","reason":"The public dataset card explicitly reports that its license is unspecified."}
 {"source_id":"nebius-pilot","status":"pending","provenance":"Original VisualGemma briefs grounded in factual references collected with Firecrawl; generated code and narration come from the recorded Token Factory model.","reason":"Confirm the selected model and provider output-use terms before promoting generated rows."}
+{"source_id":"original-curriculum","status":"approved","provenance":"Original programmatic lessons and reference answer traces written for VisualGemma. No imported dataset rows or teacher-written code."}
