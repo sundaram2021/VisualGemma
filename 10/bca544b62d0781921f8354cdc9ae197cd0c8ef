@@ -1,0 +1,20 @@
+tests/test_quality_gates.py
+  s_81ba8fadf25db5::t_b3d37a11d79871 142
+  s_81ba8fadf25db5::t_edfa6587f03938 126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "10bca544b62d0781921f8354cdc9ae197cd0c8ef",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
