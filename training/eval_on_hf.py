@@ -14,7 +14,7 @@ from pathlib import Path
 
 MODEL = "google/gemma-4-E4B-it"
 MODEL_REVISION = "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"  # keep in sync with train_visualgemma.py
-ADAPTER = "sundaram2021/visualgemma-gemma4-e4b-lora"
+ADAPTER = os.environ.get("VG_ADAPTER_REPO", "sundaram2021/visualgemma-gemma4-e4b-lora")
 EVAL_DATASET = "sundaram2021/visualgemma-eval-v0"
 
 
@@ -56,7 +56,11 @@ def main():
     base = AutoModelForCausalLM.from_pretrained(
         model_path, torch_dtype=torch.bfloat16, device_map="auto")
     all_rows = generate_arm(base, tokenizer, benchmark, "base")
-    if os.environ.get("VG_ADAPTER") == "1":
+    # VG_ADAPTER_REPO (or a repo-like VG_ADAPTER value from the launcher) enables the adapter arm.
+    adapter_env = os.environ.get("VG_ADAPTER_REPO") or os.environ.get("VG_ADAPTER", "")
+    if adapter_env:
+        if "/" in adapter_env:
+            globals()["ADAPTER"] = adapter_env
         adapter_path = snapshot_download(ADAPTER, revision=adapter_revision, token=token)
         adapted = PeftModel.from_pretrained(base, adapter_path)
         all_rows += generate_arm(adapted, tokenizer, benchmark, "adapter")
@@ -65,7 +69,9 @@ def main():
     print(f"EVAL_GENERATIONS_SAVED rows={len(all_rows)}", flush=True)
     if os.environ.get("VG_UPLOAD") == "1":
         from huggingface_hub import CommitOperationAdd, HfApi
-        HfApi(token=token).create_commit(
+        api = HfApi(token=token)
+        api.create_repo(EVAL_DATASET, repo_type="dataset", private=True, exist_ok=True)
+        api.create_commit(
             repo_id=EVAL_DATASET, repo_type="dataset",
             operations=[CommitOperationAdd(path_in_repo="generations.jsonl", path_or_fileobj=out_path)],
             commit_message="Base vs adapter held-out generations (greedy, first attempt)")

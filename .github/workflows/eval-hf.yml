@@ -1,0 +1,41 @@
+name: Eval generations on HF Jobs (base vs adapter)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_revision:
+        description: "Frozen dataset revision (benchmark source)"
+        required: true
+      adapter_revision:
+        description: "Adapter revision (sha) to evaluate"
+        required: true
+      adapter_repo:
+        default: "sundaram2021/visualgemma-gemma4-e4b-lora-v1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Launch and follow HF eval-generation job
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is not set."
+            exit 1
+          fi
+          pip install --quiet "huggingface_hub>=0.30"
+          python3 training/launch_hf_job.py \
+            --bootstrap training/bootstrap_eval.sh \
+            --dataset "sundaram2021/visualgemma-sft-v1" \
+            --revision "${{ inputs.dataset_revision }}" \
+            --adapter "${{ inputs.adapter_repo }}" --adapter-revision "${{ inputs.adapter_revision }}" \
+            --verify-repo "sundaram2021/visualgemma-eval-v0" --verify-type dataset

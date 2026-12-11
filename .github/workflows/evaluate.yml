@@ -14,10 +14,26 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Require committed generations from the HF Jobs run
+      - name: Fetch generations from HF eval dataset if not committed
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ ! -f eval/generations.jsonl ]; then
-            echo "::error::eval/generations.jsonl missing. Run training/eval_on_hf.py on HF Jobs, download generations.jsonl, commit it here."
+            pip install --quiet "huggingface_hub>=0.30"
+            mkdir -p eval
+            python3 - <<'PY'
+            import os, shutil
+            from huggingface_hub import hf_hub_download
+            path = hf_hub_download("sundaram2021/visualgemma-eval-v0", "generations.jsonl",
+                                   repo_type="dataset", token=os.environ.get("HF_TOKEN") or None)
+            shutil.copy(path, "eval/generations.jsonl")
+            print("fetched generations.jsonl from HF eval dataset")
+            PY
+          fi
+      - name: Require generations from the HF Jobs run
+        run: |
+          if [ ! -f eval/generations.jsonl ]; then
+            echo "::error::eval/generations.jsonl missing. Run the Eval generations workflow first."
             exit 1
           fi
           python3 evaluate.py --check-generations eval/generations.jsonl --out build/eval-check

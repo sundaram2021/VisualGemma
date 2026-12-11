@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--dataset", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--adapter", required=True)
+    parser.add_argument("--adapter-revision", default="")
     parser.add_argument("--verify-repo", default=None,
                         help="HF repo that must exist after the job (adapter or dataset)")
     parser.add_argument("--verify-type", default="model", choices=["model", "dataset"])
@@ -57,7 +58,8 @@ def main():
         image=image,
         command=["bash", "-c", bootstrap],
         env={"VG_DATASET": args.dataset, "VG_DATA_REVISION": args.revision,
-             "VG_ADAPTER": args.adapter},
+             "VG_ADAPTER": args.adapter, "VG_ADAPTER_REVISION": args.adapter_revision,
+             "VG_UPLOAD": "1"},
         secrets={"HF_TOKEN": token},
         flavor=flavor,
         timeout=7200,
