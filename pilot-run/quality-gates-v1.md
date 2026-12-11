@@ -59,6 +59,29 @@ dispatch the `evaluate` workflow.
 adapter (20-step LoRA pilot) still has no benchmark numbers; claims wait for
 the HF Jobs generation + evaluate workflow run.
 
+## First run under the new gates (84 candidates)
+
+GitHub Actions run 48851341732 rendered all 84 candidates offline (including
+the 16 new circle-template rows), calibrated `google/gemma-3-27b-it` on both
+anchors (it remains the first available model that passes; the two earlier
+candidates in the list errored/were unavailable), and exported:
+
+| Status | Rows |
+| --- | ---: |
+| accepted | 34 |
+| template_quota | 15 |
+| judge_disagreement | 34 |
+| review_failed | 1 |
+| deterministic_failed | 0 |
+
+Binary search remains judge-starved (1 accepted, 11 disagreements). The
+deterministic gate proves the traces/captions/narration are correct, but
+pixels are only sampled frames — whether those scenes are genuinely unclear
+or the judge is still sampling transitions cannot be settled from booleans
+alone. Those rows stay quarantined (not trained on) until a human audits the
+contact sheets, which are now included in the workflow artifact. The judge
+was deliberately **not** loosened to raise the pass rate.
+
 ## Tests
 
 `tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;

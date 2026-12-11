@@ -49,6 +49,7 @@ jobs:
           path: |
             build/curriculum/candidates.jsonl
             build/evidence/render/renders.jsonl
+            build/evidence/render/**/contact.jpg
             build/evidence/judge/
             build/export/
           if-no-files-found: error
