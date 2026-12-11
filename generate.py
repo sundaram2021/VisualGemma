@@ -1,5 +1,6 @@
 """Generate a bounded batch of Manim candidates without executing their code."""
 import argparse
+import ast
 import json
 import os
 from pathlib import Path
@@ -18,9 +19,11 @@ SYSTEM_PROMPT = """Write one original educational animation for Manim Community 
 Return only a JSON object with string fields scene, narration and code.
 The scene name must be a Python class defined in code and derived from Scene.
 Use self-contained Manim code with no external assets, network or file I/O.
-Use Text for labels. Keep the clip close to 15 seconds using explicit timings.
-Write a short narration script whose explanation follows the visual events.
-Use the supplied brief, facts and expected results. Keep labels readable.
+Use Text for labels and fractions. Use coordinate-system conversions for plotted points.
+Use explicit run_time and wait values, with total scene duration close to 15 seconds.
+Write at most 42 words of narration. Follow the visual events in order.
+Check all numbers and state transitions against the brief before returning the JSON.
+When an object persists across actions, keep it visible instead of recreating its state.
 """
 
 
@@ -65,6 +68,16 @@ def request_scene(model, api_key, brief, facts):
         return scene, payload.get("model") or model
     except (KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError):
         raise ValueError("Nebius response did not contain a scene JSON object") from None
+
+
+def check_generated_details(row):
+    if len(row["narration"].split()) > 42:
+        raise ValueError("narration_exceeds_42_words")
+    tree = ast.parse(row["code"])
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if any(ord(char) < 32 and char not in "\n\t" for char in node.value):
+                raise ValueError("control_character_in_python_string")
 
 
 def load_batch(root, limit):
@@ -113,6 +126,7 @@ def generate(root, output, model, limit, dry_run):
             status, _ = check_candidate(row, splits, {SOURCE: {"status": "approved"}})
             if status:
                 raise ValueError(status)
+            check_generated_details(row)
             rows.append(row)
         except ValueError as error:
             failures.append({"id": brief["id"], "error": str(error)})

@@ -59,3 +59,5 @@ python generate.py --out build/nebius-pilot
 Set `NEBIUS_API_KEY` in your shell or as a GitHub Actions repository secret. The [Nebius data pilot workflow](../../actions/workflows/nebius-pilot.yml) defaults to a dry run. Turn off the dry-run input for a live run. It makes at most four requests and stores staged candidates and failures as workflow artifacts.
 
 The generated Python goes through static checks. The workflow does not execute it. The `nebius-pilot` source registry entry remains pending until the selected model's output-use terms are checked. After that, an isolated render and a quality review are required for export. DPO and a pinned Halo training run remain separate follow-up stages.
+
+The [first live batch review](pilot-run/nebius-first-review.md) records why all four generated candidates were held back from training. Subsequent generation checks reject overlong narration and accidental control characters in Python string literals.
