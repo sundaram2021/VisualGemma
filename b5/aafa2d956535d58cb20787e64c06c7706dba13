@@ -1,0 +1,42 @@
+.github/workflows/list-models.yml
+  s_81ba8fadf25db5::t_8df5e74d61d3f0 1-30
+artifact-v4/evidence/judge/reviews.jsonl
+  s_81ba8fadf25db5::t_bec64180c4965e 1-1631
+.github/workflows/adjudicate-only.yml
+  s_81ba8fadf25db5::t_68c3d76cd519d7 22-25
+  s_81ba8fadf25db5::t_03c9db5fa6b43b 1-21,26-39
+artifact-v4/curriculum/candidates.jsonl
+  s_81ba8fadf25db5::t_bec64180c4965e 1-1631
+artifact-v4/evidence/adjudicated/reviews-merged.jsonl
+  s_81ba8fadf25db5::t_bec64180c4965e 1-1631
+artifact-v4/evidence/adjudicated/adjudication-report.json
+  s_81ba8fadf25db5::t_bec64180c4965e 1-12
+artifact-v4/evidence/judge/controls.json
+  s_81ba8fadf25db5::t_bec64180c4965e 1-36
+artifact-v4/evidence/render/renders.jsonl
+  s_81ba8fadf25db5::t_a2f13b7728dd8d 1-1631
+artifact-v4/export/audit.jsonl
+  s_81ba8fadf25db5::t_76463092b76d55 1-1631
+artifact-v4/export/benchmark.jsonl
+  s_81ba8fadf25db5::t_da5505d32c7be0 1-12
+artifact-v4/export/sft.jsonl
+  s_81ba8fadf25db5::t_f308ddb0b4aec8 1-88
+artifact-v4/export/summary.json
+  s_81ba8fadf25db5::t_6e2e9c2fa775ba 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b5aafa2d956535d58cb20787e64c06c7706dba13",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
