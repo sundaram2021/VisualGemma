@@ -2,9 +2,6 @@ name: Render and review VisualGemma curriculum
 
 on:
   workflow_dispatch:
-  push:
-    branches: [runs/curriculum-v0]
-    paths: ['.github/workflows/curriculum.yml']
 
 permissions:
   contents: read

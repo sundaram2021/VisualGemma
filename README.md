@@ -58,6 +58,14 @@ python generate.py --out build/nebius-pilot
 
 Set `NEBIUS_API_KEY` in your shell or as a GitHub Actions repository secret. The [Nebius data pilot workflow](../../actions/workflows/nebius-pilot.yml) defaults to a dry run. Turn off the dry-run input for a live run. It makes at most four requests and stores staged candidates and failures as workflow artifacts.
 
-The generated Python goes through static checks. The workflow does not execute it. The `nebius-pilot` source registry entry remains pending until the selected model's output-use terms are checked. After that, an isolated render and a quality review are required for export. DPO and a pinned Halo training run remain separate follow-up stages.
+The generated Python goes through static checks. The workflow does not execute it. The `nebius-pilot` source registry entry remains pending until the selected model's output-use terms are checked. After that, an isolated render and a quality review are required for export. DPO remains a separate follow-up stage.
 
 The [first live batch review](pilot-run/nebius-first-review.md) records why all four generated candidates were held back from training. Subsequent generation checks reject overlong narration and accidental control characters in Python string literals.
+
+## Curriculum and Halo training
+
+`build_curriculum.py` expands the pilot into 68 original lesson candidates across eight training concept families. The twelve benchmark prompts cover four separate families. The curriculum scripts render clips and sample four frames per clip. The Nebius judge must pass a known-good and a deliberately wrong narration control before reviewing the batch.
+
+The [curriculum workflow](https://github.com/sundaram2021/VisualGemma/actions/workflows/curriculum.yml) renders in an offline Manim container, screens the clips with Nebius, and exports the passing conversations. It records per-row render evidence and judgments with candidate and video hashes.
+
+[The private SFT dataset](https://huggingface.co/datasets/sundaram2021/visualgemma-sft-v0) holds the frozen release and audit evidence. `training/train_visualgemma.py` checks the pinned data against its manifest and the Gemma chat template, then uses Halo for completion-only LoRA SFT. The first GPU run is a 20-step pilot. The held-out prompts are reserved for subsequent evaluation of the base model and adapter.
