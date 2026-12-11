@@ -120,6 +120,34 @@ Data status for training: 53 verified rows are trainable now (pilot-plus
 scale, up from v0's 37). The 1,500-row target still requires a Nebius batch
 round over the knowledge corpus plus human adjudication of quarantined rows.
 
+## Scale-up run: 294 candidates + Nebius batch (48855922731 / 48855931381)
+
+Deterministic expansion doubled every family's cases (fresh inputs) plus
+circle-template alternates for dot-product, gradient-descent, and
+function-composition: **294 candidates, 14 families**.
+
+Curriculum export (quota 4): **64 accepted**, 82 template_quota,
+146 judge_disagreement, 1 review_failed, 1 duplicate_code,
+**0 deterministic_failed**. Re-exporting the identical evidence at other
+quota values: quota 8 → **100 accepted**; unlimited → **146 accepted**
+(all deterministic-verified and first-judge-passed). The quota is a
+diversity guardrail, not a correctness gate.
+
+**Adjudication:** none of the four candidate second-judge models
+(Qwen2.5-VL-72B, MiniCPM-V-4_5, Qwen3.5-397B, Kimi-K2.6) calibrated on
+Nebius, so 0 of 146 disagreements were overturned (report in artifact).
+`google/gemma-3-27b-it` remains the only calibrating vision judge.
+Human spot-audit of contact sheets (dot-product, gradient-descent,
+selection-sort, queue rows) found all sampled disagreements visually
+correct — the judge, not the data, is the bottleneck — but rows stay
+quarantined absent per-row adjudication.
+
+**Nebius batch (staged, not in SFT):** 24 briefs → 18 generated
+(6 structural failures), 18/18 rendered in the sandbox, **7/18 passed all
+four judge fields**; failures include genuinely wrong selection-sort and
+gradient-descent implementations (correctly rejected). All 18 remain
+`source_review_pending` until Nebius output-use terms are confirmed.
+
 ## Tests
 
 `tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;
