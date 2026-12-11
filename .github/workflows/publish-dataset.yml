@@ -38,4 +38,7 @@ jobs:
               folder_path="dataset-v1", repo_id=os.environ["REPO_ID"], repo_type="dataset",
               commit_message="Publish frozen VisualGemma-SFT v1 (371 verified rows, quota 16)")
           print("published:", result)
+          info = api.dataset_info(os.environ["REPO_ID"])
+          print("DATASET_SHA:", info.sha)
+          print("DATASET_FILES:", [s.rfilename for s in (info.siblings or [])])
           PY

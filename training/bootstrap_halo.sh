@@ -13,4 +13,4 @@ uv export --frozen --no-dev --no-emit-project --no-emit-package causal-conv1d --
 uv pip install --system --break-system-packages --no-deps -r /tmp/halo-requirements.txt
 uv pip install --system --break-system-packages --no-deps -e .
 python -c "import torch, transformers; print('HALO_RUNTIME', torch.__version__, transformers.__version__, torch.cuda.get_device_name())"
-python -c "import os,runpy; from huggingface_hub import hf_hub_download; p=hf_hub_download('sundaram2021/visualgemma-sft-v0','training/train_visualgemma.py',repo_type='dataset',revision=os.environ['VG_DATA_REVISION'],token=os.environ['HF_TOKEN']); runpy.run_path(p,run_name='__main__')"
+python -c "import os,runpy; from huggingface_hub import hf_hub_download; p=hf_hub_download(os.environ.get('VG_DATASET','sundaram2021/visualgemma-sft-v0'),'training/train_visualgemma.py',repo_type='dataset',revision=os.environ['VG_DATA_REVISION'],token=os.environ['HF_TOKEN']); runpy.run_path(p,run_name='__main__')"

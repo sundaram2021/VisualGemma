@@ -13,7 +13,7 @@ import yaml
 MODEL = "google/gemma-4-E4B-it"
 MODEL_REVISION = "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
 DATASET = os.environ.get("VG_DATASET", "sundaram2021/visualgemma-sft-v0")
-ADAPTER = "sundaram2021/visualgemma-gemma4-e4b-lora"
+ADAPTER = os.environ.get("VG_ADAPTER", "sundaram2021/visualgemma-gemma4-e4b-lora")
 
 
 def main():
