@@ -47,4 +47,15 @@ The SFT export uses a two-message `messages` record. The user message is the pro
 3. Generate a small batch in the same candidate schema and render it in isolation. Assemble render evidence with the same schema and review the clips before exporting.
 4. Keep benchmark prompts and reference checks out of teacher generation. Four prompts are enough to exercise the split and evaluation workflow. Expand the held-out suite before making performance claims.
 
-Firecrawl collection, Nebius generation, batch sandbox integration, DPO exports, and a pinned Halo training run are outside this pilot.
+## Run the Firecrawl and Nebius pilot
+
+`knowledge.jsonl` contains original fact summaries with links to references collected through Firecrawl. `briefs.jsonl` has four new training prompts and their expected answers. Only the training families enter the generation request. The generator sends the original prompts, factual summaries and checks to Nebius. The downloaded pages stay out of the repository and the request payload.
+
+```sh
+python generate.py --dry-run
+python generate.py --out build/nebius-pilot
+```
+
+Set `NEBIUS_API_KEY` in your shell or as a GitHub Actions repository secret. The [Nebius data pilot workflow](../../actions/workflows/nebius-pilot.yml) defaults to a dry run. Turn off the dry-run input for a live run. It makes at most four requests and stores staged candidates and failures as workflow artifacts.
+
+The generated Python goes through static checks. The workflow does not execute it. The `nebius-pilot` source registry entry remains pending until the selected model's output-use terms are checked. After that, an isolated render and a quality review are required for export. DPO and a pinned Halo training run remain separate follow-up stages.

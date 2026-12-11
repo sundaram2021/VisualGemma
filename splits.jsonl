@@ -1,0 +1,8 @@
+{"family":"comparison-search","split":"train"}
+{"family":"vector-addition","split":"train"}
+{"family":"stack-lifo","split":"train"}
+{"family":"empirical-probability","split":"train"}
+{"family":"shortest-path","split":"eval"}
+{"family":"linear-least-squares","split":"eval"}
+{"family":"linked-list-reversal","split":"eval"}
+{"family":"conditional-probability","split":"eval"}

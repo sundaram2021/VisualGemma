@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.env
+build/
+pilot-render/
+reviewed-build/

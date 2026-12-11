@@ -1,0 +1,5 @@
+{"source_id":"original-pilot","status":"approved","provenance":"Original examples authored for this pilot with no imported dataset rows."}
+{"source_id":"bespoke-manim","status":"pending","url":"https://huggingface.co/datasets/bespokelabs/bespoke-manim","reason":"The public dataset card does not display a license."}
+{"source_id":"prism","status":"eval-only","url":"https://huggingface.co/datasets/posprivacy/PRISM","license":"Apache-2.0 (dataset card)","reason":"Upstream test split. Candidate for separate evaluation after checking coverage and provenance."}
+{"source_id":"nl2manim","status":"pending","url":"https://huggingface.co/datasets/Diwanshuydv/NL2MANIM_Dataset","reason":"The public dataset card explicitly reports that its license is unspecified."}
+{"source_id":"nebius-pilot","status":"pending","provenance":"Original VisualGemma briefs grounded in factual references collected with Firecrawl; generated code and narration come from the recorded Token Factory model.","reason":"Confirm the selected model and provider output-use terms before promoting generated rows."}
