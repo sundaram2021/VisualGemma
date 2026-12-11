@@ -1,0 +1,23 @@
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_d38e341c35f808 28-30
+dataset-v1/manifest.json
+  s_81ba8fadf25db5::t_7bd75a574abcee 3,38
+dataset-v1/training/train_visualgemma.py
+  s_81ba8fadf25db5::t_c70ceeac117eab 28-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8400e11fa21b61587562ce5c99a3a5d65dbe2531",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
