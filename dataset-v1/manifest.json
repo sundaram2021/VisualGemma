@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "train_sha256": "b33ceb7384d7c5dd65b9f2d593acc09832888b01ab15e78c555cb5a76ef74443",
+  "train_sha256": "26226fc62a03730d88bdd758acaae3b08c9271b99c69334ef7b33f2932907ded",
   "accepted_rows": 371,
   "benchmark_rows": 12,
   "training_families": [
@@ -35,5 +35,5 @@
     "adjudicator": "moonshotai/Kimi-K3.1-Pro"
   },
   "gates": "deterministic recomputation (0 failures) + render + first judge + second-judge adjudication where first judge vetoed",
-  "note": "186 max_steps = ceil(371/4)*2 epochs at effective batch 4 (see training/sft.yaml). Publish to HF with publish-dataset workflow, then run Halo job with VG_DATA_REVISION set to the published revision."
+  "note": "186 max_steps = ceil(371/4)*2 epochs at effective batch 4 (see training/sft.yaml). Publish to HF with publish-dataset workflow, then run Halo job with VG_DATA_REVISION set to the published revision. Hash computed over LF-normalized bytes (train_visualgemma.py normalizes CRLF before comparing)."
 }

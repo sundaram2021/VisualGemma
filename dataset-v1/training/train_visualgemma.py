@@ -25,7 +25,9 @@ def main():
 
     manifest = json.loads(get_file("manifest.json").read_text())
     train_path = get_file("train.jsonl")
-    train_bytes = train_path.read_bytes()
+    # Normalize CRLF->LF: manifests are pinned over LF bytes (git/HF storage),
+    # while files authored on Windows may carry CRLF.
+    train_bytes = train_path.read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(train_bytes).hexdigest() != manifest["train_sha256"]:
         raise ValueError("training file does not match the frozen manifest")
     rows = [json.loads(line) for line in train_bytes.splitlines() if line.strip()]
