@@ -21,11 +21,12 @@ from judge_curriculum import FIELDS, request_review
 from pipeline import index, read_jsonl, write_jsonl
 from verify_curriculum import verify_row
 
+# Verified against the Nebius /v1/models catalog (run 48874306622):
+# the earlier VL/Kimi-K2.6 IDs return HTTP 404 on this endpoint.
 ADJUDICATORS = (
-    "Qwen/Qwen2.5-VL-72B-Instruct",
-    "openbmb/MiniCPM-V-4_5",
-    "Qwen/Qwen3.5-397B-A17B",
-    "moonshotai/Kimi-K2.6",
+    "nvidia/Nemotron-3.5-Super-VL",
+    "moonshotai/Kimi-K3",
+    "moonshotai/Kimi-K3.1-Pro",
 )
 ANCHORS = [
     ("coin-relative-frequency",
