@@ -123,7 +123,7 @@ class FrameSamplingTest(unittest.TestCase):
     def test_step_aligned_fractions_cover_steps(self):
         from render_curriculum import frame_fractions
         rows = curriculum_rows()
-        trace = next(r for r in rows if r["family"] == "stack-lifo")
+        trace = next(r for r in rows if r["family"] == "stack-lifo" and r["source_id"] == "original-curriculum")
         fractions = frame_fractions(trace["code"], 15.0)
         self.assertEqual(len(fractions), 8)
         self.assertTrue(all(0.01 <= f <= 0.99 for f in fractions))
@@ -139,7 +139,7 @@ class FrameSamplingTest(unittest.TestCase):
     def test_vector_code_falls_back_to_defaults(self):
         from render_curriculum import DEFAULT_FRACTIONS, frame_fractions
         rows = curriculum_rows()
-        vector_row = next(r for r in rows if r["family"] == "vector-addition")
+        vector_row = next(r for r in rows if r["family"] == "vector-addition" and r["source_id"] == "original-curriculum")
         self.assertEqual(frame_fractions(vector_row["code"], 15.0), list(DEFAULT_FRACTIONS))
 
 
