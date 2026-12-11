@@ -14,7 +14,7 @@ script = hf_hub_download(dataset, "training/eval_on_hf.py", repo_type="dataset",
                          revision=revision, token=token)
 benchmark = hf_hub_download(dataset, "benchmark.jsonl", repo_type="dataset",
                             revision=revision, token=token)
-env = dict(os.environ, VG_BENCHMARK=benchmark)
+os.environ["VG_BENCHMARK"] = benchmark
 import runpy
 runpy.run_path(script, run_name="__main__")
 PY
