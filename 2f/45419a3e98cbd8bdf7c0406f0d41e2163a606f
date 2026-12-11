@@ -1,0 +1,37 @@
+pilot-run/quality-gates-v1.md
+  s_81ba8fadf25db5::t_77775c8ecfdf33 85-102
+collect_firecrawl.py
+  s_81ba8fadf25db5::t_cdd6b6bf4c4c1d 1-93
+verify_curriculum.py
+  s_81ba8fadf25db5::t_0645b095be89d2 249-251
+  s_81ba8fadf25db5::t_b874a9a1d6a6cf 140-215
+  s_81ba8fadf25db5::t_b237eea3af1673 19-20
+tests/test_quality_gates.py
+  s_81ba8fadf25db5::t_f3dd9a34827363 101-107
+splits.jsonl
+  s_81ba8fadf25db5::t_0dc25ec94f0877 13-18
+.github/workflows/collect-data.yml
+  s_81ba8fadf25db5::t_7d0f7a24b8662b 1-32
+build_curriculum.py
+  s_81ba8fadf25db5::t_997452195df257 268-425
+  s_81ba8fadf25db5::t_e2c2d6b17cf6c1 461-463
+  s_81ba8fadf25db5::t_f8550367d28963 439-444
+knowledge.jsonl
+  s_81ba8fadf25db5::t_37fba1408ef8b1 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2f45419a3e98cbd8bdf7c0406f0d41e2163a606f",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
