@@ -1,0 +1,31 @@
+.github/workflows/publish-dataset.yml
+  s_81ba8fadf25db5::t_f8e233ada81cb1 41-43
+dataset-v1/training/train_visualgemma.py
+  s_81ba8fadf25db5::t_3b60587fda4cb7 1-102
+training/launch_hf_job.py
+  s_81ba8fadf25db5::t_12ba98a6b02a07 1-98
+dataset-v1/training/bootstrap_halo.sh
+  s_81ba8fadf25db5::t_3b60587fda4cb7 1-16
+.github/workflows/train-hf.yml
+  s_81ba8fadf25db5::t_d86cc45cf78bf9 1-41
+training/bootstrap_halo.sh
+  s_81ba8fadf25db5::t_5771fbb0ff3df8 16
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_e48746bbca45ba 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e4ea68ddd99d857fa92a1d862bd9b6d50d72cb61",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
