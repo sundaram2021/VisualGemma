@@ -1,0 +1,21 @@
+.github/workflows/curriculum.yml
+  s_81ba8fadf25db5::t_f23a4f35f3d46f 52
+pilot-run/quality-gates-v1.md
+  s_81ba8fadf25db5::t_b9145a93ffc02d 62-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "89a16e206b27f1d26c2eb7279918633a0ccdadbd",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
