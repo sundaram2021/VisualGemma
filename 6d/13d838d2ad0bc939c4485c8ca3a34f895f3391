@@ -1,0 +1,32 @@
+adjudicate.py
+  s_81ba8fadf25db5::t_b39b5fc2dca4fb 75-76,80-82,85-86
+build_curriculum.py
+  s_81ba8fadf25db5::t_71c0eb0a567ca3 566-571
+  s_81ba8fadf25db5::t_a72e18ad4c34b6 5-6
+  s_81ba8fadf25db5::t_ae14628c190fd9 642-643,645-646
+  s_81ba8fadf25db5::t_7f8b793c39bd2a 493-565,572-590
+  s_81ba8fadf25db5::t_322490d374d684 611-614,616
+.github/workflows/curriculum.yml
+  s_81ba8fadf25db5::t_6def0d9e4b5531 12
+render_curriculum.py
+  s_81ba8fadf25db5::t_8daa28a3229c0b 55-56,58
+  s_81ba8fadf25db5::t_74dc57be24630e 11-45
+tests/test_quality_gates.py
+  s_81ba8fadf25db5::t_0f45a4a03207f8 122-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d13d838d2ad0bc939c4485c8ca3a34f895f3391",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
