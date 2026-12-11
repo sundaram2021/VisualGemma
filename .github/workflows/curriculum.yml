@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir -p build/evidence
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --memory 10g --cpus 6 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            --memory 10g --cpus 4 --pids-limit 512 --user "$(id -u):$(id -g)" \
             -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
             -v "${{ github.workspace }}:/project:ro" -v "${{ github.workspace }}/build/evidence:/output" \
             --entrypoint python manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660 \
