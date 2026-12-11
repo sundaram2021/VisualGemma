@@ -1,0 +1,31 @@
+.github/workflows/eval-hf.yml
+  s_81ba8fadf25db5::t_3bb0ba8a90f78b 40
+  s_81ba8fadf25db5::t_f9c659673cc032 1-39,41
+training/bootstrap_eval.sh
+  s_81ba8fadf25db5::t_456ad2c6ec3a60 1-20
+training/launch_hf_job.py
+  s_81ba8fadf25db5::t_b1adcae5f9a4c4 29,61-62
+training/eval_on_hf.py
+  s_81ba8fadf25db5::t_e24c971a89389f 17,72-74
+  s_81ba8fadf25db5::t_baf3322531f37c 59-63
+.github/workflows/evaluate.yml
+  s_81ba8fadf25db5::t_1f4e3f9b3a3abd 17-19,22-36
+dataset-v1/training/eval_on_hf.py
+  s_81ba8fadf25db5::t_627aaf62add613 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1e5457c36c68dd4aa0aa5b9906e580191c4fd41a",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
