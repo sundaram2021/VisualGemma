@@ -1,0 +1,39 @@
+dataset-v1/summary.json
+  s_81ba8fadf25db5::t_3edf457095c5ee 1-11
+dataset-v1/benchmark.jsonl
+  s_81ba8fadf25db5::t_3edf457095c5ee 1-12
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_6e5751485b2313 15
+dataset-v1/audit.jsonl
+  s_81ba8fadf25db5::t_3edf457095c5ee 1-1631
+.github/workflows/publish-dataset.yml
+  s_81ba8fadf25db5::t_39e21ae2936e1e 1-41
+dataset-v1/training/sft.yaml
+  s_81ba8fadf25db5::t_c50468b8206ff2 32
+  s_81ba8fadf25db5::t_3edf457095c5ee 1-23,26-31,33-39
+  s_81ba8fadf25db5::t_3de43961e95137 24-25
+dataset-v1/manifest.json
+  s_81ba8fadf25db5::t_9aad5e196cc882 1-39
+pilot-run/quality-gates-v1.md
+  s_81ba8fadf25db5::t_3665802267a5d7 151-171
+dataset-v1/train.jsonl
+  s_81ba8fadf25db5::t_3edf457095c5ee 1-371
+dataset-v1/README.md
+  s_81ba8fadf25db5::t_4cc94602bee7ae 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "63a25e0b5860fd6494c2203c6e9dc1ac864cef7e",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
