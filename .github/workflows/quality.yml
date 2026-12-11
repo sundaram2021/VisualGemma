@@ -1,0 +1,36 @@
+name: Quality gates
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Unit tests (deterministic verifier, gates, eval parsing)
+        run: python3 -m unittest discover -s tests -v
+      - name: Pilot export still reproduces (4 accepted)
+        run: |
+          python3 pipeline.py --renders pilot-run/renders.jsonl --reviews pilot-run/reviews.jsonl --out build-quality
+          test "$(python3 -c "import json;print(json.load(open('build-quality/summary.json'))['status'].get('accepted'))")" = "4"
+      - name: Curriculum builds and every deterministic row verifies
+        run: |
+          python3 build_curriculum.py --out build-quality-curriculum
+          python3 -c "
+          import json,sys; sys.path.insert(0,'.')
+          from verify_curriculum import verify_row
+          rows=[json.loads(l) for l in open('build-quality-curriculum/candidates.jsonl')]
+          bad=[(r['id'],verify_row(r)) for r in rows if verify_row(r)[0] is False]
+          print(f'{len(rows)} candidates, deterministic failures: {bad}')
+          assert not bad, bad
+          "
+      - name: Eval manifest (12 prompts x 2 arms)
+        run: python3 evaluate.py --dry-run

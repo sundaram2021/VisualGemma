@@ -68,6 +68,38 @@ class Lesson(Scene):
         self.wait(7.8)
 '''
 
+CIRCLE_CODE = '''from manim import *
+
+
+class Lesson(Scene):
+    def construct(self):
+        title, steps = LESSON
+        heading = Text(title, font_size=40).to_edge(DOWN)
+        self.play(FadeIn(heading), run_time=0.6)
+        board = None
+        for values, active, caption in steps:
+            items = VGroup()
+            for index, value in enumerate(values):
+                filled = index in active
+                dot = Circle(radius=0.34, color=YELLOW if filled else GREY,
+                             fill_color=YELLOW if filled else BLACK,
+                             fill_opacity=0.85 if filled else 0.25)
+                label = Text(str(value), font_size=24)
+                index_label = Text(str(index), font_size=17).next_to(dot, DOWN, buff=0.06)
+                items.add(VGroup(dot, label.move_to(dot), index_label))
+            items.arrange(RIGHT, buff=0.18)
+            if items.width > 11.5:
+                items.scale_to_fit_width(11.5)
+            banner = Text(caption, font_size=29).to_edge(UP)
+            if banner.width > 12.5:
+                banner.scale_to_fit_width(12.5)
+            next_board = VGroup(items.move_to(UP * 0.35), banner)
+            animation = FadeIn(next_board) if board is None else ReplacementTransform(board, next_board)
+            self.play(animation, run_time=0.55)
+            self.wait((14.35 / len(steps)) - 0.55)
+            board = next_board
+'''
+
 SEARCH = [
     ([1, 4, 7, 10, 14, 18, 22], 13), ([3, 8, 11, 20, 27, 31], 3),
     ([-9, -5, 0, 2, 8, 12], 12), ([0, 2, 4, 6, 8, 10, 12], 6),
@@ -100,6 +132,22 @@ INSERTIONS = [
     [2, 2, 7, 2], [3, 6, 9, 6], [-3, 1, 2, -5], [3, 7, 10, 11],
 ]
 MEANS = [[2, 4, 6], [1, 3, 8], [-3, 1, 2], [3, 3, 3, 7], [1, 1, 2, 8], [-6, -2, 1], [4, 7, 10], [0, 1, 2, 2]]
+# Alternate-template cases for the families the v0 judge starved. Fresh inputs
+# (not repeats of the v0 prompts) rendered with CIRCLE_CODE so the model sees
+# the same concepts in a second visual language.
+SEARCH_ALT = [
+    ([2, 5, 9, 13, 18, 24, 30], 24), ([-6, -2, 1, 5, 9, 14], -2),
+    ([3, 6, 10, 15, 21, 28], 10), ([0, 4, 7, 11, 16, 20, 25], 99),
+]
+OPERATIONS_ALT = [
+    ("+D +E +F - -", "+D - +E +F -"),
+    ("+G +H - +I -", "+G +H +I - -"),
+    ("+A - +B +C -", "+B +C +D - +E"),
+    ("+K +L +M - +N", "+K - +L - +M"),
+]
+INSERTIONS_ALT = [
+    [2, 5, 7, 1], [0, 3, 6, 4], [-5, -1, 2, -3], [4, 6, 9, 6],
+]
 
 
 def binary(values, target):
@@ -245,6 +293,25 @@ def build(output):
                 "checks": checks,
             }
             rows.append(row)
+    alt_recipes = [
+        ("comparison-search", [binary(*case) for case in SEARCH_ALT]),
+        ("stack-lifo", [stack_or_queue(case[0], False) for case in OPERATIONS_ALT]),
+        ("queue-fifo", [stack_or_queue(case[1], True) for case in OPERATIONS_ALT]),
+        ("insertion-sort", [insertion(case) for case in INSERTIONS_ALT]),
+    ]
+    for family, lessons in alt_recipes:
+        for index, (prompt, narration, visual, checks, _template) in enumerate(lessons, 1):
+            rows.append({
+                "id": f"{family}-alt-{index:02}",
+                "family": family,
+                "source_id": "original-curriculum",
+                "prompt": prompt,
+                "narration": narration,
+                "target_seconds": 15,
+                "scene": "Lesson",
+                "code": CIRCLE_CODE.replace("LESSON", repr(visual)),
+                "checks": checks,
+            })
     write_jsonl(output / "candidates.jsonl", rows)
     print(f"Prepared {len(rows)} candidates across {len(recipes)} training families")
 

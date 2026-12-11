@@ -1,0 +1,60 @@
+name: Evaluate held-out generations (render + blind judge)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Require committed generations from the HF Jobs run
+        run: |
+          if [ ! -f eval/generations.jsonl ]; then
+            echo "::error::eval/generations.jsonl missing. Run training/eval_on_hf.py on HF Jobs, download generations.jsonl, commit it here."
+            exit 1
+          fi
+          python3 evaluate.py --check-generations eval/generations.jsonl --out build/eval-check
+      - name: Render accepted generations in offline container
+        run: |
+          mkdir -p build/evidence
+          docker build --tag visualgemma-render:0.19.0 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 10g --cpus 4 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e VG_IN_SANDBOX=1 -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "${{ github.workspace }}:/project:ro" -v "${{ github.workspace }}/build/evidence:/output" \
+            --entrypoint python visualgemma-render:0.19.0 \
+            /project/evaluate.py --render-generations --generations /project/eval/generations.jsonl --out /output/eval-render \
+            > build/evidence/render.log 2>&1 || { tail -80 build/evidence/render.log; exit 1; }
+      - name: Blind-judge renders with Nebius (arm identity never sent)
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 evaluate.py --judge-generations --generations eval/generations.jsonl \
+            --render-dir build/evidence/eval-render --out build/eval-judge
+      - name: Paired score report
+        run: |
+          python3 evaluate.py --score --checked build/eval-check/checked.jsonl \
+            --reviews build/eval-judge/judge/reviews.jsonl \
+            --renders build/evidence/eval-render/renders.jsonl | tee build/score.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: eval-evidence
+          path: |
+            build/eval-check/
+            build/evidence/eval-render/
+            build/eval-judge/
+            build/score.json
+          if-no-files-found: error
+          retention-days: 30

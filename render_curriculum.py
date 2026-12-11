@@ -17,8 +17,10 @@ def evidence(row, output):
         with TemporaryDirectory(prefix="vg-lesson-") as name:
             result = render(row, out, Path(name))
         clip = out / (row["id"] + ".mp4")
+        # Eight frames (including near-start/near-end holds) so multi-step
+        # scenes are not judged on states the sampler never showed.
         frames = []
-        for index, fraction in enumerate((0.18, 0.43, 0.68, 0.88), 1):
+        for index, fraction in enumerate((0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.88, 0.97), 1):
             frame = out / f"frame-{index}.jpg"
             command = [
                 "ffmpeg", "-nostdin", "-loglevel", "error", "-threads", "1", "-ss",
@@ -27,14 +29,13 @@ def evidence(row, output):
             ]
             subprocess.run(command, check=True, timeout=20)
             frames.append(frame)
-        command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-filter_complex_threads", "1"]
-        for frame in frames:
-            command.extend(["-i", str(frame)])
-        command.extend([
-            "-filter_complex", "xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0",
-            "-frames:v", "1", "-threads", "1", "-q:v", "3", str(out / "contact.jpg"),
-        ])
-        subprocess.run(command, check=True, timeout=20)
+        from PIL import Image
+        images = [Image.open(frame) for frame in frames]
+        width, height = images[0].size
+        sheet = Image.new("RGB", (width * 4, height * 2), "black")
+        for position, image in enumerate(images):
+            sheet.paste(image, ((position % 4) * width, (position // 4) * height))
+        sheet.save(out / "contact.jpg", quality=88)
         for frame in frames:
             frame.unlink()
         return result

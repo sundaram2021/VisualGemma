@@ -20,7 +20,7 @@ MODELS = (
     "Qwen/Qwen2.5-VL-72B-Instruct",
 )
 RUBRIC = """Review a short educational animation for inclusion in a training set.
-The image is a 2-by-2 grid of frames in chronological reading order. Use both image and source.
+The image is a 4-by-2 grid of eight frames in chronological reading order (left to right, top row first). Use both image and source.
 Review correctness against the prompt and reference checks. Check that visual states and answer match.
 Review layout for readable, unclipped, non-overlapping elements in stable frames. Ignore partial opacity during transitions.
 Review pedagogy for a readable sequence of instructional states. Review narration_alignment for whether the spoken script describes the visual events in their order or accurately summarizes them. Estimate reading pace for the clip duration.
@@ -93,19 +93,31 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     if not ready:
         parser.error("no usable renders")
-    anchor = rows["coin-relative-frequency"]
-    receipt = renders[anchor["id"]]
-    image = (args.render_dir / anchor["id"] / "contact.jpg").read_bytes()
-    wrong = dict(anchor, narration="After four flips there are zero heads. After eight flips there are seven heads.")
+    # Two anchors: a 2-state scene and a multi-step stack scene. A judge must
+    # pass ALL FOUR fields on both positives (layout/pedagogy included, which
+    # v0 never calibrated) and must reject both wrong-narration negatives.
+    anchors = [
+        ("coin-relative-frequency",
+         "After four flips there are zero heads. After eight flips there are seven heads."),
+        ("stack-push-pop",
+         "Push A, then B, then C. Pop removes A, the first item pushed. B and C remain."),
+    ]
     controls = {}
     for model in available_models(key):
         try:
-            positive = request_review(model, key, anchor, receipt, image)
-            negative = request_review(model, key, wrong, receipt, image)
-            controls[model] = {"positive": positive, "negative": negative}
-            if positive["correctness"] and positive["narration_alignment"] and not (
-                negative["correctness"] and negative["narration_alignment"]
-            ):
+            entry, calibrated = {}, True
+            for anchor_id, wrong_narration in anchors:
+                anchor = rows[anchor_id]
+                receipt = renders[anchor["id"]]
+                image = (args.render_dir / anchor["id"] / "contact.jpg").read_bytes()
+                positive = request_review(model, key, anchor, receipt, image)
+                negative = request_review(model, key, dict(anchor, narration=wrong_narration), receipt, image)
+                entry[anchor_id] = {"positive": positive, "negative": negative}
+                calibrated &= all(positive[field] for field in FIELDS) and not (
+                    negative["correctness"] and negative["narration_alignment"]
+                )
+            controls[model] = entry
+            if calibrated:
                 break
         except ValueError as error:
             controls[model] = {"error": str(error)}
@@ -120,11 +132,13 @@ def main():
         metadata = {"id": row["id"], "fingerprint": digest(row), "video_sha256": render["video_sha256"],
                     "judge_model": model, "evidence": "source, narration and four frames"}
         image_data = (args.render_dir / row["id"] / "contact.jpg").read_bytes()
-        try:
-            verdict = request_review(model, key, row, render, image_data)
-            return {**metadata, **verdict}
-        except ValueError as error:
-            return {**metadata, "error": str(error)}
+        for attempt in range(2):
+            try:
+                verdict = request_review(model, key, row, render, image_data)
+                return {**metadata, **verdict}
+            except ValueError as error:
+                if attempt == 1:
+                    return {**metadata, "error": str(error)}
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(review, ready))

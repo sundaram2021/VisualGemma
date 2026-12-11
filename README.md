@@ -20,7 +20,7 @@ python pipeline.py --out build
 
 The audit writes `build/audit.jsonl`, `build/summary.json`, `build/benchmark.jsonl`, and `build/sft.jsonl`. An empty SFT file means no rows have passed all gates. The default run deliberately supplies no render or review evidence.
 
-The audit checks source approval, registered training families, overlap with benchmark IDs and exact normalized benchmark prompts, Python compilation, named scene classes, and exact AST duplicates among otherwise accepted scenes. A render must have a video stream, a duration within 20% of the target (minimum tolerance one second), and manual quality review before export. The row hash ties evidence to the exact candidate. The video hash ties the review to the exact render.
+The audit checks source approval, registered training families, overlap with benchmark IDs and normalized (data-stripped) near-duplicate benchmark prompts, Python compilation, named scene classes, and exact AST duplicates among otherwise accepted scenes. Curriculum rows additionally face an independent deterministic recomputation gate (`verify_curriculum.py`): a failed trace is rejected even if the judge passed it, and a correct trace vetoed by the judge is quarantined as `judge_disagreement` rather than discarded. At most `--max-per-template` (default 4) accepted rows per (family, code skeleton) enter SFT. A render must have a video stream, a duration within 20% of the target (minimum tolerance one second), and manual quality review before export. The row hash ties evidence to the exact candidate. The video hash ties the review to the exact render. See [quality gates v1](pilot-run/quality-gates-v1.md).
 
 ## Render the bundled originals
 
@@ -71,3 +71,15 @@ The [curriculum workflow](https://github.com/sundaram2021/VisualGemma/actions/wo
 [The private SFT dataset](https://huggingface.co/datasets/sundaram2021/visualgemma-sft-v0) holds the frozen release and audit evidence. `training/train_visualgemma.py` checks the pinned data against its manifest and the Gemma chat template, then uses Halo for completion-only LoRA SFT. The first GPU run is a 20-step pilot. The held-out prompts are reserved for subsequent evaluation of the base model and adapter.
 
 The [curriculum v0 audit](pilot-run/curriculum-v0.md) records the frozen dataset revision, eligibility counts, and first training job.
+
+## Evaluate base vs adapter on the held-out benchmark
+
+`evaluate.py` is the paired protocol (greedy, user-message-only, first attempt, no retries): strict JSON/AST parsing, a sandbox denylist for generated code, rendering only inside the offline Manim container (`VG_IN_SANDBOX=1`), blind Nebius judging (arm identity never sent), and a primary endpoint of *rendered AND judge-correct*.
+
+```sh
+python3 evaluate.py --dry-run   # 12 prompts x 2 arms manifest
+```
+
+Generations come from `training/eval_on_hf.py` running on Hugging Face Jobs (it uploads `generations.jsonl` to the eval dataset repo when `VG_UPLOAD=1`). Download that file to `eval/generations.jsonl`, commit it, and dispatch the **Evaluate held-out generations** workflow, which renders, blind-judges, and prints the paired score. No held-out numbers exist yet — this run is the next measurement, not a completed result.
+
+Quality gates (verifier, template quota, judge calibration, unit tests) run in CI via the **Quality gates** workflow on every push.

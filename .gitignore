@@ -4,3 +4,6 @@ __pycache__/
 build/
 pilot-render/
 reviewed-build/
+build-*/
+artifact-v0/
+eval-out/

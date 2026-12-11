@@ -1,0 +1,66 @@
+# Quality gates v1 — what changed and why
+
+## Finding: v0's 31 held-back rows were mostly judge false-negatives
+
+Re-running the v0 curriculum artifact (GitHub Actions run 48845677487) through
+the new deterministic verifier (`verify_curriculum.py`), which re-parses each
+prompt, re-simulates the lesson independently, and compares captions,
+narration fragments, and reference checks:
+
+- **68/68 candidates pass deterministic recomputation** (0 failures).
+- With the hardened pipeline: 23 accepted (template quota 4 per
+  family+skeleton), 14 held by `template_quota`, **30 quarantined as
+  `judge_disagreement`** (deterministic trace correct, VLM judge vetoed),
+  1 genuine `review_failed`.
+
+The judge saw only 4 frames at 18/43/68/88% of duration. Multi-step families
+(binary search, stack, queue, insertion) were starved (comparison-search
+0/9) while 2–3-step families passed 100% — the sampler, not the data, was
+the bottleneck. Judge notes in the v0 artifact repeatedly contradict the
+deterministic traces.
+
+## Gates added (none loosened an acceptance)
+
+1. **Deterministic recomputation gate** (`verify_curriculum.py`, wired into
+   `pipeline.py`): a failed recomputation is a hard `deterministic_failed`
+   rejection that a VLM pass cannot override. Covers all 8 curriculum
+   families; pilot rows are `not_applicable`, not silently passed.
+2. **Judge-disagreement quarantine**: deterministic-pass + judge-fail rows
+   become `judge_disagreement` — excluded from SFT, preserved for re-judge,
+   neither silently discarded nor accepted.
+3. **Template skeleton quota** (`--max-per-template`, default 4): identical
+   code skeletons with different data literals previously all entered SFT
+   (exact-AST dedup never fired). Excess accepted rows are audited as
+   `template_quota`.
+4. **Normalized near-duplicate benchmark guard**: prompt tokens with data
+   literals normalized away; Jaccard ≥ 0.85 vs any benchmark prompt rejects,
+   replacing the exact-string-only check.
+5. **8-frame contact sheets** (6%…97% of duration, 4×2 grid) in both render
+   paths.
+6. **Dual-anchor judge calibration**: positive controls must pass all four
+   fields (layout/pedagogy now calibrated, previously unchecked) on both a
+   2-state anchor and a multi-step stack anchor; both wrong-narration
+   negatives must be rejected. One retry on transient judge errors.
+7. **Diverse templates**: `CIRCLE_CODE` second visual language for the four
+   starved families, with fresh inputs (16 new candidates, 84 total).
+
+## Evaluation plumbing (no GPU spend yet)
+
+`evaluate.py` implements the paired base-vs-adapter protocol on the frozen
+12-prompt benchmark: strict JSON/AST parsing, sandbox denylist, offline-
+container rendering (refused without `VG_IN_SANDBOX=1`), blind judging (arm
+identity never sent), and a paired score whose primary endpoint is
+*rendered AND judge-correct on first attempt*. Generations are produced by
+`training/eval_on_hf.py` on Hugging Face Jobs (greedy, user-message-only, no
+checks leakage); commit the resulting `generations.jsonl` to `eval/` and
+dispatch the `evaluate` workflow.
+
+**Not yet measured:** no held-out model performance has been run. The v0
+adapter (20-step LoRA pilot) still has no benchmark numbers; claims wait for
+the HF Jobs generation + evaluate workflow run.
+
+## Tests
+
+`tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;
+narration/caption corruption is caught; template hashing/quota; pilot export
+still reproduces 4 accepted; eval parsing/denylist.

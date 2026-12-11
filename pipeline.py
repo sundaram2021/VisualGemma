@@ -49,6 +49,57 @@ def index(rows, field):
     return result
 
 
+class _NormalizeTemplate(ast.NodeTransformer):
+    """Collapse a scene skeleton: constants masked, literal collections -> one datum."""
+
+    def visit_Constant(self, node):
+        node.value = "__CONST__"
+        return node
+
+    def _literal(self, node):
+        return isinstance(node, (ast.Constant, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.UnaryOp))
+
+    def _collapse(self, node, kind):
+        self.generic_visit(node)
+        if node.elts and all(self._literal(element) for element in node.elts):
+            return kind(elts=[ast.Constant(value="__DATA__")], ctx=getattr(node, "ctx", ast.Load()))
+        return node
+
+    def visit_List(self, node):
+        return self._collapse(node, ast.List)
+
+    def visit_Tuple(self, node):
+        return self._collapse(node, ast.Tuple)
+
+    def visit_Set(self, node):
+        return self._collapse(node, ast.Set)
+
+
+def template_hash(code):
+    """Hash of the code skeleton, identical for same-template/different-data rows."""
+    try:
+        tree = _NormalizeTemplate().visit(ast.parse(code))
+        return hashlib.sha256(ast.dump(tree).encode()).hexdigest()
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+
+
+def normalized_prompt_tokens(prompt):
+    """Token multiset with data literals normalized away (for near-dup detection)."""
+    text = prompt.casefold()
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)", " <seq> ", text)
+    text = re.sub(r"\b[+-]?[a-z]\b", " <op> ", text)
+    text = re.sub(r"\d+", " <num> ", text)
+    return Counter(re.findall(r"[a-z]+|<seq>|<op>|<num>", text))
+
+
+def token_jaccard(first, second):
+    union = sum((first | second).values())
+    if not union:
+        return 0.0
+    return sum((first & second).values()) / union
+
+
 def check_candidate(row, splits, sources):
     for field in ("id", "family", "source_id", "prompt", "narration", "scene", "code"):
         if not isinstance(row.get(field), str) or not row[field].strip():
@@ -117,6 +168,12 @@ def build(args):
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError(f"benchmark prompt is missing: {row['id']}")
     benchmark_prompts = {" ".join(row["prompt"].casefold().split()) for row in benchmark.values()}
+    benchmark_token_sets = [normalized_prompt_tokens(row["prompt"]) for row in benchmark.values()]
+    try:
+        from verify_curriculum import verify_row
+    except ImportError:  # pragma: no cover - verifier ships with the pipeline
+        def verify_row(row):
+            return None, "verifier_unavailable"
     renders = index(read_jsonl(args.renders), "id") if args.renders else {}
     reviews = index(read_jsonl(args.reviews), "id") if args.reviews else {}
     evidence_orphans = (set(renders) | set(reviews)) - set(rows)
@@ -125,21 +182,44 @@ def build(args):
 
     audit, training = [], []
     seen_code = set()
+    template_counts = Counter()
+    max_per_template = getattr(args, "max_per_template", 4)
     for row_id, row in sorted(rows.items()):
         fingerprint = digest(row)
         status, code_hash = check_candidate(row, splits, sources)
+        skeleton = template_hash(row["code"]) if isinstance(row.get("code"), str) else None
+        if isinstance(row.get("code"), str) and isinstance(row.get("prompt"), str):
+            deterministic, deterministic_detail = verify_row(row)
+        else:
+            deterministic, deterministic_detail = None, "missing_code_or_prompt"
+        if status is None and deterministic is False:
+            # Hard gate: a VLM pass can never override a failed recomputation.
+            status = "deterministic_failed"
         if status is None:
             normalized_prompt = " ".join(row["prompt"].casefold().split())
-            if normalized_prompt in benchmark_prompts:
+            row_tokens = normalized_prompt_tokens(row["prompt"])
+            near_benchmark = any(token_jaccard(row_tokens, tokens) >= 0.85 for tokens in benchmark_token_sets)
+            if normalized_prompt in benchmark_prompts or near_benchmark:
                 status = "benchmark_prompt_overlap"
             else:
                 status = quality_status(row, fingerprint, renders.get(row_id, {}), reviews.get(row_id, {}))
+                if status == "review_failed" and deterministic is True:
+                    # Deterministic trace is correct but the judge vetoed it:
+                    # quarantine for denser re-judge instead of silent discard.
+                    status = "judge_disagreement"
                 if status == "accepted":
                     if code_hash in seen_code:
                         status = "duplicate_code"
+                    elif max_per_template and skeleton is not None and \
+                            template_counts[(row["family"], skeleton)] >= max_per_template:
+                        status = "template_quota"
                     else:
                         seen_code.add(code_hash)
-        audit.append({"id": row_id, "fingerprint": fingerprint, "status": status})
+                        if skeleton is not None:
+                            template_counts[(row["family"], skeleton)] += 1
+        audit.append({"id": row_id, "fingerprint": fingerprint, "status": status,
+                      "template_hash": skeleton, "deterministic": deterministic,
+                      "deterministic_detail": deterministic_detail})
         if status == "accepted":
             completion = {key: row[key] for key in ("scene", "target_seconds", "narration", "code")}
             training.append({"messages": [
@@ -164,6 +244,8 @@ def main():
     for name in ("renders", "reviews"):
         parser.add_argument(f"--{name}", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--max-per-template", type=int, default=4,
+                        help="max accepted rows per (family, code skeleton); 0 = unlimited")
     try:
         build(parser.parse_args())
     except (ValueError, OSError) as error:

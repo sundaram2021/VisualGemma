@@ -40,6 +40,40 @@ def render(row, output, work):
     }
 
 
+def render_one(row, output):
+    """Render one (already denylist-checked) generated scene in a temp workdir.
+
+    Caller must run this inside the offline container; writes <id>.mp4,
+    contact.jpg (8-frame sheet) and returns a receipt dict.
+    """
+    output.mkdir(parents=True, exist_ok=True)
+    try:
+        with TemporaryDirectory(prefix="vg-eval-") as name:
+            result = render(row, output, Path(name))
+        clip = output / (row["id"] + ".mp4")
+        frames = []
+        for index, fraction in enumerate((0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.88, 0.97), 1):
+            frame = output / f"frame-{index}.jpg"
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-loglevel", "error", "-threads", "1", "-ss",
+                str(result["duration_seconds"] * fraction), "-i", str(clip),
+                "-frames:v", "1", "-vf", "scale=480:-1", "-threads", "1", str(frame)],
+                check=True, timeout=20)
+            frames.append(frame)
+        from PIL import Image
+        images = [Image.open(f) for f in frames]
+        width, height = images[0].size
+        sheet = Image.new("RGB", (width * 4, height * 2), "black")
+        for position, image in enumerate(images):
+            sheet.paste(image, ((position % 4) * width, (position // 4) * height))
+        sheet.save(output / "contact.jpg", quality=88)
+        for frame in frames:
+            frame.unlink()
+        return result
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        return {"id": row["id"], "fingerprint": digest(row), "success": False, "error": str(error)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
