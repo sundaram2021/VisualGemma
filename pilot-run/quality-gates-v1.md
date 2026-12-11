@@ -148,6 +148,27 @@ four judge fields**; failures include genuinely wrong selection-sort and
 gradient-descent implementations (correctly rejected). All 18 remain
 `source_review_pending` until Nebius output-use terms are confirmed.
 
+## Final freeze: 1,631 candidates → 371 training rows (2026-12-12)
+
+Full-scale run 48858378051 (1,631 candidates, step-aligned frames):
+776 first-judge passes, 843 disagreements, **0 deterministic failures**.
+Nebius catalog probe (run 48874306622) found the real vision models; the
+adjudication run 48874775374 calibrated `moonshotai/Kimi-K3.1-Pro` on both
+anchors and **overturned 761 of 843 disagreements** (16 judge errors,
+~66 genuine double-disagreements remain excluded).
+
+Frozen export in `dataset-v1/` at template quota 16: **371 accepted rows**
+(1,158 quota-held, 82 double-disagreement, 19 duplicate_code, 1
+review_failed), 14 families, manifest-pinned (`train_sha256
+b33ceb73…`). The 12-prompt benchmark stays held out. Publish with the
+**Publish frozen dataset** workflow (needs `HF_TOKEN` secret), then run the
+Halo job with `VG_DATASET=sundaram2021/visualgemma-sft-v1` and
+`VG_DATA_REVISION` set to the published revision; `dataset-v1/training/sft.yaml`
+carries the all-in config (186 steps ≈ 2 epochs at effective batch 4).
+
+Nebius-generated rows (7 judge-passed of 24 briefs) remain staged out of
+this freeze pending output-use terms confirmation.
+
 ## Tests
 
 `tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;

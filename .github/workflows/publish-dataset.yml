@@ -1,0 +1,41 @@
+name: Publish frozen dataset to Hugging Face
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: "HF dataset repo to create/update"
+        default: "sundaram2021/visualgemma-sft-v1"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Upload dataset-v1 with HF_TOKEN secret
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REPO_ID: ${{ inputs.repo_id }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::HF_TOKEN secret is not set. Add it under Settings > Secrets and variables > Actions (token needs write access to datasets)."
+            exit 1
+          fi
+          pip install --quiet huggingface_hub
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.create_repo(os.environ["REPO_ID"], repo_type="dataset", private=True, exist_ok=True)
+          result = api.upload_folder(
+              folder_path="dataset-v1", repo_id=os.environ["REPO_ID"], repo_type="dataset",
+              commit_message="Publish frozen VisualGemma-SFT v1 (371 verified rows, quota 16)")
+          print("published:", result)
+          PY

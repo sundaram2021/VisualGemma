@@ -1,0 +1,39 @@
+{
+  "version": "v1",
+  "train_sha256": "b33ceb7384d7c5dd65b9f2d593acc09832888b01ab15e78c555cb5a76ef74443",
+  "accepted_rows": 371,
+  "benchmark_rows": 12,
+  "training_families": [
+    "arithmetic-mean",
+    "bfs-traversal",
+    "comparison-search",
+    "dfs-traversal",
+    "dot-product",
+    "empirical-probability",
+    "function-composition",
+    "gradient-descent",
+    "insertion-sort",
+    "matrix-transform",
+    "queue-fifo",
+    "selection-sort",
+    "stack-lifo",
+    "vector-addition"
+  ],
+  "max_per_template": 16,
+  "export_status": {
+    "accepted": 371,
+    "template_quota": 1158,
+    "duplicate_code": 19,
+    "judge_disagreement": 82,
+    "review_failed": 1
+  },
+  "evidence_runs": {
+    "firecrawl": 48853807518,
+    "curriculum": 48858378051,
+    "adjudication": 48874775374,
+    "first_judge": "google/gemma-3-27b-it",
+    "adjudicator": "moonshotai/Kimi-K3.1-Pro"
+  },
+  "gates": "deterministic recomputation (0 failures) + render + first judge + second-judge adjudication where first judge vetoed",
+  "note": "186 max_steps = ceil(371/4)*2 epochs at effective batch 4 (see training/sft.yaml). Publish to HF with publish-dataset workflow, then run Halo job with VG_DATA_REVISION set to the published revision."
+}

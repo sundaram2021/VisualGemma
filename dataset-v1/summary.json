@@ -1,0 +1,11 @@
+{
+  "candidates": 1631,
+  "benchmark": 12,
+  "status": {
+    "accepted": 371,
+    "template_quota": 1158,
+    "duplicate_code": 19,
+    "judge_disagreement": 82,
+    "review_failed": 1
+  }
+}
