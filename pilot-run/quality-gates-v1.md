@@ -100,6 +100,26 @@ the independent recomputation gate in CI before it can be rendered. With
 perfect fake evidence the export caps at 88 accepted (template quota) —
 the live render+judge run's accepted count is the real number.
 
+## Firecrawl collection + 144-candidate run
+
+Firecrawl run 48853807518 scraped all 8 fixed sources (`retrieved_via:
+firecrawl`); `knowledge.jsonl` provenance updated accordingly. Raw extracts
+stay in CI artifacts only; committed knowledge records are original summaries.
+
+Curriculum run 48853684694 (144 candidates, 14 families): **53 accepted**,
+25 template_quota, 64 judge_disagreement, 1 review_failed, 1 duplicate_code,
+**0 deterministic_failed**. Accepted grew 34 → 53 with the new families
+(bfs/dfs 7+7 accepted). Dot-product (0/8) and gradient-descent (1/8) were
+judge-starved; a human spot-check of their contact sheets
+(`dot-product-01`: products 4/10/18 → sum 32; `gradient-descent-01`:
+−1 → 1 → 2 → 5/2 toward target 3) confirms both are correct, readable, and
+misjudged — they remain quarantined from SFT until an adjudication policy
+(human override with recorded rationale) is adopted. No judge loosening.
+
+Data status for training: 53 verified rows are trainable now (pilot-plus
+scale, up from v0's 37). The 1,500-row target still requires a Nebius batch
+round over the knowledge corpus plus human adjudication of quarantined rows.
+
 ## Tests
 
 `tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;
