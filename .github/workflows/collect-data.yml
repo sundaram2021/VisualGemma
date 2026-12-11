@@ -23,7 +23,7 @@ jobs:
             exit 1
           fi
           python3 collect_firecrawl.py --mode firecrawl --out build/firecrawl-raw
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4586f43607fa02
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:
           name: firecrawl-raw
