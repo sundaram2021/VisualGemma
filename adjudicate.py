@@ -72,15 +72,18 @@ def main():
             queue.append(row_id)
     print(f"adjudication queue: {len(queue)} rows", flush=True)
 
-    model_used, report = None, {"queue": len(queue), "model": None, "accepted": 0, "errors": 0}
+    model_used = None
+    report = {"queue": len(queue), "model": None, "accepted": 0, "errors": 0, "attempts": {}}
     if queue:
         for model in ADJUDICATORS:
             try:
-                if calibrate(model, key, rows, renders, args.render_dir):
+                calibrated = calibrate(model, key, rows, renders, args.render_dir)
+                report["attempts"][model] = "calibrated" if calibrated else "calibration_failed"
+                if calibrated:
                     model_used = model
                     break
-            except (ValueError, OSError, KeyError):
-                continue
+            except Exception as error:  # recorded, not swallowed silently
+                report["attempts"][model] = f"error:{type(error).__name__}:{error}"[:200]
     if model_used:
         report["model"] = model_used
 

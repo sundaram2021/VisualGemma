@@ -119,6 +119,30 @@ class PipelineGateTest(unittest.TestCase):
             self.assertEqual(summary["status"], {"accepted": 4})
 
 
+class FrameSamplingTest(unittest.TestCase):
+    def test_step_aligned_fractions_cover_steps(self):
+        from render_curriculum import frame_fractions
+        rows = curriculum_rows()
+        trace = next(r for r in rows if r["family"] == "stack-lifo")
+        fractions = frame_fractions(trace["code"], 15.0)
+        self.assertEqual(len(fractions), 8)
+        self.assertTrue(all(0.01 <= f <= 0.99 for f in fractions))
+        self.assertEqual(fractions, sorted(fractions))
+        # every step center (heading 0.65 + cycle 14.35/n) should have a nearby frame
+        from verify_curriculum import _lesson_literal
+        steps = len(_lesson_literal(trace["code"])[1])
+        for k in range(steps):
+            center = (0.65 + (k + 0.5) * (14.35 / steps)) / 15.0
+            self.assertTrue(any(abs(f - center) < 0.03 for f in fractions),
+                            f"step {k} center {center:.3f} not sampled in {fractions}")
+
+    def test_vector_code_falls_back_to_defaults(self):
+        from render_curriculum import DEFAULT_FRACTIONS, frame_fractions
+        rows = curriculum_rows()
+        vector_row = next(r for r in rows if r["family"] == "vector-addition")
+        self.assertEqual(frame_fractions(vector_row["code"], 15.0), list(DEFAULT_FRACTIONS))
+
+
 class EvalParsingTest(unittest.TestCase):
     GOOD_CODE = "from manim import *\n\n\nclass Lesson(Scene):\n    def construct(self):\n        self.wait(1)\n"
 

@@ -2,6 +2,8 @@
 import argparse
 from fractions import Fraction
 from pathlib import Path
+import random
+import string
 
 from pipeline import read_jsonl, write_jsonl
 
@@ -488,6 +490,104 @@ COMPOSITION_CASES = [
 COMPOSITION_ALT = [(3, -2, [1, 2, 4]), (-2, 4, [0, 3, 1]), (1, -1, [5, -2, 0]), (4, 3, [-1, 2, 3])]
 
 
+def _bulk_search(rng):
+    values = sorted(rng.sample(range(-20, 65), rng.randint(5, 8)))
+    target = rng.choice(values) if rng.random() < 0.7 else rng.randint(-10, 70)
+    return values, target
+
+
+def _bulk_ops(rng):
+    ops, count = [], 0
+    for _ in range(rng.randint(5, 7)):
+        if count and rng.random() < 0.4:
+            ops.append("-")
+            count -= 1
+        else:
+            ops.append("+" + rng.choice(string.ascii_uppercase))
+            count += 1
+    while not count:
+        ops.append("+" + rng.choice(string.ascii_uppercase))
+        count += 1
+    return " ".join(ops)
+
+
+def _bulk_graph(rng):
+    nodes = ["A", "B", "C", "D", "E", "F"][: rng.randint(4, 6)]
+    edges = []
+    for node in nodes[1:]:
+        edges.append((rng.choice(nodes[: nodes.index(node)]), node))
+    for _ in range(rng.randint(0, 2)):
+        a, b = rng.sample(nodes, 2)
+        edge = tuple(sorted((a, b)))
+        if edge not in edges and edge[::-1] not in edges:
+            edges.append(edge)
+    rng.shuffle(edges)
+    return edges, nodes[0]
+
+
+_SIMPLE_MATRICES = [
+    ((0, 1), (-1, 0)), ((0, -1), (1, 0)), ((1, 0), (0, -1)), ((-1, 0), (0, 1)),
+    ((1, 1), (0, 1)), ((1, 0), (1, 1)), ((2, 0), (0, 1)), ((1, 0), (0, 2)),
+    ((1, 0), (0, 1)), ((2, 0), (0, 2)), ((0, 1), (1, 0)), ((-1, 0), (0, -1)),
+]
+
+
+def bulk_lessons(rng, family):
+    """Yield lesson tuples (prompt, narration, visual, checks, template) at scale."""
+    if family == "comparison-search":
+        return [binary(*_bulk_search(rng)) for _ in range(400)]
+    if family == "vector-addition":
+        return [vector((rng.randint(-4, 4), rng.randint(-4, 4)),
+                        (rng.randint(-4, 4), rng.randint(-4, 4))) for _ in range(400)]
+    if family == "stack-lifo":
+        return [stack_or_queue(_bulk_ops(rng), False) for _ in range(400)]
+    if family == "queue-fifo":
+        return [stack_or_queue(_bulk_ops(rng), True) for _ in range(400)]
+    if family == "empirical-probability":
+        return [frequency("".join(rng.choice("HT") for _ in range(rng.randint(6, 8)))) for _ in range(400)]
+    if family == "insertion-sort":
+        return [insertion(sorted(rng.randint(-9, 9) for _ in range(rng.randint(3, 5)))
+                           + [rng.randint(-9, 9)]) for _ in range(400)]
+    if family == "matrix-transform":
+        return [vector((rng.randint(-3, 3), rng.randint(-3, 3)), None,
+                        rng.choice(_SIMPLE_MATRICES)) for _ in range(400)]
+    if family == "arithmetic-mean":
+        return [mean([rng.randint(-9, 9) for _ in range(rng.randint(2, 4))]) for _ in range(400)]
+    if family == "bfs-traversal":
+        return [traversal(*_bulk_graph(rng), True) for _ in range(400)]
+    if family == "dfs-traversal":
+        return [traversal(*_bulk_graph(rng), False) for _ in range(400)]
+    if family == "selection-sort":
+        return [selection_sort([rng.randint(-9, 9) for _ in range(5)]) for _ in range(400)]
+    if family == "dot-product":
+        return [dot_product(tuple(rng.randint(-5, 5) for _ in range(3)),
+                             tuple(rng.randint(-5, 5) for _ in range(3))) for _ in range(400)]
+    if family == "gradient-descent":
+        out = []
+        for _ in range(400):
+            target = rng.randint(-5, 6)
+            start = rng.randint(-8, 10)
+            out.append(gradient_descent(target, start if start != target else start + 1))
+        return out
+    if family == "function-composition":
+        return [composition(rng.randint(-4, 4), rng.choice([-3, -2, -1, 1, 2, 3]),
+                             [rng.randint(-3, 5) for _ in range(3)]) for _ in range(400)]
+    return []
+
+
+def extend_lessons(lessons, extra, target):
+    seen = {lesson[0] for lesson in lessons}
+    out = list(lessons)
+    for lesson in extra:
+        if lesson[0] in seen:
+            continue
+        seen.add(lesson[0])
+        out.append(lesson)
+        if len(out) >= target:
+            break
+    return out
+
+
 def build(output):
     root = Path(__file__).resolve().parent
     output.mkdir(parents=True, exist_ok=False)
@@ -508,7 +608,12 @@ def build(output):
         ("gradient-descent", [gradient_descent(*case) for case in GRADIENT_CASES]),
         ("function-composition", [composition(*case) for case in COMPOSITION_CASES]),
     ]
+    rng = random.Random(1234)
+    seen_prompts = {}
+    recipes = [(family, extend_lessons(lessons, bulk_lessons(rng, family), 100))
+               for family, lessons in recipes]
     for family, lessons in recipes:
+        seen_prompts[family] = {lesson[0] for lesson in lessons}
         for index, (prompt, narration, visual, checks, template) in enumerate(lessons, 1):
             row = {
                 "id": f"{family}-{index:02}",
@@ -534,7 +639,11 @@ def build(output):
         ("queue-fifo", [stack_or_queue(case[1], True) for case in OPERATIONS_ALT]),
         ("insertion-sort", [insertion(case) for case in INSERTIONS_ALT]),
     ]
+    alt_recipes = [(family, extend_lessons(lessons, bulk_lessons(rng, family), 24))
+                   for family, lessons in alt_recipes]
     for family, lessons in alt_recipes:
+        lessons = [lesson for lesson in lessons if lesson[0] not in seen_prompts.get(family, set())]
+        seen_prompts.setdefault(family, set()).update(lesson[0] for lesson in lessons)
         for index, (prompt, narration, visual, checks, _template) in enumerate(lessons, 1):
             rows.append({
                 "id": f"{family}-alt-{index:02}",
