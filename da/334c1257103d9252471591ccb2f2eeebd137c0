@@ -1,0 +1,23 @@
+.gitignore
+  s_81ba8fadf25db5::t_395493e8226df8 10
+.github/workflows/list-models.yml
+  s_81ba8fadf25db5::t_395493e8226df8 1-30
+.github/workflows/adjudicate-only.yml
+  s_81ba8fadf25db5::t_395493e8226df8 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "da334c1257103d9252471591ccb2f2eeebd137c0",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
