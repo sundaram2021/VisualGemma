@@ -1,0 +1,69 @@
+render_pilot.py
+  s_81ba8fadf25db5::t_60dce64757e6fd 43-76
+.github/workflows/quality.yml
+  s_81ba8fadf25db5::t_533a090e9767fd 1-36
+training/eval_on_hf.py
+  s_81ba8fadf25db5::t_869f4b12ec4cd7 1-75
+build_curriculum.py
+  s_81ba8fadf25db5::t_32345a904ad208 135-150
+  s_81ba8fadf25db5::t_c6673c48e575d4 296-314
+  s_81ba8fadf25db5::t_8fede115141181 71-102
+.github/workflows/evaluate.yml
+  s_81ba8fadf25db5::t_f099ce2d543798 1-60
+tests/test_quality_gates.py
+  s_81ba8fadf25db5::t_72db756fd9afc9 1-86,88-143
+  s_81ba8fadf25db5::t_fda5d5a44b6c5a 87
+verify_curriculum.py
+  s_81ba8fadf25db5::t_05357a99f1cdff 131
+  s_81ba8fadf25db5::t_4571cdd88138b5 120-121
+  s_81ba8fadf25db5::t_5008dd836e629c 78
+  s_81ba8fadf25db5::t_f5cac681b9c674 101-103
+  s_81ba8fadf25db5::t_3a758c79922477 129
+  s_81ba8fadf25db5::t_ccd23c58deed0a 137
+  s_81ba8fadf25db5::t_098b432c4ceeea 90-93
+  s_81ba8fadf25db5::t_f60d564bf0ffc2 112-113
+  s_81ba8fadf25db5::t_e48ce38a343240 1-64,77,79-89,94-100,104-111,114-119,122,124-128,130,132-136,138-176,178-188,201
+  s_81ba8fadf25db5::t_171459a750b0bc 177
+  s_81ba8fadf25db5::t_499dfa1d28ec5c 123
+  s_81ba8fadf25db5::t_5d81d13b6e66c8 189-191
+  s_81ba8fadf25db5::t_b117c00d5fc91c 65-76
+  s_81ba8fadf25db5::t_c6b90c57147b6c 192-200
+evaluate.py
+  s_81ba8fadf25db5::t_c3fbd64f305b6b 1-137,140-239
+  s_81ba8fadf25db5::t_478b1e48ec189a 138-139
+.gitignore
+  s_81ba8fadf25db5::t_bab12ba7891071 7-9
+pipeline.py
+  s_81ba8fadf25db5::t_945ea7c5b78240 52-102
+  s_81ba8fadf25db5::t_305e7627fad20f 247-248
+  s_81ba8fadf25db5::t_46f8cbc5b48d3e 171-176
+  s_81ba8fadf25db5::t_c93402c93dda9a 185-186,190,195-197,200-202,206-209,213-215,218-222
+  s_81ba8fadf25db5::t_3a6bb57df27b5e 191-194
+README.md
+  s_81ba8fadf25db5::t_34940f6323f7ec 74-85
+  s_81ba8fadf25db5::t_052028db318211 23
+judge_curriculum.py
+  s_81ba8fadf25db5::t_870942ae7b0d40 23
+  s_81ba8fadf25db5::t_278f80b8a4f76e 96-104,108-120
+  s_81ba8fadf25db5::t_bf41ebcd67022e 135-141
+pilot-run/quality-gates-v1.md
+  s_81ba8fadf25db5::t_4d3b69196e424b 1-66
+render_curriculum.py
+  s_81ba8fadf25db5::t_cc8bf09b6a933a 20-21,23,32-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "414189c74d27694e3897291e9a7aceb5d40c049f",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
