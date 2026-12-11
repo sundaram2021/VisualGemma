@@ -98,8 +98,13 @@ class PipelineGateTest(unittest.TestCase):
             summary = json.loads((tmp / "out" / "summary.json").read_text())
             self.assertEqual(summary["status"].get("deterministic_failed", 0), 0)
             self.assertGreater(summary["status"].get("template_quota", 0), 0)
-            # 8 families: TRACE/VECTOR caps (4) + CIRCLE alt caps (4) + unique pilots
-            self.assertEqual(summary["status"].get("accepted"), 52)
+            # Expected: per (family, skeleton) bucket cap of 4, plus unique pilots.
+            from collections import Counter as _Counter
+            buckets = _Counter((r["family"], template_hash(r["code"]))
+                               for r in rows if r["source_id"] == "original-curriculum")
+            expected = sum(min(4, c) for c in buckets.values()) + \
+                sum(1 for r in rows if r["source_id"] == "original-pilot")
+            self.assertEqual(summary["status"].get("accepted"), expected)
 
     def test_pilot_export_reproduces(self):
         with tempfile.TemporaryDirectory() as tmp:

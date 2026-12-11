@@ -10,3 +10,9 @@
 {"family":"queue-fifo","split":"train"}
 {"family":"matrix-transform","split":"train"}
 {"family":"arithmetic-mean","split":"train"}
+{"family":"bfs-traversal","split":"train"}
+{"family":"dfs-traversal","split":"train"}
+{"family":"selection-sort","split":"train"}
+{"family":"dot-product","split":"train"}
+{"family":"gradient-descent","split":"train"}
+{"family":"function-composition","split":"train"}

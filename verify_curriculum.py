@@ -16,6 +16,8 @@ from fractions import Fraction
 TRANSFER_FAMILIES = {
     "comparison-search", "vector-addition", "stack-lifo", "empirical-probability",
     "insertion-sort", "queue-fifo", "matrix-transform", "arithmetic-mean",
+    "bfs-traversal", "dfs-traversal", "selection-sort", "dot-product",
+    "gradient-descent", "function-composition",
 }
 
 
@@ -135,6 +137,82 @@ def _expected(family, prompt):
         first = tuple(int(x) for x in m.group(2).split(", "))
         end = tuple(sum(a * b for a, b in zip(first, row)) for row in matrix)
         return {"caption": f"{first} maps to {end}", "narration_fragments": [str(end)]}
+    if family in ("bfs-traversal", "dfs-traversal"):
+        m = re.search(r"starting at (\S+) on the undirected graph with edges ([^.]+)\.", prompt)
+        if not m:
+            return None
+        start = m.group(1)
+        graph = {}
+        for pair in m.group(2).split(", "):
+            a, b = pair.split("-")
+            graph.setdefault(a, []).append(b)
+            graph.setdefault(b, []).append(a)
+        order, distance = [start], {start: 0}
+        captions = [f"Start at {start} (distance 0)"]
+        if family == "bfs-traversal":
+            queue = [start]
+            while queue:
+                node = queue.pop(0)
+                for nxt in graph.get(node, []):
+                    if nxt not in distance:
+                        distance[nxt] = distance[node] + 1
+                        order.append(nxt)
+                        captions.append(f"Discover {nxt} (distance {distance[nxt]})")
+                        queue.append(nxt)
+        else:
+            def visit(node):
+                for nxt in graph.get(node, []):
+                    if nxt not in distance:
+                        distance[nxt] = distance[node] + 1
+                        order.append(nxt)
+                        captions.append(f"Visit {nxt}")
+                        visit(nxt)
+            visit(start)
+        return {"captions": captions,
+                "narration_fragments": [f"Discovery order: {', '.join(order)}"]}
+    if family == "selection-sort":
+        m = re.search(r"selection sort on \[([^\]]+)\]", prompt)
+        if not m:
+            return None
+        state = [int(x) for x in m.group(1).split(", ")]
+        captions = []
+        for i in range(3):
+            j = min(range(i, len(state)), key=lambda t: state[t])
+            state[i], state[j] = state[j], state[i]
+            captions.append(f"Pass {i + 1}: minimum {state[i]} fixed at index {i}")
+        return {"captions": captions,
+                "narration_fragments": [f"fixed prefix is {state[:3]}"]}
+    if family == "dot-product":
+        m = re.search(r"vectors \((-?\d+(?:, -?\d+)+)\) and \((-?\d+(?:, -?\d+)+)\)", prompt)
+        if not m:
+            return None
+        a = [int(x) for x in m.group(1).split(", ")]
+        b = [int(x) for x in m.group(2).split(", ")]
+        products = [x * y for x, y in zip(a, b, strict=True)]
+        return {"captions": ["Component products", f"Sum = {sum(products)}"],
+                "narration_fragments": [f"The dot product is {sum(products)}"]}
+    if family == "gradient-descent":
+        m = re.search(r"loss \(w - (-?\d+)\)\^2 starting at w = (-?\d+)", prompt)
+        if not m:
+            return None
+        target, w = int(m.group(1)), Fraction(int(m.group(2)))
+        captions = [f"w0 = {w}"]
+        for i in range(1, 4):
+            w = w - Fraction(1, 4) * 2 * (w - target)
+            captions.append(f"w{i} = {w}")
+        return {"captions": captions,
+                "narration_fragments": [f"After three steps w is {w}"]}
+    if family == "function-composition":
+        m = re.search(r"inputs \[([^\]]+)\], where f\(x\) = x \+ (-?\d+) and g\(x\) = (-?\d+)x", prompt)
+        if not m:
+            return None
+        inputs = [int(x) for x in m.group(1).split(", ")]
+        offset, multiplier = int(m.group(2)), int(m.group(3))
+        after_f = [x + offset for x in inputs]
+        after_g = [multiplier * x for x in after_f]
+        return {"captions": ["Inputs", f"Apply inner f(x) = x + {offset}",
+                              f"Apply outer g(x) = {multiplier}x"],
+                "narration_fragments": [f"Final outputs: {after_g}"]}
     return None
 
 
@@ -168,7 +246,9 @@ def verify_row(row):
         return False, "lesson_literal_not_found"
     narration = row.get("narration", "")
     checks_text = " ".join(row.get("checks", []))
-    if family in ("comparison-search", "stack-lifo", "queue-fifo", "empirical-probability"):
+    if family in ("comparison-search", "stack-lifo", "queue-fifo", "empirical-probability",
+                  "bfs-traversal", "dfs-traversal", "selection-sort", "dot-product",
+                  "gradient-descent", "function-composition"):
         if captions != expected["captions"]:
             return False, f"caption_mismatch embedded={captions} expected={expected['captions']}"
     elif family == "insertion-sort":

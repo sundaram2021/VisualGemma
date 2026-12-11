@@ -82,6 +82,24 @@ alone. Those rows stay quarantined (not trained on) until a human audits the
 contact sheets, which are now included in the workflow artifact. The judge
 was deliberately **not** loosened to raise the pass rate.
 
+## Data collection expansion (144 candidates)
+
+`collect_firecrawl.py` + the **Collect sources with Firecrawl** workflow
+implement the planned Firecrawl stage over a fixed, license-recorded source
+list (OpenStax CC-BY, NIST DADS, Wikipedia facts-only). Firecrawl runs when
+the `FIRECRAWL_API_KEY` repo secret is set; until then the same collector's
+direct-fetch fallback produced the raw extracts, and `knowledge.jsonl` now
+holds 10 authored, original-summary records (provenance recorded per record).
+
+Six new deterministic training families were added from that knowledge —
+bfs-traversal, dfs-traversal, selection-sort, dot-product, gradient-descent,
+function-composition — each with 8 base cases (12 for the traversal/sort
+families counting circle-template alternates). The full curriculum now
+builds **144 candidates across 14 training families**; every row must pass
+the independent recomputation gate in CI before it can be rendered. With
+perfect fake evidence the export caps at 88 accepted (template quota) —
+the live render+judge run's accepted count is the real number.
+
 ## Tests
 
 `tests/test_quality_gates.py` (13 tests): every curriculum row recomputes;

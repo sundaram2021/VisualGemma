@@ -265,6 +265,164 @@ def mean(values):
     )
 
 
+def _adjacency(edges):
+    graph = {}
+    for a, b in edges:
+        graph.setdefault(a, []).append(b)
+        graph.setdefault(b, []).append(a)
+    return graph
+
+
+def traversal(edges, start, bfs):
+    kind = "breadth-first" if bfs else "depth-first"
+    graph = _adjacency(edges)
+    order, distance, steps = [start], {start: 0}, []
+    steps.append(([start], [0], f"Start at {start} (distance 0)"))
+    if bfs:
+        queue = [start]
+        while queue:
+            node = queue.pop(0)
+            for nxt in graph.get(node, []):
+                if nxt not in distance:
+                    distance[nxt] = distance[node] + 1
+                    order.append(nxt)
+                    steps.append((list(order), [len(order) - 1],
+                                  f"Discover {nxt} (distance {distance[nxt]})"))
+                    queue.append(nxt)
+    else:
+        def visit(node):
+            for nxt in graph.get(node, []):
+                if nxt not in distance:
+                    distance[nxt] = distance[node] + 1
+                    order.append(nxt)
+                    steps.append((list(order), [len(order) - 1], f"Visit {nxt}"))
+                    visit(nxt)
+        visit(start)
+    edge_text = ", ".join(f"{a}-{b}" for a, b in edges)
+    order_text = ", ".join(order)
+    return (
+        f"Animate {kind} traversal starting at {start} on the undirected graph with edges {edge_text}.",
+        f"Discovery order: {order_text}.",
+        (f"{'Breadth-first' if bfs else 'Depth-first'} traversal | start {start}", steps),
+        [f"Discovery order: {order_text}", f"Last discovered: {order[-1]} at distance {distance[order[-1]]}"],
+        TRACE_CODE,
+    )
+
+
+def selection_sort(values):
+    state = list(values)
+    steps, fixed = [], []
+    for i in range(3):
+        j = min(range(i, len(state)), key=lambda t: state[t])
+        state[i], state[j] = state[j], state[i]
+        fixed.append(state[i])
+        steps.append((list(state), [i], f"Pass {i + 1}: minimum {state[i]} fixed at index {i}"))
+    return (
+        f"Animate the first three passes of selection sort on {values}. Each pass fixes the minimum of the unsorted remainder at the next index.",
+        f"After three passes the fixed prefix is {fixed}.",
+        ("Selection sort | first three passes", steps),
+        [f"Pass 3 fixes {fixed[2]} at index 2"],
+        TRACE_CODE,
+    )
+
+
+def dot_product(first, second):
+    products = [a * b for a, b in zip(first, second)]
+    total = sum(products)
+    return (
+        f"Animate the dot product of vectors {first} and {second}.",
+        f"Multiply corresponding components and add them. The dot product is {total}.",
+        ("Dot product", [
+            ([str(p) for p in products], list(range(len(products))), "Component products"),
+            ([total], [0], f"Sum = {total}"),
+        ]),
+        [f"Dot product = {total}"],
+        TRACE_CODE,
+    )
+
+
+def gradient_descent(target, start):
+    w = Fraction(start)
+    values, steps = [str(w)], [(str(w), f"w0 = {w}")]
+    for i in range(1, 4):
+        w = w - Fraction(1, 4) * 2 * (w - target)
+        values.append(str(w))
+        steps.append((str(w), f"w{i} = {w}"))
+    return (
+        f"Animate gradient descent on loss (w - {target})^2 starting at w = {start} with learning rate 1/4. The gradient of the loss is 2(w - {target}).",
+        f"Start at {start}. Each step halves the remaining distance to {target}. After three steps w is {w}.",
+        ("Gradient descent", [([v], [0], caption) for v, caption in steps]),
+        [f"After three steps w = {w}"],
+        TRACE_CODE,
+    )
+
+
+def composition(offset, multiplier, inputs):
+    after_f = [x + offset for x in inputs]
+    after_g = [multiplier * x for x in after_f]
+    return (
+        f"Animate the composition g(f(x)) for inputs {inputs}, where f(x) = x + {offset} and g(x) = {multiplier}x. Apply f first, then g.",
+        f"Apply f first, then g. Final outputs: {after_g}.",
+        ("Function composition", [
+            (list(inputs), list(range(len(inputs))), "Inputs"),
+            (after_f, list(range(len(after_f))), f"Apply inner f(x) = x + {offset}"),
+            (after_g, list(range(len(after_g))), f"Apply outer g(x) = {multiplier}x"),
+        ]),
+        [f"Final outputs: {after_g}"],
+        TRACE_CODE,
+    )
+
+
+BFS_CASES = [
+    ([("A", "B"), ("A", "C"), ("B", "D"), ("B", "E"), ("C", "F")], "A"),
+    ([("S", "A"), ("S", "B"), ("A", "C"), ("B", "C"), ("C", "D")], "S"),
+    ([("A", "B"), ("B", "C"), ("B", "D"), ("D", "E")], "A"),
+    ([("X", "Y"), ("X", "Z"), ("Y", "W"), ("Z", "W")], "X"),
+    ([("A", "B"), ("C", "D"), ("B", "C"), ("D", "E")], "A"),
+    ([("M", "N"), ("M", "O"), ("N", "P"), ("O", "P"), ("P", "Q")], "M"),
+    ([("A", "C"), ("A", "D"), ("C", "E"), ("D", "F"), ("E", "F")], "A"),
+    ([("S", "T"), ("T", "U"), ("T", "V"), ("U", "W")], "S"),
+]
+DFS_CASES = [
+    ([("A", "B"), ("B", "C"), ("B", "D"), ("D", "E")], "A"),
+    ([("A", "B"), ("A", "C"), ("B", "D"), ("C", "E")], "A"),
+    ([("S", "A"), ("A", "B"), ("A", "C"), ("C", "D")], "S"),
+    ([("X", "Y"), ("Y", "Z"), ("X", "W"), ("W", "V")], "X"),
+    ([("A", "B"), ("B", "C"), ("C", "D"), ("B", "E")], "A"),
+    ([("M", "N"), ("N", "O"), ("N", "P"), ("O", "Q")], "M"),
+    ([("A", "D"), ("D", "B"), ("B", "C"), ("D", "E")], "A"),
+    ([("S", "T"), ("T", "V"), ("V", "U"), ("T", "W")], "S"),
+]
+BFS_ALT = [
+    ([("A", "B"), ("B", "C"), ("A", "D"), ("C", "E")], "A"),
+    ([("P", "Q"), ("P", "R"), ("Q", "S"), ("R", "S"), ("S", "T")], "P"),
+    ([("A", "B"), ("B", "D"), ("B", "C"), ("D", "E")], "A"),
+    ([("K", "L"), ("K", "M"), ("L", "N"), ("M", "N")], "K"),
+]
+DFS_ALT = [
+    ([("A", "C"), ("C", "B"), ("B", "D")], "A"),
+    ([("P", "R"), ("R", "Q"), ("Q", "S")], "P"),
+    ([("A", "B"), ("B", "E"), ("B", "C"), ("E", "D")], "A"),
+    ([("K", "M"), ("M", "L"), ("L", "N")], "K"),
+]
+SELECTION_CASES = [
+    [5, 2, 8, 1, 9], [3, 9, 4, 7, 2], [-2, 5, 0, 3, -7],
+    [6, 1, 4, 8, 3], [9, 7, 2, 6, 1], [4, -3, 8, 2, 5],
+    [7, 3, 9, 1, 6], [2, 8, 5, 0, 4],
+]
+SELECTION_ALT = [[8, 2, 6, 3, 5], [1, 9, 4, 7, 3], [5, -1, 6, 2, 8], [3, 7, 1, 9, 4]]
+DOT_CASES = [
+    ((1, 2, 3), (4, 5, 6)), ((2, 0, -1), (3, 5, 2)), ((1, -1, 2), (2, 3, -4)),
+    ((3, 1, 0), (-2, 5, 7)), ((0, 4, -2), (5, -3, 1)), ((-1, 2, 2), (3, 0, -5)),
+    ((2, 2, 2), (1, 1, 1)), ((5, -2, 1), (1, 4, -3)),
+]
+GRADIENT_CASES = [(3, -1), (2, 6), (0, 4), (-2, 2), (5, 1), (1, -3), (4, -4), (-1, 3)]
+COMPOSITION_CASES = [
+    (2, 3, [0, 1, 2]), (-1, 2, [1, 2, 3]), (3, -1, [0, 2, 4]), (1, 4, [-1, 0, 1]),
+    (-2, 2, [2, 3, 4]), (4, 2, [0, 1, -1]), (1, -2, [3, 1, 0]), (-3, 3, [1, 2, -1]),
+]
+
+
 def build(output):
     root = Path(__file__).resolve().parent
     output.mkdir(parents=True, exist_ok=False)
@@ -278,6 +436,12 @@ def build(output):
         ("queue-fifo", [stack_or_queue(case[1], True) for case in OPERATIONS]),
         ("matrix-transform", [vector(case[0], None, case[1]) for case in TRANSFORMS]),
         ("arithmetic-mean", [mean(case) for case in MEANS]),
+        ("bfs-traversal", [traversal(case[0], case[1], True) for case in BFS_CASES]),
+        ("dfs-traversal", [traversal(case[0], case[1], False) for case in DFS_CASES]),
+        ("selection-sort", [selection_sort(case) for case in SELECTION_CASES]),
+        ("dot-product", [dot_product(*case) for case in DOT_CASES]),
+        ("gradient-descent", [gradient_descent(*case) for case in GRADIENT_CASES]),
+        ("function-composition", [composition(*case) for case in COMPOSITION_CASES]),
     ]
     for family, lessons in recipes:
         for index, (prompt, narration, visual, checks, template) in enumerate(lessons, 1):
@@ -294,6 +458,9 @@ def build(output):
             }
             rows.append(row)
     alt_recipes = [
+        ("bfs-traversal", [traversal(case[0], case[1], True) for case in BFS_ALT]),
+        ("dfs-traversal", [traversal(case[0], case[1], False) for case in DFS_ALT]),
+        ("selection-sort", [selection_sort(case) for case in SELECTION_ALT]),
         ("comparison-search", [binary(*case) for case in SEARCH_ALT]),
         ("stack-lifo", [stack_or_queue(case[0], False) for case in OPERATIONS_ALT]),
         ("queue-fifo", [stack_or_queue(case[1], True) for case in OPERATIONS_ALT]),

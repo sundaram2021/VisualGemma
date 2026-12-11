@@ -1,0 +1,32 @@
+name: Collect sources with Firecrawl
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Scrape fixed source list with Firecrawl (bounded)
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: |
+          if [ -z "$FIRECRAWL_API_KEY" ]; then
+            echo "::error::FIRECRAWL_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          python3 collect_firecrawl.py --mode firecrawl --out build/firecrawl-raw
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4586f43607fa02
+        if: '!cancelled()'
+        with:
+          name: firecrawl-raw
+          path: build/firecrawl-raw/
+          if-no-files-found: error
+          retention-days: 14
