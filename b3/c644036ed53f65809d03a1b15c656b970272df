@@ -1,0 +1,55 @@
+generate.py
+  s_81ba8fadf25db5::t_3a655a903d28c7 137
+  s_81ba8fadf25db5::t_1411a20a4df85c 122
+  s_81ba8fadf25db5::t_75c1a3763e034d 145
+.github/workflows/nebius-batch.yml
+  s_81ba8fadf25db5::t_0fc353aed18da3 1-68
+render_generated.py
+  s_81ba8fadf25db5::t_98272d3bf91dd5 1-59
+build_curriculum.py
+  s_81ba8fadf25db5::t_825c8dd3339c8e 432-439
+  s_81ba8fadf25db5::t_85795d772b5e4d 124-127
+  s_81ba8fadf25db5::t_be74f179bb04d8 456-459
+  s_81ba8fadf25db5::t_cf440b915d78f6 108-111
+  s_81ba8fadf25db5::t_1bc0cb04b0d88a 526-528
+  s_81ba8fadf25db5::t_ca09aff033f4d8 446-449
+  s_81ba8fadf25db5::t_5a374027042d85 465-466
+  s_81ba8fadf25db5::t_319c542ea23eca 178
+  s_81ba8fadf25db5::t_7347b3511f8b24 138-145
+  s_81ba8fadf25db5::t_cdedd9556edbf5 116-117
+  s_81ba8fadf25db5::t_5d2b95cf70afe0 171-174
+  s_81ba8fadf25db5::t_bb60a37f034aaa 414-421
+  s_81ba8fadf25db5::t_5e7356ed401189 152-153
+  s_81ba8fadf25db5::t_c70486ccd4360d 468-470
+  s_81ba8fadf25db5::t_3effbb6698d46a 475-477
+  s_81ba8fadf25db5::t_5e4c80fc47b5c0 479-481
+  s_81ba8fadf25db5::t_fa05c29cdea4b0 147-148
+  s_81ba8fadf25db5::t_065e3cdfe35d41 163-164
+  s_81ba8fadf25db5::t_cd8621459688df 155-156
+  s_81ba8fadf25db5::t_9478b9868188af 485-486,488
+briefs.jsonl
+  s_81ba8fadf25db5::t_05942c12f4f161 1-24
+.github/workflows/curriculum.yml
+  s_81ba8fadf25db5::t_54129f28e2598e 41-47,51
+  s_81ba8fadf25db5::t_ed1da2c16f1301 61
+adjudicate.py
+  s_81ba8fadf25db5::t_8e50ae6cd465c2 1-115
+knowledge.jsonl
+  s_81ba8fadf25db5::t_efe53462bb8322 1-4,7,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b3c644036ed53f65809d03a1b15c656b970272df",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
