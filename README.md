@@ -69,3 +69,5 @@ The [first live batch review](pilot-run/nebius-first-review.md) records why all 
 The [curriculum workflow](https://github.com/sundaram2021/VisualGemma/actions/workflows/curriculum.yml) renders in an offline Manim container, screens the clips with Nebius, and exports the passing conversations. It records per-row render evidence and judgments with candidate and video hashes.
 
 [The private SFT dataset](https://huggingface.co/datasets/sundaram2021/visualgemma-sft-v0) holds the frozen release and audit evidence. `training/train_visualgemma.py` checks the pinned data against its manifest and the Gemma chat template, then uses Halo for completion-only LoRA SFT. The first GPU run is a 20-step pilot. The held-out prompts are reserved for subsequent evaluation of the base model and adapter.
+
+The [curriculum v0 audit](pilot-run/curriculum-v0.md) records the frozen dataset revision, eligibility counts, and first training job.
