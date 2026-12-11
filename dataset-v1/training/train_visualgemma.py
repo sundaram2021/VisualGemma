@@ -95,7 +95,9 @@ The {len(holdout)} benchmark prompts did not enter training. This run does not m
         CommitOperationAdd(path_in_repo=adapter_config.name, path_or_fileobj=adapter_config),
         CommitOperationAdd(path_in_repo="README.md", path_or_fileobj=card.encode()),
     ]
-    HfApi(token=token).create_commit(repo_id=ADAPTER, operations=operations,
+    api = HfApi(token=token)
+    api.create_repo(ADAPTER, repo_type="model", private=True, exist_ok=True)
+    api.create_commit(repo_id=ADAPTER, operations=operations,
                                     commit_message="Save the pinned VisualGemma Halo adapter")
     print(f"HALO_ADAPTER_SAVED https://huggingface.co/{ADAPTER}", flush=True)
 
