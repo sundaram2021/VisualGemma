@@ -1,0 +1,30 @@
+name: List Nebius models (diagnostic)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: List model IDs containing vision hints
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          req = urllib.request.Request(
+              "https://api.tokenfactory.nebius.com/v1/models",
+              headers={"Authorization": f"Bearer {os.environ['NEBIUS_API_KEY']}"})
+          with urllib.request.urlopen(req, timeout=30) as response:
+              ids = sorted(item["id"] for item in json.load(response)["data"])
+          print(f"total models: {len(ids)}")
+          for model in ids:
+              low = model.lower()
+              if any(k in low for k in ("vl", "vision", "gemma", "qwen", "kimi", "minicpm", "llava", "intern")):
+                  print(model)
+          PY

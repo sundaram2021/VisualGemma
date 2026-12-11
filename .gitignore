@@ -7,3 +7,4 @@ reviewed-build/
 build-*/
 artifact-v0/
 eval-out/
+artifact-v*/

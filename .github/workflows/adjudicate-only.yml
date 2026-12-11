@@ -1,0 +1,39 @@
+name: Adjudicate disagreements from a previous curriculum run
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Curriculum run ID whose curriculum-audit artifact to adjudicate"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  adjudicate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download source run artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ inputs.run_id }} -n curriculum-audit -D evidence-in
+      - name: Second-judge adjudication of deterministic-pass disagreements
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 adjudicate.py --candidates evidence-in/curriculum/candidates.jsonl \
+            --render-dir evidence-in/evidence/render --reviews evidence-in/evidence/judge/reviews.jsonl \
+            --out evidence-out
+          cat evidence-out/adjudication-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: '!cancelled()'
+        with:
+          name: adjudication-evidence
+          path: evidence-out/
+          retention-days: 30
