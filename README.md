@@ -1,0 +1,50 @@
+# VisualGemma data pilot
+
+This pilot covers one task: turning a math or computer science prompt into a short Manim scene with a written narration. It includes four original candidates, four benchmark prompts with answer checks, a source registry, and an audit and export script.
+
+## Included run
+
+`pilot-run/` contains the clips, render receipts, review decisions, and export from the final local run. The review used representative frames at key points, the scene code, and the narration scripts. To reproduce the included export without rendering again:
+
+```sh
+python pipeline.py --renders pilot-run/renders.jsonl --reviews pilot-run/reviews.jsonl --out build
+```
+
+## Run the audit
+
+With Python 3.11 or newer, from this directory:
+
+```sh
+python pipeline.py --out build
+```
+
+The audit writes `build/audit.jsonl`, `build/summary.json`, `build/benchmark.jsonl`, and `build/sft.jsonl`. An empty SFT file means no rows have passed all gates. The default run deliberately supplies no render or review evidence.
+
+The audit checks source approval, registered training families, overlap with benchmark IDs and exact normalized benchmark prompts, Python compilation, named scene classes, and exact AST duplicates among otherwise accepted scenes. A render must have a video stream, a duration within 20% of the target (minimum tolerance one second), and manual quality review before export. The row hash ties evidence to the exact candidate. The video hash ties the review to the exact render.
+
+## Render the bundled originals
+
+Install Manim Community 0.19.0 and make FFprobe available on PATH. Follow the [Manim installation guide](https://docs.manim.community/en/stable/installation.html) for native dependencies. Use the local helper only with the four trusted, bundled examples. Render generated or third-party Python in a separate sandbox without network, credentials, or access to your working directory.
+
+```sh
+python render_pilot.py --out pilot-render
+```
+
+The helper creates four MP4s and a `renders.jsonl` evidence file. Use a new output directory for each run.
+
+Watch each video and check concept correctness, readability and layout, the quality of the teaching sequence, and whether the written narration follows the animation events. Record one JSON object per candidate in `reviews.jsonl` with `id`, `fingerprint`, and `video_sha256` copied from the render receipt and four boolean decisions: `correctness`, `layout`, `pedagogy`, and `narration_alignment`. Review narration as a script. These clips are silent.
+
+```sh
+python pipeline.py --renders pilot-render/renders.jsonl --reviews reviews.jsonl --out reviewed-build
+```
+
+The SFT export uses a two-message `messages` record. The user message is the prompt and the assistant message contains JSON with the Manim class, target duration, narration, and source code. Adapt and smoke-test this export against the pinned Halo loader before a training run.
+
+## Add a batch
+
+1. Keep the four benchmark families in the eval split. Near-duplicate detection and concept-family assignment need reviewer judgment. The starter only checks exact ASTs and normalized benchmark prompts.
+2. Register each source after reviewing its provenance, training terms, redistribution terms, and attribution requirements. Only sources marked `approved` enter training. `sources.jsonl` records initial decisions for the public datasets examined.
+3. Generate a small batch in the same candidate schema and render it in isolation. Assemble render evidence with the same schema and review the clips before exporting.
+4. Keep benchmark prompts and reference checks out of teacher generation. Four prompts are enough to exercise the split and evaluation workflow. Expand the held-out suite before making performance claims.
+
+Firecrawl collection, Nebius generation, batch sandbox integration, DPO exports, and a pinned Halo training run are outside this pilot.
