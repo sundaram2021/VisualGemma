@@ -1,0 +1,8 @@
+# Director v3 — paired pilot
+
+This is a new task interface. Both arms produce visual plans, not Python. The compiler handles Manim and shot timing. Use the same prompt, compiler, first-attempt parser, isolated rendering and calibrated judges in both arms. The fixed benchmark was previously used to diagnose v2; this is exploratory evidence, not a fresh test set.
+
+* HF dataset `sundaram2021/visualgemma-director-v3` at `b926e45f29974a30fa24e1b4aa256adf8cf495aa`: 120 training and 35 validation examples. Three validation families, excluded from SFT. Format negatives test reversible faults only and were not used for DPO.
+* HF job `6b1d1d16cc12545d65651c26`, H200, Halo LoRA, 60 steps. Validation loss 0.6966 then 0.6683. Selected checkpoint 60. Adapter `sundaram2021/visualgemma-gemma4-e4b-director-v3-r1` at `657c4f5ac59f449166a65236264360c4a5a5bc64`.
+* Generation run `48961980540`, frozen revision `937aecf040fb5f01917c3bd9027da3f35f0bc1a8`. Evaluation `48962609922`: base 2/12 rendered, 1/12 passed; adapter 8/12 rendered, 0/12 passed. Presentation-only repair did not change those results. All eight adapter renders passed layout; none passed dual correctness. A lesson must pass all four fields and duration to count. These are sampled frames and written scripts, not voiceovers.
+* For the separate Qwen-assisted experiment, dispatch `evaluate.yml` with this same revision and `revise=true`. All 24 drafts receive one replacement attempt before validation. Qwen receives the question and draft only. The same two vision judges (Gemma 3 and Kimi) then see reference checks. Report that experiment separately; revised successes cannot be attributed to the adapter alone.

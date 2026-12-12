@@ -320,6 +320,7 @@ def score(root, checked_path, review_path, render_path):
                 counts['after_repair']['passed'] += int(status=='accepted')
         pairs[row['benchmark_id']][row['arm']] = ('repaired_' if row['repaired'] else '')+status
     report['pairs'] = pairs
+    report['revision_model'] = checked[0].get('revision_model')
     report['judges'] = JUDGES if reviews else []
     print(json.dumps(report, indent=2))
     return 0

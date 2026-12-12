@@ -3,6 +3,10 @@ name: Evaluate held-out generations (render + blind judge)
 on:
   workflow_dispatch:
     inputs:
+      revise:
+        description: Run one Qwen revision per frozen v3 draft
+        type: boolean
+        default: false
       generations_revision:
         description: Frozen HF generations commit
         required: true
@@ -31,6 +35,13 @@ jobs:
             "https://huggingface.co/datasets/sundaram2021/visualgemma-eval-v0/resolve/$REVISION/generations.jsonl" -o eval/generations.jsonl
           printf '%s\n' "$REVISION" > build/revision.txt
           sha256sum eval/generations.jsonl benchmark.jsonl >> build/revision.txt
+      - name: Independent content revision (24 requests)
+        if: inputs.revise
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: |
+          python3 revise_director.py
+          sha256sum eval/generations.jsonl >> build/revision.txt
       - name: Require generations from the HF Jobs run
         run: |
           if [ ! -f eval/generations.jsonl ]; then
