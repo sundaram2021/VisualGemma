@@ -10,7 +10,7 @@ on:
         description: "Adapter revision (sha) to evaluate"
         required: true
       adapter_repo:
-        default: "sundaram2021/visualgemma-gemma4-e4b-lora-v1"
+        default: "sundaram2021/visualgemma-gemma4-e4b-lora-v2"
         required: true
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -27,15 +27,29 @@ jobs:
       - name: Launch and follow HF eval-generation job
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REVISION: ${{ inputs.dataset_revision }}
+          ADAPTER: ${{ inputs.adapter_repo }}
+          ADAPTER_REV: ${{ inputs.adapter_revision }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::HF_TOKEN secret is not set."
             exit 1
           fi
           pip install --quiet "huggingface_hub>=0.30"
+          python3 - <<'PY'
+          import re
+          from huggingface_hub import HfApi
+          for line in HfApi().fetch_job_logs(job_id='6b1cd759cc12545d65645204'):
+              metrics = re.findall(r"'(eval_loss|train_loss|train_runtime|epoch)'\s*:\s*'?([0-9.eE+-]+)", line)
+              selected = re.search(r'HALO_SELECTED checkpoint-(\d+) eval_loss ([0-9.eE+-]+)', line)
+              if selected:
+                  print('V2_SELECTED', selected.groups())
+              if any(key != 'epoch' for key, _ in metrics):
+                  print('V2_METRICS', dict(metrics))
+          PY
           python3 training/launch_hf_job.py \
             --bootstrap training/bootstrap_eval.sh \
-            --dataset "sundaram2021/visualgemma-sft-v1" \
-            --revision "${{ inputs.dataset_revision }}" \
-            --adapter "${{ inputs.adapter_repo }}" --adapter-revision "${{ inputs.adapter_revision }}" \
+            --dataset "sundaram2021/visualgemma-sft-v2" \
+            --revision "$REVISION" \
+            --adapter "$ADAPTER" --adapter-revision "$ADAPTER_REV" \
             --verify-repo "sundaram2021/visualgemma-eval-v0" --verify-type dataset

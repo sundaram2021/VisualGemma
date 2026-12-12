@@ -24,7 +24,15 @@ class PairedTest(unittest.TestCase):
         scene = ev.probe(ev.load_generations(self.paths[0], benchmark)[1])
         self.render = dict(id=scene['id'], fingerprint=digest(scene), success=True,
                            video_sha256='a'*64, sheet_sha256='b'*64, duration_seconds=15)
-        self.review = dict(self.render, judge_model=ev.JUDGE, **dict.fromkeys(ev.FIELDS, True))
+        votes = {m:dict.fromkeys(ev.FIELDS, True) for m in ev.JUDGES}
+        self.review = dict(self.render, votes=votes, **dict.fromkeys(ev.FIELDS, True))
+
+    def test_single_veto_blocks_pass(self):
+        self.review['votes'][ev.JUDGES[0]]['layout'] = False
+        with self.assertRaisesRegex(ValueError, 'invalid review'):
+            self.report()
+        self.review['layout'] = False
+        self.assertEqual(self.report()['adapter']['primary_endpoint'], 0)
 
     def report(self):
         write_jsonl(self.paths[1], [self.review])

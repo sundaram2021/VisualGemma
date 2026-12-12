@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # Run inside NVIDIA PyTorch with pinned dataset revision and HF_TOKEN.
-# Downloads the eval script + frozen benchmark from the dataset repo,
-# installs peft, generates base+adapter completions, uploads generations.
+# The launcher appends the checked-out generator to this bootstrap.
 set -eu
-python -m pip install --quiet peft
+python -m pip install --quiet peft transformers==5.26.0 'jinja2>=3.1.6'
+export VG_BENCHMARK=/tmp/benchmark.jsonl
 python - <<'PY'
 import os
 from huggingface_hub import hf_hub_download
 dataset = os.environ.get("VG_DATASET", "sundaram2021/visualgemma-sft-v1")
 revision = os.environ["VG_DATA_REVISION"]
 token = os.environ["HF_TOKEN"]
-script = hf_hub_download(dataset, "training/eval_on_hf.py", repo_type="dataset",
-                         revision=revision, token=token)
 benchmark = hf_hub_download(dataset, "benchmark.jsonl", repo_type="dataset",
                             revision=revision, token=token)
-os.environ["VG_BENCHMARK"] = benchmark
-import runpy
-runpy.run_path(script, run_name="__main__")
+import hashlib, pathlib
+raw = pathlib.Path(benchmark).read_bytes()
+if hashlib.sha256(raw).hexdigest() != 'e992717774cf5aa8dda53e00bf548939fc0cad6fac0dae27ee3923b577d6ac27':
+    raise ValueError('unexpected benchmark')
+pathlib.Path(os.environ['VG_BENCHMARK']).write_bytes(raw)
 PY

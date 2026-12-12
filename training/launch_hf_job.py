@@ -98,6 +98,10 @@ def main():
     if args.max_polls < 1 or args.poll_seconds < 0:
         parser.error("invalid polling limits")
     bootstrap = args.bootstrap.read_text(encoding="utf-8")
+    if args.bootstrap.name == 'bootstrap_eval.sh':
+        if not re.fullmatch(r'[0-9a-f]{40}', args.adapter_revision):
+            parser.error('pin the evaluation adapter revision')
+        bootstrap += "\npython - <<'VG_GENERATE'\n" + args.bootstrap.with_name('eval_on_hf.py').read_text(encoding='utf8') + '\nVG_GENERATE\n'
     from huggingface_hub import HfApi
     api = HfApi(token=token)
     if args.verify_type == "model":

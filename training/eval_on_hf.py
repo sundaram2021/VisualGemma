@@ -16,16 +16,21 @@ MODEL = "google/gemma-4-E4B-it"
 MODEL_REVISION = "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"  # keep in sync with train_visualgemma.py
 ADAPTER = os.environ.get("VG_ADAPTER_REPO", "sundaram2021/visualgemma-gemma4-e4b-lora")
 EVAL_DATASET = "sundaram2021/visualgemma-eval-v0"
+PREFIX = ('Create a 15-second Manim CE scene with a written voiceover. Return JSON with '
+          'scene, target_seconds, narration and code. Return only one JSON object, no markdown. '
+          'scene is the Python class name, target_seconds is 15, narration is a string, '
+          'and code is a self-contained Python string for Manim Community 0.19.0. '
+          'Use Text instead of LaTeX and no file access. ')
 
 
 def generate_arm(model, tokenizer, benchmark, arm):
     import torch
     rows = []
     for prompt_row in benchmark:
-        messages = [{"role": "user", "content": prompt_row["prompt"]}]
+        messages = [{"role": "user", "content": PREFIX + prompt_row["prompt"]}]
         text = tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True)
-        inputs = tokenizer(text, return_tensors="pt").to(model.device)
+        inputs = tokenizer(text, add_special_tokens=False, return_tensors="pt").to(model.device)
         started = time.time()
         with torch.no_grad():
             out = model.generate(**inputs, max_new_tokens=2048, do_sample=False,
@@ -33,6 +38,8 @@ def generate_arm(model, tokenizer, benchmark, arm):
         completion = tokenizer.decode(
             out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
         rows.append({"benchmark_id": prompt_row["id"], "arm": arm,
+                     "protocol":"explicit-json-v1", "prefix":PREFIX,
+                     "adapter_revision":os.environ['VG_ADAPTER_REVISION'],"model_revision":MODEL_REVISION,
                      "completion": completion,
                      "new_tokens": int(out.shape[1] - inputs["input_ids"].shape[1]),
                      "seconds": round(time.time() - started, 2)})

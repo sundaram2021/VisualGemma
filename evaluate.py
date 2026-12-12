@@ -29,6 +29,7 @@ from adjudicate import ANCHORS, calibrate
 
 ARMS = ("base", "adapter")
 JUDGE = 'moonshotai/Kimi-K3.1-Pro'
+JUDGES = (JUDGE, 'google/gemma-3-27b-it')
 DENY_IMPORTS = {"os", "sys", "subprocess", "socket", "urllib", "pathlib", "shutil",
                 "importlib", "requests", "http", "ctypes"}
 DENY_NAMES = {"open", "eval", "exec", "compile", "__import__", "input", "globals", "locals"}
@@ -216,8 +217,9 @@ def judge_generations(root, generations_path, render_dir, out):
     if any(r['success'] for r in renders.values()):
         anchors = index(read_jsonl(root / 'candidates.jsonl'), 'id')
         controls = index(read_jsonl(render_dir / 'controls.jsonl'), 'id')
-        if not calibrate(JUDGE, key, anchors, controls, render_dir):
-            raise ValueError('evaluation judge failed controls')
+        for model in JUDGES:
+            if not calibrate(model, key, anchors, controls, render_dir):
+                raise ValueError(f'{model} failed evaluation controls')
     for key_id, row in checked.items():
         receipt = renders.get(key_id)
         if not receipt or receipt.get("success") is not True:
@@ -225,8 +227,9 @@ def judge_generations(root, generations_path, render_dir, out):
         image = sheet(render_dir / key_id)
         if hashlib.sha256(image).hexdigest() != receipt['sheet_sha256'] or digest(probe(row)) != receipt['fingerprint']:
             raise ValueError('render evidence mismatch')
-        verdict = request_review(JUDGE, key, probe(row), receipt, image)
-        reviews.append({"id": key_id, 'judge_model': JUDGE, 'sheet_sha256': receipt['sheet_sha256'],
+        votes = {m:request_review(m, key, probe(row), receipt, image) for m in JUDGES}
+        verdict = consensus(votes)
+        reviews.append({"id": key_id, 'votes': votes, 'sheet_sha256': receipt['sheet_sha256'],
                         "arm": row["arm"], "benchmark_id": row["benchmark_id"],
                         "fingerprint": receipt.get("fingerprint"),
                         "video_sha256": receipt.get("video_sha256"),
@@ -235,6 +238,12 @@ def judge_generations(root, generations_path, render_dir, out):
     passed = sum(all(r.get(f) is True for f in FIELDS) for r in reviews)
     print(json.dumps({"judged": len(reviews), "all_checks_passed": passed}))
     return 0
+
+
+def consensus(votes):
+    if set(votes) != set(JUDGES) or any(type(v.get(f)) is not bool for v in votes.values() for f in FIELDS):
+        raise ValueError('missing or invalid blind vote')
+    return {f:all(v[f] for v in votes.values()) for f in FIELDS}
 
 
 def score(root, checked_path, review_path, render_path):
@@ -248,6 +257,11 @@ def score(root, checked_path, review_path, render_path):
     if set(renders) != expected or set(reviews) != {k for k, v in renders.items() if v['success'] is True}:
         raise ValueError('incomplete or unexpected evidence')
     report = {arm: dict(n=len(benchmark), parse_ok=0, rendered=0, primary_endpoint=0) for arm in ARMS}
+    for arm in ARMS:
+        rows = [r for r in checked if r['arm']==arm]
+        report[arm]['field_passes'] = dict.fromkeys(FIELDS,0)
+        if all('seconds' in r for r in rows):
+            report[arm]['mean_generation_seconds'] = round(sum(r['seconds'] for r in rows)/len(rows),2)
     pairs = {b['id']: {} for b in benchmark}
     for row in checked:
         counts = report[row['arm']]
@@ -263,17 +277,22 @@ def score(root, checked_path, review_path, render_path):
             if receipt['success']:
                 counts['rendered'] += 1
                 verdict = reviews[scene['id']]
-                if (verdict.get('judge_model') != JUDGE or verdict.get('sheet_sha256') != receipt['sheet_sha256']
+                aggregate = consensus(verdict['votes'])
+                if (any(verdict.get(f) != aggregate[f] for f in FIELDS) or verdict.get('sheet_sha256') != receipt['sheet_sha256']
                         or verdict.get('fingerprint') != fingerprint or verdict.get('video_sha256') != receipt['video_sha256']
                         or any(type(verdict.get(f)) is not bool for f in FIELDS)):
                     raise ValueError('invalid review evidence')
+                for f in FIELDS:
+                    counts['field_passes'][f] += int(aggregate[f])
                 status = quality_status(scene, fingerprint, receipt, verdict)
+                if row.get('protocol') == 'explicit-json-v1' and scene['target_seconds'] != 15:
+                    status = 'wrong_target_duration'
                 if status.endswith('_pending'):
                     raise ValueError('unverified evidence')
                 counts['primary_endpoint'] += int(status == 'accepted')
         pairs[row['benchmark_id']][row['arm']] = status
     report['pairs'] = pairs
-    report['judge'] = JUDGE if reviews else None
+    report['judges'] = JUDGES if reviews else []
     print(json.dumps(report, indent=2))
     return 0
 
