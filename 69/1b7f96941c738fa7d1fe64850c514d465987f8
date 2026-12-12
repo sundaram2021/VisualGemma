@@ -1,0 +1,20 @@
+director_data.py
+  s_81ba8fadf25db5::t_b4382a8b345df5 72
+  s_81ba8fadf25db5::t_ec71ab1353d86c 68-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "691b7f96941c738fa7d1fe64850c514d465987f8",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
