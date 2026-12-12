@@ -1,0 +1,22 @@
+review_v2.py
+  s_81ba8fadf25db5::t_30693653122e29 30,64-65,130-134
+tests/test_dual_review.py
+  s_81ba8fadf25db5::t_30693653122e29 3,20-24
+  s_81ba8fadf25db5::t_cfa01326f782fc 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "075202bed4fef69a8ed0025e51dfab8e69c27ef4",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
