@@ -1,0 +1,9 @@
+{
+  "id": "demo",
+  "arm": "v5",
+  "revision": "85833a4bbf11bad0a4c29449357d6ce1119acb86",
+  "prompt": "Teach me how to calculate the sale price of an $80 backpack with 25% off. Explain the savings first.",
+  "raw": "{\"op\": \"discount\", \"args\": [80, 25], \"trace\": [\"20\", \"60\"]}",
+  "final": "{\"op\": \"discount\", \"args\": [80, 25], \"trace\": [\"20\", \"60\"]}",
+  "retry": false
+}

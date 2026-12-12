@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from pipeline import read_jsonl, digest
 import grounded
+import trace_ops
+import visual_ops
 import v5_skills
 
 PREFIX = grounded.PROMPT.removesuffix('Lesson: ') + v5_skills.INSTRUCTION

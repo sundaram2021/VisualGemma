@@ -1,0 +1,797 @@
+[
+  {
+    "scene": {
+      "chapter": "The sale rack",
+      "headline": "Can you beat the register?",
+      "takeaway": "$80 backpack | 25% off",
+      "speech": "That backpack with the hidden pocket costs eighty dollars. A bright red sticker on the zipper promises twenty five percent off. Can you figure out the sale price before the cashier scans it?",
+      "kind": "grid",
+      "data": [
+        25,
+        "Off"
+      ]
+    },
+    "start": 0,
+    "frames": 287,
+    "marks": [
+      [
+        7200,
+        102944,
+        "That backpack with the hidden pocket costs eighty dollars."
+      ],
+      [
+        107144,
+        227464,
+        "A bright red sticker on the zipper promises twenty five percent off."
+      ],
+      [
+        231664,
+        332016,
+        "Can you figure out the sale price before the cashier scans it?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "The sale rack",
+      "headline": "What counts as the whole?",
+      "takeaway": "100% of the original price is $80",
+      "speech": "Imagine setting aside enough cash to buy the bag at full price. This entire bar represents that money, from the first dollar to the last. Before the discount, the store would get every dollar in the bar.",
+      "kind": "bar",
+      "data": [
+        80,
+        80,
+        "Full price"
+      ]
+    },
+    "start": 287,
+    "frames": 314,
+    "marks": [
+      [
+        7200,
+        122912,
+        "Imagine setting aside enough cash to buy the bag at full price."
+      ],
+      [
+        127112,
+        255624,
+        "This entire bar represents that money, from the first dollar to the last."
+      ],
+      [
+        259824,
+        364784,
+        "Before the discount, the store would get every dollar in the bar."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "The sale rack",
+      "headline": "Read the sticker",
+      "takeaway": "25 out of 100 equal parts stay with you",
+      "speech": "The word percent on that red sticker means out of a hundred. Imagine spreading your cash evenly across these hundred squares. The sticker lets you keep the money in twenty five squares right in your pocket.",
+      "kind": "grid",
+      "data": [
+        25,
+        "Saved"
+      ]
+    },
+    "start": 601,
+    "frames": 304,
+    "marks": [
+      [
+        7200,
+        110624,
+        "The word percent on that red sticker means out of a hundred."
+      ],
+      [
+        114824,
+        228488,
+        "Imagine spreading your cash evenly across these hundred squares."
+      ],
+      [
+        232688,
+        352496,
+        "The sticker lets you keep the money in twenty five squares right in your pocket."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "The sale rack",
+      "headline": "Which part goes to the store?",
+      "takeaway": "Sale price means the amount you pay",
+      "speech": "Now switch your attention to the other squares. Those hold the money you hand to the cashier. We can count either group first, so let us start with the savings.",
+      "kind": "grid",
+      "data": [
+        75,
+        "Paid"
+      ]
+    },
+    "start": 905,
+    "frames": 229,
+    "marks": [
+      [
+        7200,
+        78368,
+        "Now switch your attention to the other squares."
+      ],
+      [
+        82568,
+        148616,
+        "Those hold the money you hand to the cashier."
+      ],
+      [
+        152816,
+        262384,
+        "We can count either group first, so let us start with the savings."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Equal shares",
+      "headline": "Make bigger groups",
+      "takeaway": "The discount is 1/4 of the price",
+      "speech": "Counting tiny squares can get tedious. Group them into bundles of twenty five by dividing both numbers by twenty five. The fraction looks simpler, but the share you save stays exactly the same.",
+      "kind": "math",
+      "data": [
+        "25% = 25/100",
+        "25/100 = 1/4"
+      ]
+    },
+    "start": 1134,
+    "frames": 319,
+    "marks": [
+      [
+        7200,
+        77344,
+        "Counting tiny squares can get tedious."
+      ],
+      [
+        81544,
+        235144,
+        "Group them into bundles of twenty five by dividing both numbers by twenty five."
+      ],
+      [
+        239344,
+        369904,
+        "The fraction looks simpler, but the share you save stays exactly the same."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Equal shares",
+      "headline": "What is one share worth?",
+      "takeaway": "Each share is worth $20",
+      "speech": "The bottom number tells us how many equal shares to make. Divide the original price by four to find the value of one bundle. Now each share of the backpack price is worth twenty dollars.",
+      "kind": "math",
+      "data": [
+        "$80 / 4 = $20"
+      ]
+    },
+    "start": 1453,
+    "frames": 305,
+    "marks": [
+      [
+        7200,
+        105504,
+        "The bottom number tells us how many equal shares to make."
+      ],
+      [
+        109704,
+        239752,
+        "Divide the original price by four to find the value of one bundle."
+      ],
+      [
+        243952,
+        353008,
+        "Now each share of the backpack price is worth twenty dollars."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Equal shares",
+      "headline": "Put the savings in your pocket",
+      "takeaway": "You save $20",
+      "speech": "The top number tells us how many shares to keep. Set aside one share for yourself and leave the rest on the counter. That puts twenty dollars back in your pocket before you even reach the register.",
+      "kind": "math",
+      "data": [
+        "1 x $20 = $20"
+      ]
+    },
+    "start": 1758,
+    "frames": 300,
+    "marks": [
+      [
+        7200,
+        88096,
+        "The top number tells us how many shares to keep."
+      ],
+      [
+        92296,
+        212104,
+        "Set aside one share for yourself and leave the rest on the counter."
+      ],
+      [
+        216304,
+        347376,
+        "That puts twenty dollars back in your pocket before you even reach the register."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Equal shares",
+      "headline": "Pay with the rest",
+      "takeaway": "Backpack sale price: $60",
+      "speech": "Start with eighty dollars and subtract the savings. That leaves sixty dollars for the cashier. You have just worked out the sale price of the backpack before tax.",
+      "kind": "math",
+      "data": [
+        "$80 - $20 = $60"
+      ]
+    },
+    "start": 2058,
+    "frames": 236,
+    "marks": [
+      [
+        7200,
+        92192,
+        "Start with eighty dollars and subtract the savings."
+      ],
+      [
+        96392,
+        162440,
+        "That leaves sixty dollars for the cashier."
+      ],
+      [
+        166640,
+        270576,
+        "You have just worked out the sale price of the backpack before tax."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "A shortcut",
+      "headline": "Go straight to the price",
+      "takeaway": "Find the percentage you pay first",
+      "speech": "Suppose the checkout line starts moving fast. Can you skip finding the savings in dollars? Look back at the grid and count only the squares that belong to the store.",
+      "kind": "grid",
+      "data": [
+        75,
+        "To pay"
+      ]
+    },
+    "start": 2294,
+    "frames": 251,
+    "marks": [
+      [
+        7200,
+        88096,
+        "Suppose the checkout line starts moving fast."
+      ],
+      [
+        92296,
+        162440,
+        "Can you skip finding the savings in dollars?"
+      ],
+      [
+        166640,
+        289008,
+        "Look back at the grid and count only the squares that belong to the store."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "A shortcut",
+      "headline": "Flip the percentage",
+      "takeaway": "25% off means paying 75%",
+      "speech": "Start with one hundred percent for the entire bag. Take away twenty five percent for the sale. That leaves seventy five percent of the original price for you to pay.",
+      "kind": "math",
+      "data": [
+        "100% - 25% = 75%"
+      ]
+    },
+    "start": 2545,
+    "frames": 269,
+    "marks": [
+      [
+        7200,
+        97824,
+        "Start with one hundred percent for the entire bag."
+      ],
+      [
+        102024,
+        176264,
+        "Take away twenty five percent for the sale."
+      ],
+      [
+        180464,
+        310512,
+        "That leaves seventy five percent of the original price for you to pay."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "A shortcut",
+      "headline": "Turn percent into a multiplier",
+      "takeaway": "Multiply the full price by 0.75",
+      "speech": "Here is how to enter that percentage on a calculator. Divide the number before the percent sign by one hundred. The decimal point moves two places to the left, giving a number smaller than one.",
+      "kind": "math",
+      "data": [
+        "75% = 75/100",
+        "75/100 = 0.75"
+      ]
+    },
+    "start": 2814,
+    "frames": 313,
+    "marks": [
+      [
+        7200,
+        100896,
+        "Here is how to enter that percentage on a calculator."
+      ],
+      [
+        105096,
+        210568,
+        "Divide the number before the percent sign by one hundred."
+      ],
+      [
+        214768,
+        362736,
+        "The decimal point moves two places to the left, giving a number smaller than one."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "A shortcut",
+      "headline": "Same bag, same answer",
+      "takeaway": "75% of $80 is $60",
+      "speech": "Multiply the original price by that decimal. The calculator shows sixty dollars, exactly what we got by subtracting. This route works even when the fraction looks awkward in your head.",
+      "kind": "math",
+      "data": [
+        "$80 x 0.75 = $60"
+      ]
+    },
+    "start": 3127,
+    "frames": 304,
+    "marks": [
+      [
+        7200,
+        97312,
+        "Multiply the original price by that decimal."
+      ],
+      [
+        101512,
+        244872,
+        "The calculator shows sixty dollars, exactly what we got by subtracting."
+      ],
+      [
+        249072,
+        352496,
+        "This route works even when the fraction looks awkward in your head."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Sticker traps",
+      "headline": "Dollars or percent?",
+      "takeaway": "On $50, 20% off saves $10, not $20",
+      "speech": "Two shops sell the same jacket for fifty dollars. One offers twenty dollars off, the other twenty percent off. Twenty percent of fifty saves just ten dollars, so take the cash discount.",
+      "kind": "compare",
+      "data": [
+        [
+          "Dollars off",
+          20
+        ],
+        [
+          "Percent savings",
+          10
+        ]
+      ]
+    },
+    "start": 3431,
+    "frames": 296,
+    "marks": [
+      [
+        7200,
+        97312,
+        "Two shops sell the same jacket for fifty dollars."
+      ],
+      [
+        101512,
+        204424,
+        "One offers twenty dollars off, the other twenty percent off."
+      ],
+      [
+        208624,
+        342768,
+        "Twenty percent of fifty saves just ten dollars, so take the cash discount."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Sticker traps",
+      "headline": "Off or of?",
+      "takeaway": "Off removes a share. Of selects a share.",
+      "speech": "One little letter can change the deal. A forty dollar hat at twenty five percent off costs thirty dollars. At twenty five percent of the original price, it costs just ten.",
+      "kind": "compare",
+      "data": [
+        [
+          "25% off",
+          30
+        ],
+        [
+          "25% of",
+          10
+        ]
+      ]
+    },
+    "start": 3727,
+    "frames": 271,
+    "marks": [
+      [
+        7200,
+        70176,
+        "One little letter can change the deal."
+      ],
+      [
+        74376,
+        193672,
+        "A forty dollar hat at twenty five percent off costs thirty dollars."
+      ],
+      [
+        197872,
+        312560,
+        "At twenty five percent of the original price, it costs just ten."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Sticker traps",
+      "headline": "Can you add two discounts?",
+      "takeaway": "The second cut applies to the reduced price",
+      "speech": "A hundred dollar coat goes on sale for half price. Then the store cuts that new price in half again. You still owe twenty five dollars, so the coat is hardly free.",
+      "kind": "math",
+      "data": [
+        "$100 / 2 = $50",
+        "$50 / 2 = $25"
+      ]
+    },
+    "start": 3998,
+    "frames": 262,
+    "marks": [
+      [
+        7200,
+        101920,
+        "A hundred dollar coat goes on sale for half price."
+      ],
+      [
+        106120,
+        188040,
+        "Then the store cuts that new price in half again."
+      ],
+      [
+        192240,
+        302320,
+        "You still owe twenty five dollars, so the coat is hardly free."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Sticker traps",
+      "headline": "Is the biggest sign the best buy?",
+      "takeaway": "Compare final prices for the same purchase",
+      "speech": "Half off ninety dollars brings a pair of shoes down to forty five. Another pair costs fifty dollars with twenty percent off. That pair wins at forty dollars despite the smaller discount.",
+      "kind": "compare",
+      "data": [
+        [
+          "Half off $90",
+          45
+        ],
+        [
+          "20% off $50",
+          40
+        ]
+      ]
+    },
+    "start": 4260,
+    "frames": 291,
+    "marks": [
+      [
+        7200,
+        124960,
+        "Half off ninety dollars brings a pair of shoes down to forty five."
+      ],
+      [
+        129160,
+        224904,
+        "Another pair costs fifty dollars with twenty percent off."
+      ],
+      [
+        229104,
+        337136,
+        "That pair wins at forty dollars despite the smaller discount."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Your turn",
+      "headline": "The lunch bag challenge",
+      "takeaway": "$30 with 30% off | Budget: $20",
+      "speech": "A matching lunch bag costs thirty dollars before a discount of thirty percent. You have twenty dollars left to spend. Pause here and decide whether you can afford it before tax.",
+      "kind": "grid",
+      "data": [
+        30,
+        "Off"
+      ]
+    },
+    "start": 4551,
+    "frames": 280,
+    "marks": [
+      [
+        7200,
+        150048,
+        "A matching lunch bag costs thirty dollars before a discount of thirty percent."
+      ],
+      [
+        154248,
+        216200,
+        "You have twenty dollars left to spend."
+      ],
+      [
+        220400,
+        323312,
+        "Pause here and decide whether you can afford it before tax."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Your turn",
+      "headline": "Hint: start with one row",
+      "takeaway": "10% of $30 is $3",
+      "speech": "Cover the grid with your hand except for the very top row. Ten equal rows split the thirty dollars into groups of three dollars each. How many rows do you need for the full thirty percent discount?",
+      "kind": "grid",
+      "data": [
+        10,
+        "One tenth"
+      ]
+    },
+    "start": 4831,
+    "frames": 311,
+    "marks": [
+      [
+        7200,
+        110624,
+        "Cover the grid with your hand except for the very top row."
+      ],
+      [
+        114824,
+        255112,
+        "Ten equal rows split the thirty dollars into groups of three dollars each."
+      ],
+      [
+        259312,
+        360688,
+        "How many rows do you need for the full thirty percent discount?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Your turn",
+      "headline": "Three rows of savings",
+      "takeaway": "Save $9 and pay $21",
+      "speech": "Three rows cover thirty percent of the grid. At three dollars per row, those rows save you nine dollars. Subtract nine from thirty and the lunch bag costs twenty one dollars.",
+      "kind": "math",
+      "data": [
+        "3 x $3 = $9",
+        "$30 - $9 = $21"
+      ]
+    },
+    "start": 5142,
+    "frames": 285,
+    "marks": [
+      [
+        7200,
+        85536,
+        "Three rows cover thirty percent of the grid."
+      ],
+      [
+        89736,
+        199816,
+        "At three dollars per row, those rows save you nine dollars."
+      ],
+      [
+        204016,
+        328944,
+        "Subtract nine from thirty and the lunch bag costs twenty one dollars."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Your turn",
+      "headline": "One dollar short",
+      "takeaway": "You need to save $10 instead of $9",
+      "speech": "Your twenty dollars will not quite cover the price. You need one more dollar, even before tax. What discount would bring the lunch bag down to exactly twenty dollars?",
+      "kind": "compare",
+      "data": [
+        [
+          "Budget",
+          20
+        ],
+        [
+          "Lunch bag",
+          21
+        ]
+      ]
+    },
+    "start": 5427,
+    "frames": 262,
+    "marks": [
+      [
+        7200,
+        92704,
+        "Your twenty dollars will not quite cover the price."
+      ],
+      [
+        96904,
+        174728,
+        "You need one more dollar, even before tax."
+      ],
+      [
+        178928,
+        302320,
+        "What discount would bring the lunch bag down to exactly twenty dollars?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "At checkout",
+      "headline": "A third of the price",
+      "takeaway": "$30 - $10 = $20",
+      "speech": "Ten dollars out of thirty is one third of the price. A discount of exactly one third would do the trick. For today, let us stick with just the backpack.",
+      "kind": "bar",
+      "data": [
+        30,
+        10,
+        "Needed savings"
+      ]
+    },
+    "start": 5689,
+    "frames": 231,
+    "marks": [
+      [
+        7200,
+        96288,
+        "Ten dollars out of thirty is one third of the price."
+      ],
+      [
+        100488,
+        188040,
+        "A discount of exactly one third would do the trick."
+      ],
+      [
+        192240,
+        264944,
+        "For today, let us stick with just the backpack."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "At checkout",
+      "headline": "Name both amounts",
+      "takeaway": "Check your budget against the amount due",
+      "speech": "Before the cashier scans the backpack, name both amounts aloud. You save twenty dollars and pay sixty dollars. Which number would you compare with the cash in your wallet?",
+      "kind": "compare",
+      "data": [
+        [
+          "Saved",
+          20
+        ],
+        [
+          "Paid",
+          60
+        ]
+      ]
+    },
+    "start": 5920,
+    "frames": 260,
+    "marks": [
+      [
+        7200,
+        119840,
+        "Before the cashier scans the backpack, name both amounts aloud."
+      ],
+      [
+        124040,
+        212104,
+        "You save twenty dollars and pay sixty dollars."
+      ],
+      [
+        216304,
+        299760,
+        "Which number would you compare with the cash in your wallet?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "At checkout",
+      "headline": "Rebuild the original tag",
+      "takeaway": "Savings plus sale price equals the full price",
+      "speech": "Add the money you kept to the money you handed over. Do you get back to eighty dollars? If the sum misses the original price, check your arithmetic before paying.",
+      "kind": "math",
+      "data": [
+        "$20 + $60 = $80"
+      ]
+    },
+    "start": 6180,
+    "frames": 247,
+    "marks": [
+      [
+        7200,
+        90144,
+        "Add the money you kept to the money you handed over."
+      ],
+      [
+        94344,
+        148104,
+        "Do you get back to eighty dollars?"
+      ],
+      [
+        152304,
+        283888,
+        "If the sum misses the original price, check your arithmetic before paying."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "At checkout",
+      "headline": "Ready for the next sale",
+      "takeaway": "$80 at 25% off: save $20, pay $60",
+      "speech": "The register rings up sixty dollars for the backpack before tax. Next time you spot a sale, find the savings and subtract them. Or multiply the original price by the fraction you pay.",
+      "kind": "bar",
+      "data": [
+        80,
+        60,
+        "Paid"
+      ]
+    },
+    "start": 6427,
+    "frames": 303,
+    "marks": [
+      [
+        7200,
+        128032,
+        "The register rings up sixty dollars for the backpack before tax."
+      ],
+      [
+        132232,
+        241288,
+        "Next time you spot a sale, find the savings and subtract them."
+      ],
+      [
+        245488,
+        351472,
+        "Or multiply the original price by the fraction you pay."
+      ]
+    ]
+  }
+]

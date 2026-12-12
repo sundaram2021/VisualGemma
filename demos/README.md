@@ -1,4 +1,16 @@
-# How binary counts
+# V5: Backpack discount
+
+[Video](backpack-discount.mp4) · [Preview](backpack-discount-preview.jpg) · [Model response](backpack-discount.json) · [Captions](backpack-discount.srt)
+
+The [V5 experiment](https://github.com/sundaram2021/VisualGemma/actions/runs/49018073529) supplied a verified discount program from an unseen prompt. The model selected the operation, extracted the operands, and calculated savings and price. The six-chapter structure, explanatory prose templates, worked comparisons, and Pillow animations are authored. Kokoro provides narration. This demonstration supports backpack discounts with whole dollar savings, prices $20–200 and discounts 10–90% in steps of five.
+
+After installing the media dependencies and Kokoro assets below, replay the recorded response with `python prompt_lesson.py --attempt demos/backpack-discount.json`. For new prompts use a CUDA environment with PyTorch, PEFT, Transformers 5.26, regex and access to the pinned private V5 adapter:
+
+```sh
+python prompt_lesson.py --prompt 'Teach me how to calculate the sale price of an $80 backpack with 25% off. Explain the savings first.'
+```
+
+## How binary counts
 
 [Video](how-binary-counts.mp4) · [Captions](binary.srt) · [Scene preview](binary-preview.jpg)
 

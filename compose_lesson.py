@@ -89,7 +89,7 @@ def timeline(script):
     return segments
 
 
-def segment(index,total,part,version):
+def segment(index,total,part,version,renderer=frame):
     scene,frames,marks=part['scene'],part['frames'],part['marks']
     key=identity(version,index,total,FPS,scene,frames,marks)
     dest=CACHE/(key+'.mp4')
@@ -105,7 +105,7 @@ def segment(index,total,part,version):
             p=min(1,sample/marks[-1][1])
             if index==total-1:
                 p=min(1,p*3)
-            image=frame(scene,p,index,total)
+            image=renderer(scene,p,index,total)
             draw=ImageDraw.Draw(image)
             for begin,end,text in marks:
                 if begin<=sample<end:

@@ -1,0 +1,287 @@
+1
+00:00:00,300 --> 00:00:04,289
+That backpack with the hidden pocket costs eighty dollars.
+
+2
+00:00:04,464 --> 00:00:09,478
+A bright red sticker on the zipper promises twenty five percent off.
+
+3
+00:00:09,653 --> 00:00:13,834
+Can you figure out the sale price before the cashier scans it?
+
+4
+00:00:14,650 --> 00:00:19,471
+Imagine setting aside enough cash to buy the bag at full price.
+
+5
+00:00:19,646 --> 00:00:25,001
+This entire bar represents that money, from the first dollar to the last.
+
+6
+00:00:25,176 --> 00:00:29,549
+Before the discount, the store would get every dollar in the bar.
+
+7
+00:00:30,350 --> 00:00:34,659
+The word percent on that red sticker means out of a hundred.
+
+8
+00:00:34,834 --> 00:00:39,570
+Imagine spreading your cash evenly across these hundred squares.
+
+9
+00:00:39,745 --> 00:00:44,737
+The sticker lets you keep the money in twenty five squares right in your pocket.
+
+10
+00:00:45,550 --> 00:00:48,515
+Now switch your attention to the other squares.
+
+11
+00:00:48,690 --> 00:00:51,442
+Those hold the money you hand to the cashier.
+
+12
+00:00:51,617 --> 00:00:56,183
+We can count either group first, so let us start with the savings.
+
+13
+00:00:57,000 --> 00:00:59,923
+Counting tiny squares can get tedious.
+
+14
+00:01:00,098 --> 00:01:06,498
+Group them into bundles of twenty five by dividing both numbers by twenty five.
+
+15
+00:01:06,673 --> 00:01:12,113
+The fraction looks simpler, but the share you save stays exactly the same.
+
+16
+00:01:12,950 --> 00:01:17,046
+The bottom number tells us how many equal shares to make.
+
+17
+00:01:17,221 --> 00:01:22,640
+Divide the original price by four to find the value of one bundle.
+
+18
+00:01:22,815 --> 00:01:27,359
+Now each share of the backpack price is worth twenty dollars.
+
+19
+00:01:28,200 --> 00:01:31,571
+The top number tells us how many shares to keep.
+
+20
+00:01:31,746 --> 00:01:36,738
+Set aside one share for yourself and leave the rest on the counter.
+
+21
+00:01:36,913 --> 00:01:42,374
+That puts twenty dollars back in your pocket before you even reach the register.
+
+22
+00:01:43,200 --> 00:01:46,741
+Start with eighty dollars and subtract the savings.
+
+23
+00:01:46,916 --> 00:01:49,668
+That leaves sixty dollars for the cashier.
+
+24
+00:01:49,843 --> 00:01:54,174
+You have just worked out the sale price of the backpack before tax.
+
+25
+00:01:55,000 --> 00:01:58,371
+Suppose the checkout line starts moving fast.
+
+26
+00:01:58,546 --> 00:02:01,468
+Can you skip finding the savings in dollars?
+
+27
+00:02:01,643 --> 00:02:06,742
+Look back at the grid and count only the squares that belong to the store.
+
+28
+00:02:07,550 --> 00:02:11,326
+Start with one hundred percent for the entire bag.
+
+29
+00:02:11,501 --> 00:02:14,594
+Take away twenty five percent for the sale.
+
+30
+00:02:14,769 --> 00:02:20,188
+That leaves seventy five percent of the original price for you to pay.
+
+31
+00:02:21,000 --> 00:02:24,904
+Here is how to enter that percentage on a calculator.
+
+32
+00:02:25,079 --> 00:02:29,474
+Divide the number before the percent sign by one hundred.
+
+33
+00:02:29,649 --> 00:02:35,814
+The decimal point moves two places to the left, giving a number smaller than one.
+
+34
+00:02:36,650 --> 00:02:40,405
+Multiply the original price by that decimal.
+
+35
+00:02:40,580 --> 00:02:46,553
+The calculator shows sixty dollars, exactly what we got by subtracting.
+
+36
+00:02:46,728 --> 00:02:51,037
+This route works even when the fraction looks awkward in your head.
+
+37
+00:02:51,850 --> 00:02:55,605
+Two shops sell the same jacket for fifty dollars.
+
+38
+00:02:55,780 --> 00:03:00,068
+One offers twenty dollars off, the other twenty percent off.
+
+39
+00:03:00,243 --> 00:03:05,832
+Twenty percent of fifty saves just ten dollars, so take the cash discount.
+
+40
+00:03:06,650 --> 00:03:09,274
+One little letter can change the deal.
+
+41
+00:03:09,449 --> 00:03:14,420
+A forty dollar hat at twenty five percent off costs thirty dollars.
+
+42
+00:03:14,595 --> 00:03:19,373
+At twenty five percent of the original price, it costs just ten.
+
+43
+00:03:20,200 --> 00:03:24,147
+A hundred dollar coat goes on sale for half price.
+
+44
+00:03:24,322 --> 00:03:27,735
+Then the store cuts that new price in half again.
+
+45
+00:03:27,910 --> 00:03:32,497
+You still owe twenty five dollars, so the coat is hardly free.
+
+46
+00:03:33,300 --> 00:03:38,207
+Half off ninety dollars brings a pair of shoes down to forty five.
+
+47
+00:03:38,382 --> 00:03:42,371
+Another pair costs fifty dollars with twenty percent off.
+
+48
+00:03:42,546 --> 00:03:47,047
+That pair wins at forty dollars despite the smaller discount.
+
+49
+00:03:47,850 --> 00:03:53,802
+A matching lunch bag costs thirty dollars before a discount of thirty percent.
+
+50
+00:03:53,977 --> 00:03:56,558
+You have twenty dollars left to spend.
+
+51
+00:03:56,733 --> 00:04:01,021
+Pause here and decide whether you can afford it before tax.
+
+52
+00:04:01,850 --> 00:04:06,159
+Cover the grid with your hand except for the very top row.
+
+53
+00:04:06,334 --> 00:04:12,180
+Ten equal rows split the thirty dollars into groups of three dollars each.
+
+54
+00:04:12,355 --> 00:04:16,579
+How many rows do you need for the full thirty percent discount?
+
+55
+00:04:17,400 --> 00:04:20,664
+Three rows cover thirty percent of the grid.
+
+56
+00:04:20,839 --> 00:04:25,426
+At three dollars per row, those rows save you nine dollars.
+
+57
+00:04:25,601 --> 00:04:30,806
+Subtract nine from thirty and the lunch bag costs twenty one dollars.
+
+58
+00:04:31,650 --> 00:04:35,213
+Your twenty dollars will not quite cover the price.
+
+59
+00:04:35,388 --> 00:04:38,630
+You need one more dollar, even before tax.
+
+60
+00:04:38,805 --> 00:04:43,947
+What discount would bring the lunch bag down to exactly twenty dollars?
+
+61
+00:04:44,750 --> 00:04:48,462
+Ten dollars out of thirty is one third of the price.
+
+62
+00:04:48,637 --> 00:04:52,285
+A discount of exactly one third would do the trick.
+
+63
+00:04:52,460 --> 00:04:55,489
+For today, let us stick with just the backpack.
+
+64
+00:04:56,300 --> 00:05:00,993
+Before the cashier scans the backpack, name both amounts aloud.
+
+65
+00:05:01,168 --> 00:05:04,838
+You save twenty dollars and pay sixty dollars.
+
+66
+00:05:05,013 --> 00:05:08,490
+Which number would you compare with the cash in your wallet?
+
+67
+00:05:09,300 --> 00:05:12,756
+Add the money you kept to the money you handed over.
+
+68
+00:05:12,931 --> 00:05:15,171
+Do you get back to eighty dollars?
+
+69
+00:05:15,346 --> 00:05:20,829
+If the sum misses the original price, check your arithmetic before paying.
+
+70
+00:05:21,650 --> 00:05:26,685
+The register rings up sixty dollars for the backpack before tax.
+
+71
+00:05:26,860 --> 00:05:31,404
+Next time you spot a sale, find the savings and subtract them.
+
+72
+00:05:31,579 --> 00:05:35,995
+Or multiply the original price by the fraction you pay.

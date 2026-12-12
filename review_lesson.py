@@ -1,0 +1,66 @@
+"""Review each chapter using two decoded frames per scene and the timed script."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+
+import av
+from PIL import Image
+
+from judge_curriculum import request_review,FIELDS
+from prompt_lesson import expand
+
+MODELS=('google/gemma-3-27b-it','moonshotai/Kimi-K3.1-Pro')
+ROOT=Path('demos')
+
+
+def chapters():
+    script=expand(json.loads((ROOT/'backpack-discount.json').read_bytes()))
+    parts=json.loads((ROOT/'backpack-discount-timeline.json').read_bytes())
+    if [p['scene'] for p in parts]!=script:
+        raise ValueError('script mismatch')
+    points={p['start']+int(p['frames']*f) for p in parts for f in (.38,.91)}
+    with av.open(str(ROOT/'backpack-discount.mp4')) as media:
+        frames=[frame.to_image().resize((560,315)) for i,frame in enumerate(media.decode(video=0)) if i in points]
+    if len(frames)!=48:
+        raise ValueError('missing sampled frames')
+    for i in range(6):
+        sheet=Image.new('RGB',(2240,630))
+        for j,img in enumerate(frames[8*i:8*i+8]):
+            sheet.paste(img,(560*(j%4),315*(j//4)))
+        image=BytesIO()
+        sheet.save(image,format='JPEG',quality=93)
+        group=script[4*i:4*i+4]
+        row=dict(prompt='Explain sale prices to a beginner. Review this chapter only: '+group[0]['chapter'],
+                 code='',checks=['Frames are pairs per scene. Cells and bars fill progressively. Check final values, explanations and readability.'],
+                 narration=' '.join(s['speech'] for s in group))
+        yield row,dict(duration_seconds=sum(p['frames'] for p in parts[4*i:4*i+4])/20),image.getvalue()
+
+
+def main():
+    batch=list(chapters())
+    def ask(model,chapter,wrong=False):
+        row,receipt,image=batch[chapter]
+        if wrong:
+            row=dict(row,narration='The original price is eighty dollars. A twenty five percent discount saves seventy dollars, so the bag now costs ten dollars.')
+        return request_review(model,os.environ['NEBIUS_API_KEY'],row,receipt,image)
+    def evaluate(model):
+        control=ask(model,0,True)
+        if control['correctness']:
+            raise ValueError('judge missed false savings')
+        return {'negative':control,'chapters':[ask(model,i) for i in range(6)]}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        votes=dict(zip(MODELS,pool.map(evaluate,MODELS)))
+    passes=[all(v['chapters'][i][f] for v in votes.values() for f in FIELDS) for i in range(6)]
+    report=dict(video_sha256=hashlib.sha256((ROOT/'backpack-discount.mp4').read_bytes()).hexdigest(),
+                passes=passes,votes=votes)
+    Path('lesson-review.json').write_text(json.dumps(report,indent=2))
+    print('Chapter consensus',passes)
+    if not all(passes):
+        raise SystemExit('Disputed chapter(s)')
+
+
+if __name__=='__main__':
+    main()
