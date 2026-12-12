@@ -10,7 +10,7 @@ import torch
 import yaml
 from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download
 from peft import PeftModel
-from transformers import AutoTokenizer, Gemma4ForConditionalGeneration
+from transformers import AutoTokenizer, AutoModelForCausalLM
 
 
 MODEL = 'google/gemma-4-E4B-it'
@@ -40,8 +40,8 @@ def merge_sft(root=SFT, destination=MERGED):
     """Rebuild the DPO base for inference from the identical local SFT adapter."""
     selected = adapter(root)
     print('Merging SFT:', selected, flush=True)
-    base = Gemma4ForConditionalGeneration.from_pretrained(
-        MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation='sdpa', token=False)
+    base = AutoModelForCausalLM.from_pretrained(
+        MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation='sdpa')
     merged = PeftModel.from_pretrained(base, str(selected)).merge_and_unload(safe_merge=True)
     merged.save_pretrained(destination)
     AutoTokenizer.from_pretrained(MODEL, revision=REVISION, token=False).save_pretrained(destination)
@@ -105,11 +105,12 @@ def main():
 
     saved = adapter(OUTPUT)
     api = HfApi(token=token)
-    api.create_repo(repo, private=True, exist_ok=True)
+    api.create_repo(repo, private=True, exist_ok=False)
     if not api.model_info(repo).private:
         raise RuntimeError('Refusing to upload to a public repo')
-    api.create_commit(repo_id=repo, commit_message='Save DPO LoRA for SFT-merged Gemma 4 E4B',
-                      operations=[CommitOperationAdd(path_in_repo=f, path_or_fileobj=saved / f) for f in FILES])
+    result = api.create_commit(repo_id=repo, commit_message='Save DPO LoRA for SFT-merged Gemma 4 E4B',
+                       operations=[CommitOperationAdd(path_in_repo=f, path_or_fileobj=saved / f) for f in FILES])
+    print('DPO_SAVED',result.oid,flush=True)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,45 @@
+name: Score grounded V4
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Frozen attempt dataset revision
+        required: true
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve attempts
+        env:
+          REV: ${{ inputs.revision }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [[ "$REV" =~ ^[a-f0-9]{40}$ ]]
+          mkdir -p build
+          curl -fsSL --retry 2 -H "Authorization: Bearer ${HF_TOKEN:?}" "https://huggingface.co/datasets/sundaram2021/visualgemma-v4-attempts/resolve/$REV/attempts.jsonl" -o build/attempts.jsonl
+          sha256sum build/attempts.jsonl benchmark.jsonl fresh.jsonl > build/hashes.txt
+      - name: Render in separate offline containers
+        run: |
+          docker build --tag visualgemma-render:0.19.0 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          python3 score_grounded.py render
+      - name: Evaluate with both Nebius models
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 score_grounded.py judge
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: grounded-scores
+          path: |
+            build/results.json
+            build/outcomes.jsonl
+            build/hashes.txt

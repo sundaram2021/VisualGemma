@@ -1,0 +1,25 @@
+name: V4 Halo preference and paired generation
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        required: true
+        options: [preference, generate]
+permissions:
+  contents: read
+concurrency: v4-gpu
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q 'huggingface_hub>=0.36,<2'
+      - name: Run pinned H200 stage
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          STAGE: ${{ inputs.stage }}
+        run: python3 training/v4_job.py "$STAGE"
