@@ -1,0 +1,26 @@
+name: Publish reviewed VisualGemma v2
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+concurrency: publish-visualgemma-v2
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve frozen dual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48933190828 -n dual-review -D build/dual-complete
+      - name: Check hashes, completion boundaries and formatted lengths on CPU
+        run: |
+          python3 -m pip install --quiet transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2 pyyaml
+          python3 publish_v2.py
+      - name: Upload privately and verify every file at the resulting revision
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 publish_v2.py --publish

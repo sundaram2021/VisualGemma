@@ -7,7 +7,7 @@ on:
         description: "Frozen dataset revision (sha) to train on"
         required: true
       dataset_repo:
-        default: "sundaram2021/visualgemma-sft-v1"
+        default: "sundaram2021/visualgemma-sft-v2"
         required: true
       adapter_repo:
         description: "New private adapter repository (owner/name); existing repos are refused"

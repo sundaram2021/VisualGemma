@@ -58,12 +58,31 @@ def main():
     model_path = snapshot_download(MODEL, revision=MODEL_REVISION, token=False,
                                    allow_patterns=["*.safetensors", "*.json", "*.jinja", "*.model"])
     output = Path(config["output_dir"])
-    config.update(model_name_or_path=model_path, dataset=[str(train_path)])
+    dataset_path = train_path
+    if manifest.get('version') == 'v2-reviewed':
+        from datasets import DatasetDict, load_dataset
+        validation = get_file('validation.jsonl')
+        if hashlib.sha256(validation.read_bytes()).hexdigest() != manifest['validation_sha256']:
+            raise ValueError('validation checksum mismatch')
+        splits = load_dataset('json', data_files={'train':str(train_path), 'test':str(validation)})
+        if (len(splits['test']) != manifest['validation_rows'] or
+                set(splits['train']['family']) & set(splits['test']['family'])):
+            raise ValueError('unexpected validation split')
+        dataset_path = Path('/tmp/visualgemma-v2-splits')
+        DatasetDict({k: v.select_columns(['messages']) for k,v in splits.items()}).save_to_disk(str(dataset_path))
+    config.update(model_name_or_path=model_path, dataset=[str(dataset_path)])
     runtime = Path("/tmp/visualgemma-sft-runtime.yaml")
     runtime.write_text(yaml.safe_dump(config))
     command = ["halo", "launch", "sft", str(runtime)]
     subprocess.run(command, check=True)
 
+    if config.get('load_best_model_at_end'):
+        states = list(output.glob('checkpoint-*/trainer_state.json'))
+        state = json.loads(max(states, key=lambda p:int(p.parent.name.split('-')[-1])).read_bytes())
+        if not state.get('best_model_checkpoint') or state['global_step'] != config['max_steps']:
+            raise RuntimeError('no validation-selected checkpoint or incomplete run')
+        output = Path(state['best_model_checkpoint'])
+        print('HALO_SELECTED', output.name, 'eval_loss', state['best_metric'], flush=True)
     adapter_config = output / "adapter_config.json"
     weights = output / "adapter_model.safetensors"
     if not adapter_config.is_file() or not weights.is_file():
