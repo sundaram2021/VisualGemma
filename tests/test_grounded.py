@@ -4,6 +4,33 @@ from grounded import training_rows, negative, unpack, fresh, solve
 
 
 class GroundedTest(unittest.TestCase):
+    def test_semantic_failure_is_not_hidden_by_execution(self):
+        from score_grounded import ARMS,assemble
+        from pipeline import read_jsonl
+        from pathlib import Path
+        rows = []
+        for case in fresh()+read_jsonl(Path('benchmark.jsonl')):
+            for arm in ARMS:
+                raw = '{}'
+                if case['id']=='fresh-02':
+                    answer = solve(case['op'],case['args'])[0]
+                    if arm=='sft':
+                        answer['trace'][0] = '999'
+                    if arm=='base':
+                        answer = solve('basket',[1,1,1,1])[0]
+                    raw = json.dumps(answer)
+                rows.append(dict(id=case['id'],arm=arm,seconds=0,raw=raw))
+        scores, scenes = assemble(rows)
+        self.assertEqual(len(scenes),2)
+        base,sft,dpo = [s for s in scores if s['id']=='fresh-02']
+        self.assertTrue(base['consistent'])
+        self.assertFalse(base['exact_inputs'])
+        self.assertEqual(sft['scene'],dpo['scene'])
+        self.assertFalse(sft['exact_trace'])
+        self.assertTrue(dpo['exact_trace'])
+        with self.assertRaises(ValueError):
+            assemble(rows[:-1])
+
     def test_preference_faults_and_split_integrity(self):
         seen = set()
         for row in training_rows():
