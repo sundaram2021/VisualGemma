@@ -1,0 +1,21 @@
+director_data.py
+  s_81ba8fadf25db5::t_493747c421378b 68-72,107-115,117,131,143-145
+.github/workflows/director.yml
+  s_81ba8fadf25db5::t_493747c421378b 6,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ed5a3a7c3b9bef20e4271fd11d3205ab2c1ffe6c",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
