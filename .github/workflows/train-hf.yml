@@ -3,6 +3,9 @@ name: Train on HF Jobs (Halo SFT)
 on:
   workflow_dispatch:
     inputs:
+      inspect_only:
+        description: Read failure diagnostics for a previous HF job without launching a GPU
+        required: false
       dataset_revision:
         description: "Frozen dataset revision (sha) to train on"
         required: true
@@ -25,7 +28,26 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m pip install --quiet "huggingface_hub>=0.36,<2"
+      - name: Inspect failed job
+        if: inputs.inspect_only != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          JOB_ID: ${{ inputs.inspect_only }}
+        run: |
+          python3 - <<'PY'
+          import os,re
+          from collections import deque
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          job_id = os.environ['JOB_ID']
+          assert re.fullmatch('[a-f0-9]{24}',job_id)
+          print(api.inspect_job(job_id=job_id).status.stage)
+          for line in deque(api.fetch_job_logs(job_id=job_id),maxlen=200):
+              if re.search('error|exception|failed|quota|not found|denied|HALO_',line,re.I):
+                  print('diagnostic:',re.sub(r'hf_[A-Za-z0-9]{15,}|https?://\S+', '[redacted]',line)[:400])
+          PY
       - name: Launch and follow HF Halo training job
+        if: inputs.inspect_only == ''
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           DATASET: ${{ inputs.dataset_repo }}
