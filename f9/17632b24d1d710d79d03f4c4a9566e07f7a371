@@ -1,0 +1,21 @@
+training/v4_job.py
+  s_81ba8fadf25db5::t_ddc4a7169d3d03 72
+training/halo_dpo.py
+  s_81ba8fadf25db5::t_ddc4a7169d3d03 44,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f917632b24d1d710d79d03f4c4a9566e07f7a371",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
