@@ -182,7 +182,7 @@ def export(out):
                 or quality_status(row,digest(row),receipts[uid],v)!='accepted'):
             raise ValueError(uid)
         prompt = INSTRUCTION+row['prompt']
-        example = dict(record(prompt,row['plan']),lesson_id=uid,task='direct')
+        example = dict(record(prompt,row['plan']),lesson_id=uid,task='direct',family=family)
         counts[family]+=1
         if family in HELD:
             validation.append(example)

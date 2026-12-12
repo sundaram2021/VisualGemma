@@ -2,6 +2,10 @@ name: Screen and publish director lessons
 on:
   workflow_dispatch:
     inputs:
+      restore_families:
+        type: boolean
+        default: false
+        description: Repair only the missing family metadata on frozen director revision 9de10f8
       reuse:
         description: Reuse hash-matched v3 evidence from run 48958764733
         type: boolean
@@ -19,11 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Retrieve the original renders
-        if: inputs.reuse
+        if: inputs.reuse && !inputs.restore_families
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh run download 48958764733 -n director-audit -D build/director
       - name: Render the original plans offline
+        if: ${{ !inputs.restore_families }}
         run: |
           docker build -t visualgemma-render:0.19.0 - <<'DOCKERFILE'
           FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
@@ -37,22 +42,58 @@ jobs:
             -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
             visualgemma-render:0.19.0 director_data.py render > build/log 2>&1
       - name: Independent Nebius vision review
+        if: ${{ !inputs.restore_families }}
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
         run: python3 director_data.py review
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: always() && !inputs.restore_families
         with:
           name: director-audit
           path: |
             build/director/*.jsonl
             build/director/*/contact.jpg
           retention-days: 30
+      - name: Restore reviewed evidence
+        if: inputs.restore_families
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 48960222371 -n director-audit -D build/director
       - name: Verify coverage, repairs and chat boundaries
         run: |
           python3 -m pip install -q transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml
           python3 director_data.py export
       - name: Publish private dataset and verify hashes
+        if: ${{ !inputs.restore_families }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 -c "from publish_v2 import publish,Path; publish(Path('build/director-publish'),'sundaram2021/visualgemma-director-v3')"
+      - name: Update only family metadata and checksums
+        if: inputs.restore_families
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from huggingface_hub import HfApi
+          from training.launch_hf_job import check_training_data
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          repo = 'sundaram2021/visualgemma-director-v3'
+          rev = '9de10f89584cf930aa302d02fc3a2bf43c46224c'
+          info = api.dataset_info(repo)
+          assert info.private and info.sha == rev
+          folder = Path('build/director-publish')
+          names = ['train.jsonl','validation.jsonl']
+          for name in names:
+              path = api.hf_hub_download(repo,name,revision=rev,repo_type='dataset')
+              old = [json.loads(line) for line in Path(path).read_bytes().splitlines()]
+              new = [json.loads(line) for line in (folder/name).read_bytes().splitlines()]
+              for r in new:
+                  assert r.pop('family') == r['lesson_id'].rsplit('-',1)[0]
+              assert new == old
+          result = api.upload_folder(repo_id=repo,folder_path=folder,repo_type='dataset',parent_commit=rev,
+              allow_patterns=names+['manifest.json'],commit_message='Restore family labels for split verification')
+          check_training_data(api,repo,result.oid)
+          print('VERIFIED_DIRECTOR_SHA', result.oid)
+          PY
