@@ -1,0 +1,35 @@
+training/launch_hf_job.py
+  s_81ba8fadf25db5::t_638da6eb12a96e 50,57
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_638da6eb12a96e 62,68
+v5_holdout.jsonl
+  s_81ba8fadf25db5::t_638da6eb12a96e 1-12
+v5_protocol.py
+  s_81ba8fadf25db5::t_638da6eb12a96e 1-39
+training/v5_eval.py
+  s_81ba8fadf25db5::t_29750e45fa0aa5 1-50
+.github/workflows/train-v5.yml
+  s_81ba8fadf25db5::t_a2e64d04a36fe4 1-29
+constrained.py
+  s_81ba8fadf25db5::t_dc3e89563497a0 1-32,34-57,60-76,78,80-82
+  s_81ba8fadf25db5::t_638da6eb12a96e 33,58-59,77,79
+train_v5.py
+  s_81ba8fadf25db5::t_a2e64d04a36fe4 102-123,168
+  s_81ba8fadf25db5::t_29750e45fa0aa5 1-101,124-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "76a36641673122d90403ab766a7f01320ff5a004",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
