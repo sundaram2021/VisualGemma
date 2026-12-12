@@ -18,7 +18,7 @@ jobs:
         run: gh run download 48933190828 -n dual-review -D build/dual-complete
       - name: Check hashes, completion boundaries and formatted lengths on CPU
         run: |
-          python3 -m pip install --quiet transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2 pyyaml
+          python3 -m pip install --quiet transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml
           python3 publish_v2.py
       - name: Upload privately and verify every file at the resulting revision
         env:
