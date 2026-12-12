@@ -1,0 +1,22 @@
+.github/workflows/dual-review.yml
+  s_81ba8fadf25db5::t_37f336a2d7bf6e 2-7,10,23-30,34-39
+review_v2.py
+  s_81ba8fadf25db5::t_4339cac7f32ebe 184-223,226,231-232
+  s_81ba8fadf25db5::t_37f336a2d7bf6e 127-146,148,160,162-163,227,236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "520cdfe6dae07c8bc733a741efa66d86c4d3c9dc",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
