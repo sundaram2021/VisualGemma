@@ -38,7 +38,15 @@ def validate(plan):
         require(text(caption,50) and text(speech,120) and len(speech.split())<=12,'caption or speech')
         words += len(speech.split())
         require(isinstance(data,list) and 1 <= len(data) <= 10,'visual item count')
-        if kind in ('cards','chain'):
+        if kind == 'graph':
+            require(len(data)==2 and type(data[0]) is list and type(data[1]) is list,'graph')
+            edges, path = data
+            require(1<=len(edges)<=12 and len(path)<=6,'graph size')
+            require(all(type(e) is list and len(e)==3 and text(e[0],3) and text(e[1],3)
+                        and e[0]!=e[1] and number(e[2]) for e in edges),'edges')
+            nodes = {u for e in edges for u in e[:2]}
+            require(len(nodes)<=6 and all(x in nodes for x in path),'vertices')
+        elif kind in ('cards','chain'):
             require(all(text(x,12) for x in data),'labels')
         elif kind=='equation':
             require(len(data)<=2 and all(text(x,45) for x in data),'equation')
@@ -92,6 +100,22 @@ class Lesson(Scene):
             return obj
 
         def diagram(kind, values):
+            if kind == 'graph':
+                edges, path = values
+                nodes = list(dict.fromkeys(x for edge in edges for x in edge[:2]))
+                positions = {x:np.array([4.2*np.cos(i*TAU/len(nodes)),1.75*np.sin(i*TAU/len(nodes)),0]) for i,x in enumerate(nodes)}
+                group = VGroup()
+                active = [{a,b} for a,b in zip(path,path[1:])]
+                for u,v,w in edges:
+                    a,b = positions[u],positions[v]
+                    color = YELLOW if {u,v} in active else BLUE
+                    group.add(Line(a,b,color=color))
+                    weight = label(w,26,width=.95).move_to(.62*a+.38*b)
+                    weight.add_background_rectangle(opacity=1,buff=.05)
+                    group.add(weight)
+                for x,p in positions.items():
+                    group.add(Circle(radius=.37, color=TEAL, fill_color=BLACK,fill_opacity=1).move_to(p),label(x,27,width=.6).move_to(p))
+                return group
             if kind == 'plot':
                 slope, intercept, *points = values
                 lo, hi = min(p[0] for p in points)-.5, max(p[0] for p in points)+.5

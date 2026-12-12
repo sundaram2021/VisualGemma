@@ -1,0 +1,60 @@
+name: Grounded V4 data
+on:
+  workflow_dispatch:
+    inputs:
+      evidence:
+        description: Optional previous V4 audit run
+        required: false
+permissions:
+  contents: read
+  actions: read
+concurrency: grounded-data-v4
+jobs:
+  data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_grounded.py
+      - if: inputs.evidence != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ inputs.evidence }}
+        run: |
+          [[ "$PREVIOUS" =~ ^[0-9]+$ ]]
+          gh run download "$PREVIOUS" -n grounded-audit -D build/v4
+      - name: Execute authored programs in offline container
+        if: inputs.evidence == ''
+        run: |
+          docker build -t vg4 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          mkdir -p build
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 9g --cpus 3 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
+            vg4 grounded_data.py render > build/log 2>&1
+      - name: Dual Nebius screening
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 grounded_data.py review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: grounded-audit
+          path: |
+            build/v4/*.jsonl
+            build/v4/*/contact.jpg
+      - name: Check semantic pairs and completion masks
+        run: |
+          python3 -m pip install -q transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml
+          python3 grounded_data.py export
+      - name: Publish private dataset
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 grounded_data.py publish

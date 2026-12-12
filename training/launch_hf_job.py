@@ -47,14 +47,14 @@ def check_training_data(api, dataset, revision):
             or not isinstance(families, list) or len(set(families)) < 6):
         sys.exit("Invalid manifest or insufficient training rows/families")
     prompts = {row["messages"][0]["content"].strip().casefold() for row in rows}
-    if manifest.get('version') in ('v3-director','v2-reviewed'):
+    if manifest.get('version') in ('v3-director','v2-reviewed','v4-grounded'):
         raw = download('validation.jsonl').read_bytes()
         validation = [json.loads(line) for line in raw.splitlines() if line.strip()]
         if (not validation or len(validation) != manifest['validation_rows']
                 or hashlib.sha256(raw).hexdigest() != manifest['validation_sha256']
                 or not all(r.get('family') for r in rows+validation)
                 or {r['family'] for r in rows} != set(families)
-                or set(families).intersection(r['family'] for r in validation)
+                or (manifest['version']!='v4-grounded' and set(families).intersection(r['family'] for r in validation))
                 or {r['lesson_id'] for r in rows}.intersection(r['lesson_id'] for r in validation)):
             sys.exit('Missing family or invalid held-out split')
     benchmark = [json.loads(line)["prompt"].strip().casefold()

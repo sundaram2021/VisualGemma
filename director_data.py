@@ -99,10 +99,10 @@ def candidates():
                        scene='Lesson',target_seconds=15)
 
 
-def render(out):
+def render(out, pool_rows=candidates):
     from render_pilot import render_one
     from concurrent.futures import ThreadPoolExecutor
-    rows = list(candidates()) + [x for x in read_jsonl(Path('candidates.jsonl'))
+    rows = list(pool_rows()) + [x for x in read_jsonl(Path('candidates.jsonl'))
                                  if x['id'] in ('coin-relative-frequency','stack-push-pop')]
     out.mkdir(parents=True,exist_ok=True)
     prior = index(read_jsonl(out/'renders.jsonl'),'id') if (out/'renders.jsonl').exists() else {}
@@ -119,7 +119,7 @@ def render(out):
     print('rendered',sum(r['success'] for r in receipts),'including two controls')
 
 
-def review(out):
+def review(out, pool_rows=candidates):
     import os
     from concurrent.futures import ThreadPoolExecutor
     from adjudicate import calibrate
@@ -154,7 +154,7 @@ def review(out):
         return dict(evidence,status=quality_status(row,digest(row),receipt,evidence))
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(judge,candidates()))
+        results = list(pool.map(judge,pool_rows()))
     write_jsonl(out/'votes.jsonl',results)
     print(Counter(x['status'] for x in results))
 

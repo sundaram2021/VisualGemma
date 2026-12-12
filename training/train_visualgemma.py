@@ -59,14 +59,15 @@ def main():
                                    allow_patterns=["*.safetensors", "*.json", "*.jinja", "*.model"])
     output = Path(config["output_dir"])
     dataset_path = train_path
-    if manifest.get('version') in ('v2-reviewed','v3-director'):
+    if manifest.get('version') in ('v2-reviewed','v3-director','v4-grounded'):
         from datasets import DatasetDict, load_dataset
         validation = get_file('validation.jsonl')
         if hashlib.sha256(validation.read_bytes()).hexdigest() != manifest['validation_sha256']:
             raise ValueError('validation checksum mismatch')
         splits = load_dataset('json', data_files={'train':str(train_path), 'test':str(validation)})
+        split_key = 'lesson_id' if manifest['version']=='v4-grounded' else 'family'
         if (len(splits['test']) != manifest['validation_rows'] or
-                set(splits['train']['family']) & set(splits['test']['family'])):
+                set(splits['train'][split_key]) & set(splits['test'][split_key])):
             raise ValueError('unexpected validation split')
         dataset_path = Path('/tmp/visualgemma-v2-splits')
         DatasetDict({k: v.select_columns(['messages']) for k,v in splits.items()}).save_to_disk(str(dataset_path))
