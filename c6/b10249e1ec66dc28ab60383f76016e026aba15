@@ -1,0 +1,30 @@
+judge_curriculum.py
+  s_81ba8fadf25db5::t_bab8bf355f266d 7,33-42
+.github/workflows/director.yml
+  s_81ba8fadf25db5::t_bab8bf355f266d 2-8,11,21-25,27
+training/bootstrap_eval.sh
+  s_81ba8fadf25db5::t_2c2abec63de1f2 20-23
+training/eval_on_hf.py
+  s_81ba8fadf25db5::t_2c2abec63de1f2 26-30,46
+evaluate.py
+  s_81ba8fadf25db5::t_2c2abec63de1f2 87-98,104-105,116-124,185,217-218,220,254,287,295-296,304-305,313,319-321
+.github/workflows/eval-hf.yml
+  s_81ba8fadf25db5::t_bab8bf355f266d 42-43,53-54,58,60,64
+  s_81ba8fadf25db5::t_2c2abec63de1f2 6-14,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c6b10249e1ec66dc28ab60383f76016e026aba15",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
