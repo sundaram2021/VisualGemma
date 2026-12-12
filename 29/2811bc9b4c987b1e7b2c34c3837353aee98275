@@ -1,0 +1,51 @@
+binary_script.py
+  s_81ba8fadf25db5::t_ed6dad741cbe8f 13,16,57,62,92
+  s_81ba8fadf25db5::t_dec746ecda1422 1-12,14-15,17-56,58-61,63-91,93-138
+compose_lesson.py
+  s_81ba8fadf25db5::t_a80fafce525292 1-24,26-157
+  s_81ba8fadf25db5::t_480b37d87d440a 25
+tests/test_v5.py
+  s_81ba8fadf25db5::t_73b872c7859884 1-33
+binary_visual.py
+  s_81ba8fadf25db5::t_a80fafce525292 88
+  s_81ba8fadf25db5::t_dec746ecda1422 1-87,89-167
+mining_v5.py
+  s_81ba8fadf25db5::t_9772064f1cf56a 1-33,36-145
+  s_81ba8fadf25db5::t_81c1be3269abf5 34-35
+media-requirements.txt
+  s_81ba8fadf25db5::t_a80fafce525292 1-5
+.github/workflows/v5.yml
+  s_81ba8fadf25db5::t_81c1be3269abf5 1-66
+v5_skills.py
+  s_81ba8fadf25db5::t_dec746ecda1422 1-154
+demos/README.md
+  s_81ba8fadf25db5::t_bc5d4bc50fc4ff 1-16
+training/v5_drafts.py
+  s_81ba8fadf25db5::t_9772064f1cf56a 1-28
+demos/binary.srt
+  s_81ba8fadf25db5::t_b3bd90fb1ff614 1-262
+  s_81ba8fadf25db5::t_93b2ff50491429 263
+failure_audit.py
+  s_81ba8fadf25db5::t_dec746ecda1422 1-77
+verify_lesson.py
+  s_81ba8fadf25db5::t_bc5d4bc50fc4ff 23
+  s_81ba8fadf25db5::t_73b872c7859884 1-22,24-58
+README.md
+  s_81ba8fadf25db5::t_bc5d4bc50fc4ff 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "292811bc9b4c987b1e7b2c34c3837353aee98275",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
