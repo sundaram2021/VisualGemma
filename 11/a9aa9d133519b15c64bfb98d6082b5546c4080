@@ -1,0 +1,44 @@
+grounded_data.py
+  s_81ba8fadf25db5::t_bd7c3fd9b8a623 1-104
+visual_ops.py
+  s_81ba8fadf25db5::t_86d12b0073d167 82-83,85,112-113,182,184,192-193
+  s_81ba8fadf25db5::t_a0c3439993399e 95-110,140-149,183,185-191
+  s_81ba8fadf25db5::t_e092429ce42b0e 1-81,84,86-94,111,114-139,150-181,194-246
+grounded.py
+  s_81ba8fadf25db5::t_89b5b5e7420072 1-84
+training/halo_dpo.py
+  s_81ba8fadf25db5::t_e092429ce42b0e 1-116
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_bd7c3fd9b8a623 62,68,70
+director_data.py
+  s_81ba8fadf25db5::t_bd7c3fd9b8a623 102,105,122,157
+training/launch_hf_job.py
+  s_81ba8fadf25db5::t_c7022a4400039c 50,57
+fresh.jsonl
+  s_81ba8fadf25db5::t_e092429ce42b0e 1-20
+.github/workflows/grounded.yml
+  s_81ba8fadf25db5::t_c7022a4400039c 1-60
+trace_ops.py
+  s_81ba8fadf25db5::t_a0c3439993399e 48-50
+  s_81ba8fadf25db5::t_e092429ce42b0e 1-47,51-205
+tests/test_grounded.py
+  s_81ba8fadf25db5::t_c7022a4400039c 1-25
+director.py
+  s_81ba8fadf25db5::t_86d12b0073d167 41-49,103-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "11a9aa9d133519b15c64bfb98d6082b5546c4080",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
