@@ -3,12 +3,11 @@
 Stages (each writes evidence; none silently upgrades a failure):
   --dry-run               print the paired manifest (12 prompts x 2 arms)
   --check-generations F   strict JSON parse + AST validity + sandbox denylist
-  --render-generations F  Manim render; REFUSED unless VG_IN_SANDBOX=1
-                          (run inside the pinned offline container)
+  --render-generations    one fresh offline Docker container per scene
   --judge-generations     blind Nebius review of rendered contact sheets
                           (arm identity is never sent to the judge)
   --score                 paired per-prompt report (primary endpoint:
-                          rendered AND judge-correct, first attempt, no retries)
+                          rendered within tolerance AND all four fields passed)
 
 Generations are produced on Hugging Face Jobs by training/eval_on_hf.py;
 this script never loads model weights itself.
@@ -18,13 +17,18 @@ import ast
 import hashlib
 import json
 import os
-import re
+import shutil
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
-from pipeline import read_jsonl, write_jsonl
+from pipeline import digest, index, quality_status, read_jsonl, write_jsonl
+from judge_curriculum import FIELDS, request_review
+from adjudicate import ANCHORS, calibrate
 
 ARMS = ("base", "adapter")
+JUDGE = 'moonshotai/Kimi-K3.1-Pro'
 DENY_IMPORTS = {"os", "sys", "subprocess", "socket", "urllib", "pathlib", "shutil",
                 "importlib", "requests", "http", "ctypes"}
 DENY_NAMES = {"open", "eval", "exec", "compile", "__import__", "input", "globals", "locals"}
@@ -51,12 +55,11 @@ def denylist_status(code):
 
 def parse_completion(text):
     """Strictly extract the trained {scene,target_seconds,narration,code} JSON."""
-    start = text.find("{")
-    if start < 0:
+    if not isinstance(text, str) or "{" not in text:
         return None, "no_json_object"
     try:
-        value, _ = json.JSONDecoder().raw_decode(text[start:])
-    except json.JSONDecodeError:
+        value = json.loads(text)
+    except (ValueError, RecursionError):
         return None, "json_decode_failed"
     if not isinstance(value, dict):
         return None, "json_not_object"
@@ -66,9 +69,14 @@ def parse_completion(text):
     if not isinstance(value["scene"], str) or not isinstance(value["code"], str) \
             or not isinstance(value["narration"], str):
         return None, "field_type_error"
+    if (not value['scene'].isidentifier() or not value['narration'].strip()
+            or len(value['code']) > 30000 or type(value['target_seconds']) not in (int, float)
+            or not 1 <= value['target_seconds'] <= 120):
+        return None, 'invalid_fields'
     try:
         tree = ast.parse(value["code"])
-    except (SyntaxError, ValueError):
+        compile(tree, '<completion>', 'exec')
+    except (SyntaxError, ValueError, RecursionError):
         return dict(value), "invalid_python"
     if not any(isinstance(n, ast.ClassDef) and n.name == value["scene"] for n in tree.body):
         return dict(value), "missing_scene_class"
@@ -77,7 +85,8 @@ def parse_completion(text):
 
 def load_generations(path, benchmark):
     rows = read_jsonl(path)
-    by_prompt = {row["id"]: row for row in benchmark}
+    by_prompt = index(benchmark, 'id')
+    remaining = {(arm, key) for arm in ARMS for key in by_prompt}
     checked = []
     for row in rows:
         prompt_id = row.get("benchmark_id")
@@ -85,10 +94,16 @@ def load_generations(path, benchmark):
             raise ValueError(f"generation references unknown benchmark id: {prompt_id!r}")
         if row.get("arm") not in ARMS:
             raise ValueError(f"generation has unknown arm: {row.get('arm')!r}")
-        parsed, status = parse_completion(row.get("completion", ""))
+        pair = row['arm'], prompt_id
+        if pair not in remaining:
+            raise ValueError(f'duplicate generation: {pair}')
+        remaining.remove(pair)
+        parsed, status = parse_completion(row['completion'])
         checked.append({**row, "parsed": parsed, "parse_status": status,
                         "prompt": by_prompt[prompt_id]["prompt"],
                         "checks": by_prompt[prompt_id]["checks"]})
+    if remaining or not checked:
+        raise ValueError(f'incomplete paired evaluation: {sorted(remaining)}')
     return checked
 
 
@@ -98,7 +113,7 @@ def dry_run(root):
                 for row in benchmark for arm in ARMS]
     print(json.dumps({"prompts": len(benchmark), "arms": list(ARMS),
                       "generations": len(manifest), "decoding": "greedy, max_new_tokens=2048",
-                      "primary_endpoint": "rendered AND judge-correct (first attempt)",
+                      "primary_endpoint": "rendered within tolerance and all four judge fields passed (first attempt)",
                       "manifest": manifest}, indent=2))
     return 0
 
@@ -121,24 +136,69 @@ def check_generations(root, generations_path, out):
     return 0
 
 
+def probe(row):
+    return {'id': f"{row['arm']}-{row['benchmark_id']}", 'prompt': row['prompt'],
+            'checks': row['checks'], **{k: row['parsed'][k] for k in
+                                      ('scene', 'code', 'target_seconds', 'narration')}}
+
+
+def isolated_render(root, scene, dest):
+    # The worker sees only its own scene, never benchmark checks, credentials or other receipts.
+    dest.mkdir()
+    user = '1000:1000' if os.name == 'nt' else f'{os.getuid()}:{os.getgid()}'
+    with TemporaryDirectory() as tmp:
+        for script in ('pipeline.py', 'render_pilot.py'):
+            shutil.copy(root / script, tmp)
+        worker = ("import json,sys,manim; from pathlib import Path; from render_pilot import render_one; "
+                  "assert manim.__version__=='0.19.0'; "
+                  "r=render_one(json.load(sys.stdin),Path('/out')); "
+                  "Path('/out/result.json').write_text(json.dumps(r))")
+        subprocess.run(['docker', 'run', '--rm', '-i', '--network=none', '--read-only',
+                        '--cap-drop=ALL', '--security-opt=no-new-privileges', '--pids-limit=128',
+                        '--memory=4g', '--cpus=2', '--tmpfs=/tmp:size=1g,mode=1777',
+                        '--user', user, '-e', 'HOME=/tmp',
+                        '-e', 'OPENBLAS_NUM_THREADS=1', '-v', f'{tmp}:/worker:ro',
+                        '-v', f'{dest.resolve()}:/out', '-w', '/worker', '--entrypoint', 'python',
+                        'visualgemma-render:0.19.0', '-c', worker],
+                       input=json.dumps({k: scene[k] for k in ('id','scene','code')}).encode(),
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=360)
+    path = dest / 'result.json'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
+        raise ValueError('invalid worker result')
+    result = json.loads(path.read_bytes())
+    if result.get('success') is True:
+        video = dest / (scene['id'] + '.mp4')
+        if video.is_symlink() or not video.is_file():
+            raise ValueError('missing video')
+        with video.open('rb') as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != result.get('video_sha256'):
+                raise ValueError('video hash mismatch')
+        result['sheet_sha256'] = hashlib.sha256(sheet(dest)).hexdigest()
+    return {**result, 'id': scene['id'], 'fingerprint': digest(scene)}
+
+
+def sheet(dest):
+    path = dest / 'contact.jpg'
+    if path.is_symlink() or not path.is_file() or not 0 < path.stat().st_size <= 2000000:
+        raise ValueError('invalid contact sheet')
+    return path.read_bytes()
+
+
 def render_generations(root, generations_path, out):
-    if os.environ.get("VG_IN_SANDBOX") != "1":
-        sys.exit("refused: set VG_IN_SANDBOX=1 only inside the offline render container")
-    from manim import __version__
-    if __version__ != "0.19.0":
-        sys.exit(f"expected Manim 0.19.0, got {__version__}")
     benchmark = read_jsonl(root / "benchmark.jsonl")
     checked = [r for r in load_generations(generations_path, benchmark)
                if r["parse_status"] == "ok"]
     out.mkdir(parents=True, exist_ok=False)
     receipts = []
     for row in checked:
-        key = f"{row['arm']}-{row['benchmark_id']}"
-        from render_pilot import render_one
-        probe_row = {"id": key, "scene": row["parsed"]["scene"], "code": row["parsed"]["code"]}
-        receipt = render_one(probe_row, out / key)
+        scene = probe(row)
+        receipt = isolated_render(root, scene, out / scene['id'])
         receipts.append({**receipt, "arm": row["arm"], "benchmark_id": row["benchmark_id"]})
     write_jsonl(out / "renders.jsonl", receipts)
+    if any(r['success'] for r in receipts):
+        anchors = index(read_jsonl(root / 'candidates.jsonl'), 'id')
+        controls = [isolated_render(root, anchors[k], out / k) for k, _ in ANCHORS]
+        write_jsonl(out / 'controls.jsonl', controls)
     print(json.dumps({"rendered": sum(r["success"] for r in receipts), "total": len(receipts)}))
     return 0
 
@@ -147,32 +207,30 @@ def judge_generations(root, generations_path, render_dir, out):
     key = os.environ.get("NEBIUS_API_KEY")
     if not key:
         sys.exit("NEBIUS_API_KEY is required")
-    from judge_curriculum import FIELDS, MODELS, request_review
     benchmark = read_jsonl(root / "benchmark.jsonl")
     checked = {f"{r['arm']}-{r['benchmark_id']}": r
                for r in load_generations(generations_path, benchmark) if r["parse_status"] == "ok"}
-    renders = {f"{r['arm']}-{r['benchmark_id']}": r for r in read_jsonl(render_dir / "renders.jsonl")}
+    renders = index(read_jsonl(render_dir / 'renders.jsonl'), 'id')
     out.mkdir(parents=True, exist_ok=False)
     reviews = []
+    if any(r['success'] for r in renders.values()):
+        anchors = index(read_jsonl(root / 'candidates.jsonl'), 'id')
+        controls = index(read_jsonl(render_dir / 'controls.jsonl'), 'id')
+        if not calibrate(JUDGE, key, anchors, controls, render_dir):
+            raise ValueError('evaluation judge failed controls')
     for key_id, row in checked.items():
         receipt = renders.get(key_id)
         if not receipt or receipt.get("success") is not True:
             continue
-        probe = {"prompt": row["prompt"], "narration": row["parsed"]["narration"],
-                 "code": row["parsed"]["code"], "checks": row["checks"]}
-        image = (render_dir / key_id / "contact.jpg").read_bytes()
-        verdict = None
-        for model in MODELS:  # first model that answers; arm identity never sent
-            try:
-                verdict = request_review(model, key, probe, receipt, image)
-                break
-            except ValueError:
-                continue
-        reviews.append({"key": hashlib.sha256(key_id.encode()).hexdigest()[:12],
+        image = sheet(render_dir / key_id)
+        if hashlib.sha256(image).hexdigest() != receipt['sheet_sha256'] or digest(probe(row)) != receipt['fingerprint']:
+            raise ValueError('render evidence mismatch')
+        verdict = request_review(JUDGE, key, probe(row), receipt, image)
+        reviews.append({"id": key_id, 'judge_model': JUDGE, 'sheet_sha256': receipt['sheet_sha256'],
                         "arm": row["arm"], "benchmark_id": row["benchmark_id"],
                         "fingerprint": receipt.get("fingerprint"),
                         "video_sha256": receipt.get("video_sha256"),
-                        **(verdict or {"error": "all_judges_failed"})})
+                        **verdict})
     write_jsonl(out / "reviews.jsonl", reviews)
     passed = sum(all(r.get(f) is True for f in FIELDS) for r in reviews)
     print(json.dumps({"judged": len(reviews), "all_checks_passed": passed}))
@@ -180,24 +238,42 @@ def judge_generations(root, generations_path, render_dir, out):
 
 
 def score(root, checked_path, review_path, render_path):
-    checked = read_jsonl(checked_path)
-    reviews = {r["key"]: r for r in read_jsonl(review_path)} if review_path else {}
-    renders = read_jsonl(render_path) if render_path else []
-    rendered = {f"{r['arm']}-{r['benchmark_id']}" for r in renders if r.get("success") is True}
-    report = {}
-    for arm in ARMS:
-        rows = [r for r in checked if r["arm"] == arm]
-        good = 0
-        for r in rows:
-            key = hashlib.sha256(f"{r['arm']}-{r['benchmark_id']}".encode()).hexdigest()[:12]
-            verdict = reviews.get(key, {})
-            if r["parse_status"] == "ok" and f"{r['arm']}-{r['benchmark_id']}" in rendered \
-                    and all(verdict.get(f) is True for f in
-                            ("correctness", "layout", "pedagogy", "narration_alignment")):
-                good += 1
-        report[arm] = {"n": len(rows), "parse_ok": sum(r["parse_status"] == "ok" for r in rows),
-                       "rendered": sum(f"{arm}-{r['benchmark_id']}" in rendered for r in rows),
-                       "primary_endpoint": good}
+    if not render_path or not review_path:
+        raise ValueError('both render and review files required')
+    benchmark = read_jsonl(root / 'benchmark.jsonl')
+    checked = load_generations(checked_path, benchmark)
+    reviews = index(read_jsonl(review_path), 'id')
+    renders = index(read_jsonl(render_path), 'id')
+    expected = {probe(r)['id'] for r in checked if r['parse_status'] == 'ok'}
+    if set(renders) != expected or set(reviews) != {k for k, v in renders.items() if v['success'] is True}:
+        raise ValueError('incomplete or unexpected evidence')
+    report = {arm: dict(n=len(benchmark), parse_ok=0, rendered=0, primary_endpoint=0) for arm in ARMS}
+    pairs = {b['id']: {} for b in benchmark}
+    for row in checked:
+        counts = report[row['arm']]
+        status = row['parse_status']
+        if status == 'ok':
+            counts['parse_ok'] += 1
+            scene = probe(row)
+            receipt = renders[scene['id']]
+            fingerprint = digest(scene)
+            if receipt.get('fingerprint') != fingerprint or type(receipt['success']) is not bool:
+                raise ValueError('invalid render receipt')
+            status = 'render_failed'
+            if receipt['success']:
+                counts['rendered'] += 1
+                verdict = reviews[scene['id']]
+                if (verdict.get('judge_model') != JUDGE or verdict.get('sheet_sha256') != receipt['sheet_sha256']
+                        or verdict.get('fingerprint') != fingerprint or verdict.get('video_sha256') != receipt['video_sha256']
+                        or any(type(verdict.get(f)) is not bool for f in FIELDS)):
+                    raise ValueError('invalid review evidence')
+                status = quality_status(scene, fingerprint, receipt, verdict)
+                if status.endswith('_pending'):
+                    raise ValueError('unverified evidence')
+                counts['primary_endpoint'] += int(status == 'accepted')
+        pairs[row['benchmark_id']][row['arm']] = status
+    report['pairs'] = pairs
+    report['judge'] = JUDGE if reviews else None
     print(json.dumps(report, indent=2))
     return 0
 

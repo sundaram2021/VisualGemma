@@ -2,6 +2,11 @@ name: Evaluate held-out generations (render + blind judge)
 
 on:
   workflow_dispatch:
+    inputs:
+      generations_revision:
+        description: Frozen HF generations commit
+        required: true
+        default: aabc56203fa1bc51b09c0d1bd24910b0f8665db0
 
 permissions:
   contents: read
@@ -14,29 +19,25 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Fetch generations from HF eval dataset if not committed
+      - name: Fetch pinned generations
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REVISION: ${{ inputs.generations_revision }}
         run: |
-          if [ ! -f eval/generations.jsonl ]; then
-            pip install --quiet "huggingface_hub>=0.30"
-            mkdir -p eval
-            python3 - <<'PY'
-            import os, shutil
-            from huggingface_hub import hf_hub_download
-            path = hf_hub_download("sundaram2021/visualgemma-eval-v0", "generations.jsonl",
-                                   repo_type="dataset", token=os.environ.get("HF_TOKEN") or None)
-            shutil.copy(path, "eval/generations.jsonl")
-            print("fetched generations.jsonl from HF eval dataset")
-            PY
-          fi
+          set -euo pipefail
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p eval build
+          curl -fsSL --retry 2 -H "Authorization: Bearer ${HF_TOKEN:?}" \
+            "https://huggingface.co/datasets/sundaram2021/visualgemma-eval-v0/resolve/$REVISION/generations.jsonl" -o eval/generations.jsonl
+          printf '%s\n' "$REVISION" > build/revision.txt
+          sha256sum eval/generations.jsonl benchmark.jsonl >> build/revision.txt
       - name: Require generations from the HF Jobs run
         run: |
           if [ ! -f eval/generations.jsonl ]; then
             echo "::error::eval/generations.jsonl missing. Run the Eval generations workflow first."
             exit 1
           fi
-          python3 evaluate.py --check-generations eval/generations.jsonl --out build/eval-check
+          python3 evaluate.py --check-generations --generations eval/generations.jsonl --out build/eval-check
       - name: Render accepted generations in offline container
         run: |
           mkdir -p build/evidence
@@ -45,32 +46,25 @@ jobs:
           USER root
           RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
           DOCKERFILE
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --memory 10g --cpus 4 --pids-limit 512 --user "$(id -u):$(id -g)" \
-            -e HOME=/tmp -e VG_IN_SANDBOX=1 -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
-            -v "${{ github.workspace }}:/project:ro" -v "${{ github.workspace }}/build/evidence:/output" \
-            --entrypoint python visualgemma-render:0.19.0 \
-            /project/evaluate.py --render-generations --generations /project/eval/generations.jsonl --out /output/eval-render \
-            > build/evidence/render.log 2>&1 || { tail -80 build/evidence/render.log; exit 1; }
+          python3 evaluate.py --render-generations --generations eval/generations.jsonl --out build/evidence/eval-render
       - name: Blind-judge renders with Nebius (arm identity never sent)
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
         run: |
           python3 evaluate.py --judge-generations --generations eval/generations.jsonl \
-            --render-dir build/evidence/eval-render --out build/eval-judge
+            --render-dir build/evidence/eval-render/render --out build/eval-judge
       - name: Paired score report
         run: |
+          set -o pipefail
           python3 evaluate.py --score --checked build/eval-check/checked.jsonl \
             --reviews build/eval-judge/judge/reviews.jsonl \
-            --renders build/evidence/eval-render/renders.jsonl | tee build/score.json
+            --renders build/evidence/eval-render/render/renders.jsonl | tee build/score.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: '!cancelled()'
         with:
           name: eval-evidence
           path: |
-            build/eval-check/
-            build/evidence/eval-render/
-            build/eval-judge/
+            build/revision.txt
             build/score.json
           if-no-files-found: error
           retention-days: 30

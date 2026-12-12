@@ -169,11 +169,8 @@ def build(args):
             raise ValueError(f"benchmark prompt is missing: {row['id']}")
     benchmark_prompts = {" ".join(row["prompt"].casefold().split()) for row in benchmark.values()}
     benchmark_token_sets = [normalized_prompt_tokens(row["prompt"]) for row in benchmark.values()]
-    try:
-        from verify_curriculum import verify_row
-    except ImportError:  # pragma: no cover - verifier ships with the pipeline
-        def verify_row(row):
-            return None, "verifier_unavailable"
+    from verify_curriculum import verify_row
+    from audit_labels import risks
     renders = index(read_jsonl(args.renders), "id") if args.renders else {}
     reviews = index(read_jsonl(args.reviews), "id") if args.reviews else {}
     evidence_orphans = (set(renders) | set(reviews)) - set(rows)
@@ -192,6 +189,8 @@ def build(args):
             deterministic, deterministic_detail = verify_row(row)
         else:
             deterministic, deterministic_detail = None, "missing_code_or_prompt"
+        if status is None and row.get('source_id') == 'original-curriculum' and deterministic is None:
+            status = 'missing_deterministic_recipe'
         if status is None and deterministic is False:
             # Hard gate: a VLM pass can never override a failed recomputation.
             status = "deterministic_failed"
@@ -207,6 +206,10 @@ def build(args):
                     # Deterministic trace is correct but the judge vetoed it:
                     # quarantine for denser re-judge instead of silent discard.
                     status = "judge_disagreement"
+                if status == 'accepted' and reviews[row_id].get('adjudicated_by'):
+                    status = 'judge_disagreement'
+                if status == 'accepted' and any(risks(row)):
+                    status = 'manual_review_required'
                 if status == "accepted":
                     if code_hash in seen_code:
                         status = "duplicate_code"

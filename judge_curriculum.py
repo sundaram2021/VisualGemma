@@ -1,4 +1,4 @@
-"""Review source and four sampled video frames with a Nebius vision model."""
+"""Review source and eight sampled video frames with a Nebius vision model."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import base64
@@ -130,7 +130,7 @@ def main():
     def review(row):
         render = renders[row["id"]]
         metadata = {"id": row["id"], "fingerprint": digest(row), "video_sha256": render["video_sha256"],
-                    "judge_model": model, "evidence": "source, narration and four frames"}
+                    "judge_model": model, "evidence": "source, narration and eight frames"}
         image_data = (args.render_dir / row["id"] / "contact.jpg").read_bytes()
         for attempt in range(2):
             try:

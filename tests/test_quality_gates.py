@@ -100,8 +100,10 @@ class PipelineGateTest(unittest.TestCase):
             self.assertGreater(summary["status"].get("template_quota", 0), 0)
             # Expected: per (family, skeleton) bucket cap of 4, plus unique pilots.
             from collections import Counter as _Counter
+            from audit_labels import risks
+            self.assertGreater(summary['status'].get('manual_review_required', 0), 0)
             buckets = _Counter((r["family"], template_hash(r["code"]))
-                               for r in rows if r["source_id"] == "original-curriculum")
+                               for r in rows if r["source_id"] == "original-curriculum" and not any(risks(r)))
             expected = sum(min(4, c) for c in buckets.values()) + \
                 sum(1 for r in rows if r["source_id"] == "original-pilot")
             self.assertEqual(summary["status"].get("accepted"), expected)

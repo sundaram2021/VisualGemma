@@ -7,17 +7,73 @@ HF_TOKEN passed as a job secret. Polls until terminal state and fails loudly
 if the job errors; on completion verifies the expected output repo exists.
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
-from huggingface_hub import HfApi
-
 PREVIOUS_JOB = "6b1c3ffe83f78225c49d9324"
 FALLBACK_IMAGE = "nvcr.io/nvidia/pytorch:26.03-py3"
 FALLBACK_FLAVOR = "h200"
+ADAPTER_FILES = {"adapter_model.safetensors", "adapter_config.json"}
+
+
+def files(info):
+    return {item.rfilename for item in info.siblings or []}
+
+
+def check_training_data(api, dataset, revision):
+    info = api.dataset_info(dataset, revision=revision)
+    if info.sha != revision:
+        sys.exit("HF did not resolve the pinned dataset SHA")
+    required = {"manifest.json", "train.jsonl", "benchmark.jsonl",
+                "training/train_visualgemma.py", "training/sft.yaml"}
+    if required - files(info):
+        sys.exit(f"Missing pinned dataset files: {sorted(required - files(info))}")
+
+    def download(name):
+        return Path(api.hf_hub_download(dataset, name, repo_type="dataset", revision=revision))
+
+    manifest = json.loads(download("manifest.json").read_bytes())
+    train = download("train.jsonl").read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(train).hexdigest() != manifest.get("train_sha256"):
+        sys.exit("Training checksum does not match manifest")
+    rows = [json.loads(line) for line in train.splitlines() if line.strip()]
+    families = manifest.get("training_families")
+    if (len(rows) < 24 or len(rows) != manifest.get("accepted_rows")
+            or not isinstance(families, list) or len(set(families)) < 6):
+        sys.exit("Invalid manifest or insufficient training rows/families")
+    prompts = {row["messages"][0]["content"].strip().casefold() for row in rows}
+    benchmark = [json.loads(line)["prompt"].strip().casefold()
+                 for line in download("benchmark.jsonl").read_bytes().splitlines() if line.strip()]
+    if not benchmark or len(benchmark) != manifest.get("benchmark_rows") or prompts.intersection(benchmark):
+        sys.exit("Invalid benchmark count or training overlap")
+
+
+def job_stage(status):
+    stage = status.get("stage") if isinstance(status, dict) else getattr(status, "stage", status)
+    return str(getattr(stage, "value", stage)).strip().upper().removeprefix("JOBSTAGE.")
+
+
+def follow(api, job_id, max_polls, interval):
+    for poll in range(max_polls):
+        try:
+            info = api.inspect_job(job_id=job_id)
+        except Exception as error:
+            print(f"poll {poll}: inspection failed ({type(error).__name__})", flush=True)
+        else:
+            stage = job_stage(info.status)
+            print(f"poll {poll}: stage={stage}", flush=True)
+            if stage in {"COMPLETED", "COMPLETE", "SUCCESS", "SUCCEEDED"}:
+                return
+            if stage in {"ERROR", "FAILED", "FAILURE", "TIMEOUT", "TIMED_OUT", "CANCELED", "CANCELLED", "STOPPED"}:
+                sys.exit(f"HF job ended with stage {stage}")
+        if poll + 1 < max_polls:
+            time.sleep(interval)
+    sys.exit("polling exhausted before terminal state")
 
 
 def main():
@@ -37,14 +93,29 @@ def main():
     token = os.environ.get("HF_TOKEN")
     if not token:
         sys.exit("HF_TOKEN secret is required")
+    if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        parser.error("--revision must be a full dataset commit SHA")
+    if args.max_polls < 1 or args.poll_seconds < 0:
+        parser.error("invalid polling limits")
+    bootstrap = args.bootstrap.read_text(encoding="utf-8")
+    from huggingface_hub import HfApi
     api = HfApi(token=token)
+    if args.verify_type == "model":
+        if args.verify_repo is not None and args.verify_repo != args.adapter:
+            parser.error("model verification must target --adapter")
+        check_training_data(api, args.dataset, args.revision)
+        # Exclusive creation also prevents concurrent launches sharing a destination.
+        api.create_repo(args.adapter, repo_type="model", private=True, exist_ok=False)
+        before = api.model_info(args.adapter)
+        if before.private is not True or before.siblings is None or files(before) - {".gitattributes"}:
+            sys.exit("Adapter destination must be private and empty")
 
     image, flavor = FALLBACK_IMAGE, FALLBACK_FLAVOR
     try:
         previous = api.inspect_job(job_id=PREVIOUS_JOB)
         print("previous job:", json.dumps(
             {"image": previous.image, "flavor": str(previous.flavor),
-             "status": str(previous.status)}, default=str), flush=True)
+             "status": job_stage(previous.status)}, default=str), flush=True)
         if previous.image:
             image = previous.image
         if previous.flavor:
@@ -53,7 +124,6 @@ def main():
         print(f"WARNING: could not inspect previous job ({type(error).__name__}); "
               f"using fallback image/flavor {image}/{flavor}", flush=True)
 
-    bootstrap = args.bootstrap.read_text(encoding="utf-8")
     job = api.run_job(
         image=image,
         command=["bash", "-c", bootstrap],
@@ -66,33 +136,15 @@ def main():
     )
     print(f"launched job id={job.id} flavor={flavor} image={image}", flush=True)
 
-    for poll in range(args.max_polls):
-        info = api.inspect_job(job_id=job.id)
-        status = str(info.status).lower()
-        print(f"poll {poll}: status={status}", flush=True)
-        if "complete" in status or "success" in status:
-            break
-        if any(word in status for word in ("error", "fail", "timeout", "cancel")):
-            tail = list(api.fetch_job_logs(job_id=job.id))[-60:]
-            print("\n".join(tail), flush=True)
-            sys.exit(f"HF job ended with status {status}")
-        time.sleep(args.poll_seconds)
-    else:
-        sys.exit("polling exhausted before terminal state")
-
-    tail = list(api.fetch_job_logs(job_id=job.id))[-40:]
-    print("--- job log tail ---")
-    print("\n".join(tail), flush=True)
-
-    if args.verify_repo:
-        if args.verify_type == "model":
-            info = api.model_info(args.verify_repo)
-        else:
-            info = api.dataset_info(args.verify_repo)
-        files = [s.rfilename for s in (info.siblings or [])]
-        print(f"verified output {args.verify_repo} sha={info.sha} files={files}", flush=True)
-        if args.verify_type == "model" and "adapter_model.safetensors" not in files:
-            sys.exit("adapter weights missing from output repo — not a successful run")
+    follow(api, job.id, args.max_polls, args.poll_seconds)
+    if args.verify_type == "model":
+        info = api.model_info(args.adapter)
+        if info.private is not True or not info.sha or info.sha == before.sha or not ADAPTER_FILES <= files(info):
+            sys.exit("Missing new private adapter commit with weights and config")
+        print(f"verified output {args.adapter} sha={info.sha}", flush=True)
+    elif args.verify_repo:
+        info = api.dataset_info(args.verify_repo)
+        print(f"verified output {args.verify_repo} sha={info.sha} files={sorted(files(info))}", flush=True)
     print("HF_JOB_OK")
 
 

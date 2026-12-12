@@ -77,6 +77,8 @@ def main():
     report = {"queue": len(queue), "model": None, "accepted": 0, "errors": 0, "attempts": {}}
     if queue:
         for model in ADJUDICATORS:
+            if any(reviews[i].get('judge_model') == model for i in queue):
+                continue
             try:
                 calibrated = calibrate(model, key, rows, renders, args.render_dir)
                 report["attempts"][model] = "calibrated" if calibrated else "calibration_failed"

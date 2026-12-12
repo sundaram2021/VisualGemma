@@ -74,12 +74,23 @@ The [curriculum v0 audit](pilot-run/curriculum-v0.md) records the frozen dataset
 
 ## Evaluate base vs adapter on the held-out benchmark
 
-`evaluate.py` is the paired protocol (greedy, user-message-only, first attempt, no retries): strict JSON/AST parsing, a sandbox denylist for generated code, rendering only inside the offline Manim container (`VG_IN_SANDBOX=1`), blind Nebius judging (arm identity never sent), and a primary endpoint of *rendered AND judge-correct*.
+`evaluate.py` requires one first attempt per arm and benchmark prompt. Each eligible scene renders in a separate offline Docker container. The primary endpoint requires a render within the duration tolerance and all four checks from the same calibrated judge. Invalid outputs count against the full denominator. Missing or mismatched evidence stops scoring.
 
 ```sh
 python3 evaluate.py --dry-run   # 12 prompts x 2 arms manifest
 ```
 
-Generations come from `training/eval_on_hf.py` running on Hugging Face Jobs (it uploads `generations.jsonl` to the eval dataset repo when `VG_UPLOAD=1`). Download that file to `eval/generations.jsonl`, commit it, and dispatch the **Evaluate held-out generations** workflow, which renders, blind-judges, and prints the paired score. No held-out numbers exist yet — this run is the next measurement, not a completed result.
+Dispatch **Evaluate held-out generations** with the pinned HF generations commit. The default reuses the 24 saved v1 attempts. The workflow publishes aggregate and per-prompt outcomes, without exporting private completions. The raw user prompts do not request JSON, so results measure adherence to the learned output format as well as animation quality.
+
+### Reproduce the v1 label audit
+
+```sh
+python audit_labels.py
+gh run download 48858378051 -n curriculum-audit -D build-review-source
+gh run download 48874775374 -n adjudication-evidence -D build-review-final
+python audit_labels.py --evidence build-review-source build-review-final build-screened
+```
+
+Use fresh output directories. The evidence step requires the original Actions artifacts. It writes a per-row review ledger and a provisional subset. Of 371 v1 rows, 201 had conflicting judge decisions, three lacked deterministic checks and six triggered geometry or narration flags. The categories overlap; 162 remained after screening. Two code templates account for 336 of the original 371 rows. Static checks cannot establish visual accuracy. Future exports quarantine disputed decisions pending review.
 
 Quality gates (verifier, template quota, judge calibration, unit tests) run in CI via the **Quality gates** workflow on every push.

@@ -10,7 +10,7 @@ on:
         default: "sundaram2021/visualgemma-sft-v1"
         required: true
       adapter_repo:
-        default: "sundaram2021/visualgemma-gemma4-e4b-lora-v1"
+        description: "New private adapter repository (owner/name); existing repos are refused"
         required: true
 
 permissions:
@@ -24,18 +24,19 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: python3 -m pip install --quiet "huggingface_hub>=0.36,<2"
       - name: Launch and follow HF Halo training job
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DATASET: ${{ inputs.dataset_repo }}
+          REVISION: ${{ inputs.dataset_revision }}
+          ADAPTER: ${{ inputs.adapter_repo }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::HF_TOKEN secret is not set."
             exit 1
           fi
-          pip install --quiet "huggingface_hub>=0.30"
           python3 training/launch_hf_job.py \
             --bootstrap training/bootstrap_halo.sh \
-            --dataset "${{ inputs.dataset_repo }}" \
-            --revision "${{ inputs.dataset_revision }}" \
-            --adapter "${{ inputs.adapter_repo }}" \
-            --verify-repo "${{ inputs.adapter_repo }}" --verify-type model
+            --dataset "$DATASET" --revision "$REVISION" \
+            --adapter "$ADAPTER" --verify-repo "$ADAPTER" --verify-type model

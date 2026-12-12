@@ -17,6 +17,19 @@ jobs:
           persist-credentials: false
       - name: Unit tests (deterministic verifier, gates, eval parsing)
         run: python3 -m unittest discover -s tests -v
+      - name: Rebuild frozen training labels and check benchmark isolation
+        run: python3 audit_labels.py
+      - name: Check evaluation shell blocks
+        run: |
+          python3 -m pip install --quiet PyYAML==6.0.2
+          python3 - <<'PY'
+          import subprocess, yaml
+          from pathlib import Path
+          workflow = yaml.safe_load(Path('.github/workflows/evaluate.yml').read_text())
+          for step in workflow['jobs']['evaluate']['steps']:
+              if 'run' in step:
+                  subprocess.run(['bash', '-n'], input=step['run'].encode(), check=True)
+          PY
       - name: Pilot export still reproduces (4 accepted)
         run: |
           python3 pipeline.py --renders pilot-run/renders.jsonl --reviews pilot-run/reviews.jsonl --out build-quality
