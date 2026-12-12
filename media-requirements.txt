@@ -1,0 +1,5 @@
+kokoro-onnx==0.4.9
+av==19.1.0
+Pillow==13.0.0
+imageio-ffmpeg==0.8.2
+soundfile==0.14.0

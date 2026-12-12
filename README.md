@@ -1,5 +1,7 @@
 # VisualGemma data pilot
 
+**Demo:** [How binary counts — 5:38](demos/how-binary-counts.mp4) · [Preview and reproduction](demos/README.md) · [V4 evaluation](pilot-run/grounded-v4.md)
+
 This pilot covers one task: turning a math or computer science prompt into a short Manim scene with a written narration. It includes four original candidates, four benchmark prompts with answer checks, a source registry, and an audit and export script.
 
 ## Included run

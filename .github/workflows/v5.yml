@@ -1,0 +1,66 @@
+name: V5 natural drafts and visual screening
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: v5-extension
+jobs:
+  drafts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: pip install -q huggingface-hub==2.5.0
+      - name: Run V4 SFT only on new training questions
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 mining_v5.py mine
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Render reference programs offline
+        run: |
+          docker build -t vg5 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          mkdir -p build
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 9g --cpus 3 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
+            vg5 mining_v5.py render > build/log 2>&1
+      - name: Dual Nebius screening
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 mining_v5.py review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v5-screen
+          path: |
+            build/v5/*.jsonl
+            build/v5/*/contact.jpg
+  export:
+    needs: [drafts,render]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -n v5-screen -D build/v5
+      - run: pip install -q transformers==5.26.0 huggingface-hub==2.5.0 pyyaml
+      - name: Verify and publish the screened training extension
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 mining_v5.py export
