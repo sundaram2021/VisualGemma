@@ -23,6 +23,11 @@ PREFIX = ('Create a 15-second Manim CE scene with a written voiceover. Return JS
           'Use Text instead of LaTeX and no file access. ')
 
 
+DIRECTOR = os.environ.get('VG_DATASET','').endswith('director-v3')
+if DIRECTOR:
+    PREFIX = Path('/tmp/director-prefix.txt').read_text()
+
+
 def generate_arm(model, tokenizer, benchmark, arm):
     import torch
     rows = []
@@ -38,7 +43,7 @@ def generate_arm(model, tokenizer, benchmark, arm):
         completion = tokenizer.decode(
             out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
         rows.append({"benchmark_id": prompt_row["id"], "arm": arm,
-                     "protocol":"explicit-json-v1", "prefix":PREFIX,
+                     "protocol":"director-v3" if DIRECTOR else "explicit-json-v1", "prefix":PREFIX,
                      "adapter_revision":os.environ['VG_ADAPTER_REVISION'],"model_revision":MODEL_REVISION,
                      "completion": completion,
                      "new_tokens": int(out.shape[1] - inputs["input_ids"].shape[1]),

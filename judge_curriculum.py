@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import base64
 import json
 import os
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -29,6 +30,16 @@ Return exactly one JSON object: correctness, layout, pedagogy, narration_alignme
 
 
 def request_review(model, key, row, receipt, image):
+    for attempt in range(4):
+        try:
+            return _request_review(model,key,row,receipt,image)
+        except ValueError as exc:
+            if attempt == 3 or str(exc) not in {f'Nebius review HTTP {n}' for n in (429,500,502,503,504,529)}:
+                raise
+            time.sleep(5 * 2**attempt)
+
+
+def _request_review(model, key, row, receipt, image):
     data = json.dumps({
         "prompt": row["prompt"], "narration": row["narration"], "code": row["code"],
         "reference_checks": row.get("checks", []), "duration_seconds": receipt["duration_seconds"],

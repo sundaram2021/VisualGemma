@@ -84,11 +84,25 @@ def parse_completion(text):
     return dict(value), denylist_status(value["code"]) or "ok"
 
 
+def decode_plan(text):
+    from director import parse, compile_scene
+    for repair in (False, True):
+        try:
+            plan = parse(text,repair)
+            return dict(scene='Lesson',target_seconds=15,code=compile_scene(plan),plan=plan,
+                        narration=' '.join(s[3] for s in plan['shots'])), 'ok', repair
+        except (ValueError, RecursionError):
+            pass
+    return None,'invalid_plan',False
+
+
 def load_generations(path, benchmark):
     rows = read_jsonl(path)
     by_prompt = index(benchmark, 'id')
     remaining = {(arm, key) for arm in ARMS for key in by_prompt}
     checked = []
+    if len({(r.get('protocol'),r.get('prefix'),r.get('adapter_revision')) for r in rows})!=1:
+        raise ValueError('mixed protocols')
     for row in rows:
         prompt_id = row.get("benchmark_id")
         if prompt_id not in by_prompt:
@@ -99,8 +113,15 @@ def load_generations(path, benchmark):
         if pair not in remaining:
             raise ValueError(f'duplicate generation: {pair}')
         remaining.remove(pair)
-        parsed, status = parse_completion(row['completion'])
-        checked.append({**row, "parsed": parsed, "parse_status": status,
+        repaired = False
+        if row.get('protocol')=='director-v3':
+            from director import INSTRUCTION
+            if row.get('prefix') != INSTRUCTION:
+                raise ValueError('director prompt mismatch')
+            parsed,status,repaired = decode_plan(row['completion'])
+        else:
+            parsed, status = parse_completion(row['completion'])
+        checked.append({**row, "parsed": parsed, "parse_status": status, 'repaired':repaired,
                         "prompt": by_prompt[prompt_id]["prompt"],
                         "checks": by_prompt[prompt_id]["checks"]})
     if remaining or not checked:
@@ -161,7 +182,7 @@ def isolated_render(root, scene, dest):
                         '-e', 'OPENBLAS_NUM_THREADS=1', '-v', f'{tmp}:/worker:ro',
                         '-v', f'{dest.resolve()}:/out', '-w', '/worker', '--entrypoint', 'python',
                         'visualgemma-render:0.19.0', '-c', worker],
-                       input=json.dumps({k: scene[k] for k in ('id','scene','code')}).encode(),
+                       input=json.dumps({k: scene[k] for k in ('id','scene','code','plan') if k in scene}).encode(),
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=360)
     path = dest / 'result.json'
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
@@ -193,7 +214,10 @@ def render_generations(root, generations_path, out):
     receipts = []
     for row in checked:
         scene = probe(row)
+        if 'plan' in row['parsed']:
+            scene['plan'] = row['parsed']['plan']
         receipt = isolated_render(root, scene, out / scene['id'])
+        receipt['fingerprint'] = digest(probe(row))
         receipts.append({**receipt, "arm": row["arm"], "benchmark_id": row["benchmark_id"]})
     write_jsonl(out / "renders.jsonl", receipts)
     if any(r['success'] for r in receipts):
@@ -227,7 +251,7 @@ def judge_generations(root, generations_path, render_dir, out):
         image = sheet(render_dir / key_id)
         if hashlib.sha256(image).hexdigest() != receipt['sheet_sha256'] or digest(probe(row)) != receipt['fingerprint']:
             raise ValueError('render evidence mismatch')
-        votes = {m:request_review(m, key, probe(row), receipt, image) for m in JUDGES}
+        votes = {m:request_review(m, key, dict(probe(row),code='') if row.get('protocol')=='director-v3' else probe(row), receipt, image) for m in JUDGES}
         verdict = consensus(votes)
         reviews.append({"id": key_id, 'votes': votes, 'sheet_sha256': receipt['sheet_sha256'],
                         "arm": row["arm"], "benchmark_id": row["benchmark_id"],
@@ -260,6 +284,7 @@ def score(root, checked_path, review_path, render_path):
     for arm in ARMS:
         rows = [r for r in checked if r['arm']==arm]
         report[arm]['field_passes'] = dict.fromkeys(FIELDS,0)
+        report[arm]['after_repair'] = dict(parse_ok=0,rendered=0,passed=0)
         if all('seconds' in r for r in rows):
             report[arm]['mean_generation_seconds'] = round(sum(r['seconds'] for r in rows)/len(rows),2)
     pairs = {b['id']: {} for b in benchmark}
@@ -267,7 +292,8 @@ def score(root, checked_path, review_path, render_path):
         counts = report[row['arm']]
         status = row['parse_status']
         if status == 'ok':
-            counts['parse_ok'] += 1
+            counts['parse_ok'] += int(not row['repaired'])
+            counts['after_repair']['parse_ok'] += 1
             scene = probe(row)
             receipt = renders[scene['id']]
             fingerprint = digest(scene)
@@ -275,7 +301,8 @@ def score(root, checked_path, review_path, render_path):
                 raise ValueError('invalid render receipt')
             status = 'render_failed'
             if receipt['success']:
-                counts['rendered'] += 1
+                counts['rendered'] += int(not row['repaired'])
+                counts['after_repair']['rendered'] += 1
                 verdict = reviews[scene['id']]
                 aggregate = consensus(verdict['votes'])
                 if (any(verdict.get(f) != aggregate[f] for f in FIELDS) or verdict.get('sheet_sha256') != receipt['sheet_sha256']
@@ -283,14 +310,15 @@ def score(root, checked_path, review_path, render_path):
                         or any(type(verdict.get(f)) is not bool for f in FIELDS)):
                     raise ValueError('invalid review evidence')
                 for f in FIELDS:
-                    counts['field_passes'][f] += int(aggregate[f])
+                    counts['field_passes'][f] += int(aggregate[f] and not row['repaired'])
                 status = quality_status(scene, fingerprint, receipt, verdict)
                 if row.get('protocol') == 'explicit-json-v1' and scene['target_seconds'] != 15:
                     status = 'wrong_target_duration'
                 if status.endswith('_pending'):
                     raise ValueError('unverified evidence')
-                counts['primary_endpoint'] += int(status == 'accepted')
-        pairs[row['benchmark_id']][row['arm']] = status
+                counts['primary_endpoint'] += int(status == 'accepted' and not row['repaired'])
+                counts['after_repair']['passed'] += int(status=='accepted')
+        pairs[row['benchmark_id']][row['arm']] = ('repaired_' if row['repaired'] else '')+status
     report['pairs'] = pairs
     report['judges'] = JUDGES if reviews else []
     print(json.dumps(report, indent=2))

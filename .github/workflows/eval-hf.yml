@@ -3,6 +3,15 @@ name: Eval generations on HF Jobs (base vs adapter)
 on:
   workflow_dispatch:
     inputs:
+      dataset_repo:
+        required: true
+        type: choice
+        options:
+          - sundaram2021/visualgemma-director-v3
+          - sundaram2021/visualgemma-sft-v2
+      train_job:
+        description: HF training job ID for checkpoint metrics
+        required: true
       dataset_revision:
         description: "Frozen dataset revision (benchmark source)"
         required: true
@@ -10,7 +19,7 @@ on:
         description: "Adapter revision (sha) to evaluate"
         required: true
       adapter_repo:
-        default: "sundaram2021/visualgemma-gemma4-e4b-lora-v2"
+        default: "sundaram2021/visualgemma-gemma4-e4b-director-v3"
         required: true
 
 permissions:
@@ -30,6 +39,8 @@ jobs:
           REVISION: ${{ inputs.dataset_revision }}
           ADAPTER: ${{ inputs.adapter_repo }}
           ADAPTER_REV: ${{ inputs.adapter_revision }}
+          DATASET: ${{ inputs.dataset_repo }}
+          TRAIN_JOB: ${{ inputs.train_job }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
             echo "::error::HF_TOKEN secret is not set."
@@ -39,17 +50,18 @@ jobs:
           python3 - <<'PY'
           import re
           from huggingface_hub import HfApi
-          for line in HfApi().fetch_job_logs(job_id='6b1cd759cc12545d65645204'):
+          import os
+          for line in HfApi().fetch_job_logs(job_id=os.environ['TRAIN_JOB']):
               metrics = re.findall(r"'(eval_loss|train_loss|train_runtime|epoch)'\s*:\s*'?([0-9.eE+-]+)", line)
               selected = re.search(r'HALO_SELECTED checkpoint-(\d+) eval_loss ([0-9.eE+-]+)', line)
               if selected:
-                  print('V2_SELECTED', selected.groups())
+                  print('HALO_SELECTED', selected.groups())
               if any(key != 'epoch' for key, _ in metrics):
-                  print('V2_METRICS', dict(metrics))
+                  print('HALO_METRICS', dict(metrics))
           PY
           python3 training/launch_hf_job.py \
             --bootstrap training/bootstrap_eval.sh \
-            --dataset "sundaram2021/visualgemma-sft-v2" \
+            --dataset "$DATASET" \
             --revision "$REVISION" \
             --adapter "$ADAPTER" --adapter-revision "$ADAPTER_REV" \
             --verify-repo "sundaram2021/visualgemma-eval-v0" --verify-type dataset

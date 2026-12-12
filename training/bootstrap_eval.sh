@@ -17,4 +17,8 @@ raw = pathlib.Path(benchmark).read_bytes()
 if hashlib.sha256(raw).hexdigest() != 'e992717774cf5aa8dda53e00bf548939fc0cad6fac0dae27ee3923b577d6ac27':
     raise ValueError('unexpected benchmark')
 pathlib.Path(os.environ['VG_BENCHMARK']).write_bytes(raw)
+if dataset.endswith('director-v3'):
+    from runpy import run_path
+    script = hf_hub_download(dataset, 'director.py', repo_type='dataset', revision=revision, token=token)
+    pathlib.Path('/tmp/director-prefix.txt').write_text(run_path(script)['INSTRUCTION'])
 PY
