@@ -1,0 +1,26 @@
+name: VisualGemma v2 dual vision review
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: visualgemma-v2-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 review_v2.py verify
+      - name: Calibrate both judges and independently review every sheet
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 review_v2.py review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dual-review
+          path: build/dual-review/
+          retention-days: 30
