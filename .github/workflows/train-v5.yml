@@ -1,0 +1,29 @@
+name: V5 Halo and paired decoding
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: v5-halo
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: pip install -q transformers==5.26.0 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml regex
+      - name: Verify sources and run experiment
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 train_v5.py prepare | tee build-release.log
+          revision=$(awk '/^PRIVATE_DATASET_VERIFIED /{print $3}' build-release.log)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          python3 train_v5.py train "$revision"
+          python3 train_v5.py evaluate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v5-measure
+          path: build/measure/
+          if-no-files-found: error

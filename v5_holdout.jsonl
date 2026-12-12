@@ -1,0 +1,12 @@
+{"id":"v5-01","prompt":"A gardener plants 36 seedlings in 9 minutes. How many will be planted in 13 minutes at that pace?","op":"rate","args":[36,9,13],"answer":"52"}
+{"id":"v5-02","prompt":"In 8 minutes a faucet delivers 18 liters. How much will flow in 12 minutes at the same rate?","op":"rate","args":[18,8,12],"answer":"27"}
+{"id":"v5-03","prompt":"A $48 helmet has a 25% discount. Calculate the savings and the sale price.","op":"discount","args":[48,25],"answer":"36"}
+{"id":"v5-04","prompt":"What price do I pay for a $130 lamp after a 15% reduction?","op":"discount","args":[130,15],"answer":"110.5"}
+{"id":"v5-05","prompt":"Express a lap time of 0 hours, 7 minutes and 22 seconds entirely in seconds.","op":"seconds","args":[0,7,22],"answer":"442"}
+{"id":"v5-06","prompt":"Convert a flight of 5 hours 9 minutes 3 seconds to seconds.","op":"seconds","args":[5,9,3],"answer":"18543"}
+{"id":"v5-07","prompt":"Find the combined length of 2/3 yard of ribbon and 1/4 yard of ribbon.","op":"fracadd","args":[2,3,1,4],"answer":"11/12"}
+{"id":"v5-08","prompt":"A cook pours 3/10 cup of water into 1/5 cup of juice. How many cups altogether?","op":"fracadd","args":[3,10,1,5],"answer":"1/2"}
+{"id":"v5-09","prompt":"What area is enclosed by a trapezoid with bases 7 and 13 and height 4?","op":"trapezoid","args":[7,13,4],"answer":"40"}
+{"id":"v5-10","prompt":"Find the area of a trapezoidal flag with parallel edges 9 and 6 inches and a perpendicular height of 5 inches.","op":"trapezoid","args":[9,6,5],"answer":"75/2"}
+{"id":"v5-11","prompt":"Find the range of these freezer temperatures: -8, -2, -11, -6.","op":"spread","args":[[-8,-2,-11,-6]],"answer":"9"}
+{"id":"v5-12","prompt":"How far apart are the highest and lowest scores: 33, 45, 39, 41?","op":"spread","args":[[33,45,39,41]],"answer":"12"}
