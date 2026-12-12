@@ -52,7 +52,11 @@ def render_one(row, output):
             result = render(row, output, Path(name))
         clip = output / (row["id"] + ".mp4")
         frames = []
-        for index, fraction in enumerate((0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.88, 0.97), 1):
+        fractions = (0.06, 0.20, 0.34, 0.48, 0.62, 0.76, 0.88, 0.97)
+        if 'plan' in row:
+            n = len(row['plan']['shots'])
+            fractions = [((j*n//8)+.66)/n for j in range(8)]
+        for index, fraction in enumerate(fractions, 1):
             frame = output / f"frame-{index}.jpg"
             subprocess.run([
                 "ffmpeg", "-nostdin", "-loglevel", "error", "-threads", "1", "-ss",

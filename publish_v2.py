@@ -131,24 +131,24 @@ full-motion verification. Repair and layout faults are synthetic.
     (out/'manifest.json').write_bytes(json.dumps(manifest,indent=2).encode())
 
 
-def publish(folder):
+def publish(folder, repo=REPO):
     api = HfApi(token=os.environ['HF_TOKEN'])
-    api.create_repo(REPO,repo_type='dataset',private=True,exist_ok=True)
-    info = api.dataset_info(REPO)
+    api.create_repo(repo,repo_type='dataset',private=True,exist_ok=True)
+    info = api.dataset_info(repo)
     if not info.private:
         raise ValueError('destination must be private')
     if any(f.rfilename != '.gitattributes' for f in info.siblings):
         revision = info.sha  # Only permit byte-identical verification reruns.
     else:
-        revision = api.upload_folder(folder_path=folder,repo_id=REPO,repo_type='dataset',
-            commit_message='Freeze dual-reviewed v2 splits and Halo recipe').oid
+        revision = api.upload_folder(folder_path=folder,repo_id=repo,repo_type='dataset',
+            commit_message='Freeze dual-reviewed splits and Halo recipe').oid
     for path in folder.rglob('*'):
         if path.is_file():
             name = path.relative_to(folder).as_posix()
-            remote = api.hf_hub_download(REPO,name,repo_type='dataset',revision=revision,force_download=True)
+            remote = api.hf_hub_download(repo,name,repo_type='dataset',revision=revision,force_download=True)
             if sha(Path(remote)) != sha(path):
                 raise ValueError('remote mismatch: '+name)
-    print('PRIVATE_DATASET_VERIFIED',REPO,revision,flush=True)
+    print('PRIVATE_DATASET_VERIFIED',repo,revision,flush=True)
 
 
 if __name__ == '__main__':

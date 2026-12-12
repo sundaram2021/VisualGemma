@@ -1,0 +1,46 @@
+name: Screen and publish director lessons
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: director-v3
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Render the original plans offline
+        run: |
+          docker build -t visualgemma-render:0.19.0 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          mkdir -p build
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 9g --cpus 3 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
+            visualgemma-render:0.19.0 director_data.py render > build/log 2>&1
+      - name: Independent Nebius vision review
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 director_data.py review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: director-audit
+          path: |
+            build/director/*.jsonl
+            build/director/*/contact.jpg
+          retention-days: 30
+      - name: Verify coverage, repairs and chat boundaries
+        run: |
+          python3 -m pip install -q transformers==5.26.0 tokenizers==0.23.3 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml
+          python3 director_data.py export
+      - name: Publish private dataset and verify hashes
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 -c "from publish_v2 import publish,Path; publish(Path('build/director-publish'),'sundaram2021/visualgemma-director-v3')"
