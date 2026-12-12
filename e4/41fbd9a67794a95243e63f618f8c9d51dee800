@@ -1,0 +1,48 @@
+demos/README.md
+  s_81ba8fadf25db5::t_90c309a4ef1e11 1-13
+demos/backpack-discount-timeline.json
+  s_81ba8fadf25db5::t_3ef457a8669c0a 1-797
+sale_script.py
+  s_81ba8fadf25db5::t_dc3e89563497a0 1-185
+lesson_media.py
+  s_81ba8fadf25db5::t_a2e64d04a36fe4 103
+  s_81ba8fadf25db5::t_dc3e89563497a0 1-102,104-190
+demos/backpack-discount.json
+  s_81ba8fadf25db5::t_491601413a1c13 1-9
+prompt_lesson.py
+  s_81ba8fadf25db5::t_2e48a9e77c9761 19,62
+  s_81ba8fadf25db5::t_dd93019a54dce0 1-18,20-61,63-70
+review_lesson.py
+  s_81ba8fadf25db5::t_2e48a9e77c9761 1-66
+.github/workflows/review-lesson.yml
+  s_81ba8fadf25db5::t_2e48a9e77c9761 1-21
+sale_visual.py
+  s_81ba8fadf25db5::t_dc3e89563497a0 1-131
+v5_protocol.py
+  s_81ba8fadf25db5::t_dd93019a54dce0 6-7
+README.md
+  s_81ba8fadf25db5::t_90c309a4ef1e11 3
+  s_81ba8fadf25db5::t_9fd3ef71cd76c3 4
+demos/backpack-discount.srt
+  s_81ba8fadf25db5::t_491601413a1c13 1-287
+compose_lesson.py
+  s_81ba8fadf25db5::t_a2e64d04a36fe4 92,108
+pilot-run/v5.md
+  s_81ba8fadf25db5::t_90c309a4ef1e11 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e441fbd9a67794a95243e63f618f8c9d51dee800",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
