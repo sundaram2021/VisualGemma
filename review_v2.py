@@ -27,7 +27,7 @@ notes (one short sentence citing specific visual evidence). Correctness requires
 diagram, spoken claims and final answer. Layout requires readable unclipped labels and no misleading overlap.
 Pedagogy requires a coherent illustrated explanation. Narration must match each corresponding visual state;
 judge the written script only. Earlier objects may persist. Missing, unrelated or unreadable evidence fails.
-If uncertain, mark the relevant field false. Use exactly these keys and types:
+If uncertain, mark the relevant field false. Return ONE JSON object for the entire lesson, never an array or per-frame votes. Use exactly these keys and types:
 {"correctness":true,"layout":false,"pedagogy":true,"narration_alignment":false,"visible_answer":"42","notes":"Explain your own judgment."}'''
 
 
@@ -61,6 +61,8 @@ def inputs():
 
 
 def check(vote):
+    if isinstance(vote, list) and len(vote) == 1:
+        vote = vote[0]
     if isinstance(vote, dict) and type(vote.get('visible_answer')) is int:
         vote = dict(vote, visible_answer=str(vote['visible_answer']))
     if (not isinstance(vote, dict) or any(type(vote.get(f)) is not bool for f in FIELDS)
@@ -125,8 +127,11 @@ def decide(votes, answer):
 def run(out):
     samples = list(inputs())
     out.mkdir(parents=True, exist_ok=False)
-    controls = {model:calibrate(model, samples) for model in MODELS}
-    (out/'controls.json').write_text(json.dumps(controls,indent=2))
+    controls = {}
+    for model in MODELS:
+        print('Calibrating',model,flush=True)
+        controls[model] = calibrate(model, samples)
+        (out/'controls.json').write_text(json.dumps(controls,indent=2))
     if not all(c['ok'] for c in controls.values()):
         raise SystemExit('calibration failed; no bulk run')
 

@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from review_v2 import calibrate, decide, FIELDS, MODELS
+from review_v2 import calibrate, check, decide, FIELDS, MODELS
 
 
 class DualReviewTest(unittest.TestCase):
@@ -16,6 +16,12 @@ class DualReviewTest(unittest.TestCase):
         self.assertEqual(decide(votes, '8'), 'disputed')
         votes.pop(MODELS[1])
         self.assertEqual(decide(votes, '8'), 'incomplete')
+
+    def test_exactly_one_vote(self):
+        self.assertEqual(check([self.ok]),self.ok)
+        for bad in ([], [self.ok,self.ok], [dict(self.ok, layout='false')]):
+            with self.assertRaises(ValueError):
+                check(bad)
 
     @patch('review_v2.ask')
     def test_rubber_stamp_fails_controls(self, ask):
