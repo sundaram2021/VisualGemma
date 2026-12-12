@@ -65,12 +65,11 @@ def examples(i):
         ['plot',[0,0,[a,b]],'Blue line: y = 0',f'The point starts {b} units above the axis.'],
         ['plot',[0,0,[a,b],[a,-b]],'Equal distances on opposite sides','Reflection preserves the horizontal coordinate and flips the vertical sign.'],
         eq(f'({a}, {b}) becomes ({a}, {-b})',f'The new vertical coordinate is negative {b}.')]
-    arr = [a+5,a,a+3,a+2]
-    yield 'swap', f'Show one left-to-right bubble sort pass on {arr}. Include each swap.',[
-        cards(arr,'Before the pass','Compare neighbors from left to right.'),
-        cards([a,a+5,a+3,a+2],'Swap the first pair',f'{a+5} is larger than {a}, so swap them.'),
-        cards([a,a+3,a+5,a+2],'Swap the middle pair',f'{a+5} also exceeds {a+3}.'),
-        cards([a,a+3,a+2,a+5],'Last swap: maximum fixed',f'{a+5} reaches its final slot.')]
+    arr = [a+5,a,a+3]
+    yield 'swap', f'Show one ascending bubble sort pass over {arr}, comparing neighbors left to right.',[
+        cards(arr,'Initial array',f'Compare {a+5} and {a} first.'),
+        cards([a,a+5,a+3],f'Swap {a+5} with {a}',f'{a+5} exceeds {a}, so swap the first two values.'),
+        cards(sorted(arr),f'Swap {a+5} with {a+3}',f'Swap {a+5} with {a+3}. The array is now sorted.')]
     word = format(a*3,'06b')
     yield 'bits',f'Explain the decimal value of the unsigned binary word {word}.',[
         cards(word,'Binary digits','Read the bits with the smallest weight on the right.'),
@@ -105,9 +104,17 @@ def render(out):
     from concurrent.futures import ThreadPoolExecutor
     rows = list(candidates()) + [x for x in read_jsonl(Path('candidates.jsonl'))
                                  if x['id'] in ('coin-relative-frequency','stack-push-pop')]
-    out.mkdir(parents=True,exist_ok=False)
+    out.mkdir(parents=True,exist_ok=True)
+    prior = index(read_jsonl(out/'renders.jsonl'),'id') if (out/'renders.jsonl').exists() else {}
+    def render_changed(row):
+        folder = out/row['id']
+        if prior.get(row['id'],{}).get('fingerprint') == digest(row) and (folder/'contact.jpg').exists():
+            return prior[row['id']]
+        if folder.exists():
+            shutil.rmtree(folder)
+        return render_one(row,folder)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        receipts = list(pool.map(lambda r:render_one(r,out/r['id']),rows))
+        receipts = list(pool.map(render_changed,rows))
     write_jsonl(out/'renders.jsonl',receipts)
     print('rendered',sum(r['success'] for r in receipts),'including two controls')
 
@@ -121,6 +128,7 @@ def review(out):
     from prepare_v2 import sha
     key = os.environ['NEBIUS_API_KEY']
     renders = index(read_jsonl(out/'renders.jsonl'),'id')
+    previous = index(read_jsonl(out/'votes.jsonl'),'id') if (out/'votes.jsonl').exists() else {}
     anchors = index(read_jsonl(Path('candidates.jsonl')),'id')
     for model in JUDGES:
         if not calibrate(model,key,anchors,renders,out):
@@ -132,6 +140,9 @@ def review(out):
         if not receipt['success'] or digest(row)!=receipt['fingerprint']:
             return {'id':uid,'status':'render_failed'}
         path = out/uid/'contact.jpg'
+        old = previous.get(uid,{})
+        if old.get('fingerprint') == digest(row) and old.get('sheet_sha256') == sha(path):
+            return old
         votes = {}
         for model in JUDGES:
             try:

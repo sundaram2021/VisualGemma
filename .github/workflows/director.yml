@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       reuse:
-        description: Reuse rendered v3 evidence from run 48957581329
+        description: Reuse hash-matched v3 evidence from run 48958764733
         type: boolean
         default: false
 permissions:
@@ -22,9 +22,8 @@ jobs:
         if: inputs.reuse
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 48957581329 -n director-audit -D build/director
+        run: gh run download 48958764733 -n director-audit -D build/director
       - name: Render the original plans offline
-        if: ${{ !inputs.reuse }}
         run: |
           docker build -t visualgemma-render:0.19.0 - <<'DOCKERFILE'
           FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
