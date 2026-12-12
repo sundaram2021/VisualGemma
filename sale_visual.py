@@ -75,7 +75,7 @@ def _bar(draw, data, p):
 
 def _grid(draw, data, p):
     percent, label = data
-    filled = round(percent * _ease(p/.76))
+    filled = round(percent * _ease(p/.30))
     for i in range(100):
         x = 184 + 30*(i % 10)
         y = 196 + 30*(i // 10)
@@ -83,8 +83,8 @@ def _grid(draw, data, p):
     for y in range(205, 490, 16):
         draw.line((585, y, 585, y+7), '#c8bfb9', 2)
     _label(draw, 881, 250, label, 32, 526)
-    _text(draw, 881, 361, f'{filled}%', 110, TEAL, 520)
-    _text(draw, 881, 456, f'{filled} / 100', 32, INK, 520, 'mono')
+    _text(draw, 881, 361, f'{percent}%', 110, TEAL, 520)
+    _text(draw, 881, 456, f'{percent} / 100', 32, INK, 520, 'mono')
 
 
 def _math(draw, equations, p):

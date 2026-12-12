@@ -528,7 +528,7 @@
   {
     "scene": {
       "chapter": "Your turn",
-      "headline": "The lunch bag challenge",
+      "headline": "Quiz: the lunch bag",
       "takeaway": "$30 with 30% off | Budget: $20",
       "speech": "A matching lunch bag costs thirty dollars before a discount of thirty percent. You have twenty dollars left to spend. Pause here and decide whether you can afford it before tax.",
       "kind": "grid",
@@ -538,7 +538,7 @@
       ]
     },
     "start": 4551,
-    "frames": 280,
+    "frames": 330,
     "marks": [
       [
         7200,
@@ -569,7 +569,7 @@
         "One tenth"
       ]
     },
-    "start": 4831,
+    "start": 4881,
     "frames": 311,
     "marks": [
       [
@@ -601,7 +601,7 @@
         "$30 - $9 = $21"
       ]
     },
-    "start": 5142,
+    "start": 5192,
     "frames": 285,
     "marks": [
       [
@@ -625,8 +625,8 @@
     "scene": {
       "chapter": "Your turn",
       "headline": "One dollar short",
-      "takeaway": "You need to save $10 instead of $9",
-      "speech": "Your twenty dollars will not quite cover the price. You need one more dollar, even before tax. What discount would bring the lunch bag down to exactly twenty dollars?",
+      "takeaway": "Lunch bag: $21 costs $1 more than your budget",
+      "speech": "Your twenty dollars will not quite cover the price. You need one more dollar, even before tax. To afford this lunch bag you would need ten dollars off instead.",
       "kind": "compare",
       "data": [
         [
@@ -639,8 +639,8 @@
         ]
       ]
     },
-    "start": 5427,
-    "frames": 262,
+    "start": 5477,
+    "frames": 254,
     "marks": [
       [
         7200,
@@ -654,48 +654,48 @@
       ],
       [
         178928,
-        302320,
-        "What discount would bring the lunch bag down to exactly twenty dollars?"
+        292592,
+        "To afford this lunch bag you would need ten dollars off instead."
       ]
     ]
   },
   {
     "scene": {
       "chapter": "At checkout",
-      "headline": "A third of the price",
-      "takeaway": "$30 - $10 = $20",
-      "speech": "Ten dollars out of thirty is one third of the price. A discount of exactly one third would do the trick. For today, let us stick with just the backpack.",
+      "headline": "Back to the backpack",
+      "takeaway": "Backpack: 25% of $80 is $20",
+      "speech": "Leave the lunch bag on the shelf and return to our backpack. Its original price is eighty dollars. The sticker promises twenty five percent off, so you save twenty dollars.",
       "kind": "bar",
       "data": [
-        30,
-        10,
-        "Needed savings"
+        80,
+        20,
+        "Backpack savings"
       ]
     },
-    "start": 5689,
-    "frames": 231,
+    "start": 5731,
+    "frames": 271,
     "marks": [
       [
         7200,
-        96288,
-        "Ten dollars out of thirty is one third of the price."
+        107040,
+        "Leave the lunch bag on the shelf and return to our backpack."
       ],
       [
-        100488,
-        188040,
-        "A discount of exactly one third would do the trick."
+        111240,
+        182920,
+        "Its original price is eighty dollars."
       ],
       [
-        192240,
-        264944,
-        "For today, let us stick with just the backpack."
+        187120,
+        312560,
+        "The sticker promises twenty five percent off, so you save twenty dollars."
       ]
     ]
   },
   {
     "scene": {
       "chapter": "At checkout",
-      "headline": "Name both amounts",
+      "headline": "Backpack: savings and price",
       "takeaway": "Check your budget against the amount due",
       "speech": "Before the cashier scans the backpack, name both amounts aloud. You save twenty dollars and pay sixty dollars. Which number would you compare with the cash in your wallet?",
       "kind": "compare",
@@ -710,7 +710,7 @@
         ]
       ]
     },
-    "start": 5920,
+    "start": 6002,
     "frames": 260,
     "marks": [
       [
@@ -741,7 +741,7 @@
         "$20 + $60 = $80"
       ]
     },
-    "start": 6180,
+    "start": 6262,
     "frames": 247,
     "marks": [
       [
@@ -774,7 +774,7 @@
         "Paid"
       ]
     },
-    "start": 6427,
+    "start": 6509,
     "frames": 303,
     "marks": [
       [

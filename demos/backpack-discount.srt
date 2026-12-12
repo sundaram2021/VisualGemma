@@ -203,85 +203,85 @@ You have twenty dollars left to spend.
 Pause here and decide whether you can afford it before tax.
 
 52
-00:04:01,850 --> 00:04:06,159
+00:04:04,350 --> 00:04:08,659
 Cover the grid with your hand except for the very top row.
 
 53
-00:04:06,334 --> 00:04:12,180
+00:04:08,834 --> 00:04:14,680
 Ten equal rows split the thirty dollars into groups of three dollars each.
 
 54
-00:04:12,355 --> 00:04:16,579
+00:04:14,855 --> 00:04:19,079
 How many rows do you need for the full thirty percent discount?
 
 55
-00:04:17,400 --> 00:04:20,664
+00:04:19,900 --> 00:04:23,164
 Three rows cover thirty percent of the grid.
 
 56
-00:04:20,839 --> 00:04:25,426
+00:04:23,339 --> 00:04:27,926
 At three dollars per row, those rows save you nine dollars.
 
 57
-00:04:25,601 --> 00:04:30,806
+00:04:28,101 --> 00:04:33,306
 Subtract nine from thirty and the lunch bag costs twenty one dollars.
 
 58
-00:04:31,650 --> 00:04:35,213
+00:04:34,150 --> 00:04:37,713
 Your twenty dollars will not quite cover the price.
 
 59
-00:04:35,388 --> 00:04:38,630
+00:04:37,888 --> 00:04:41,130
 You need one more dollar, even before tax.
 
 60
-00:04:38,805 --> 00:04:43,947
-What discount would bring the lunch bag down to exactly twenty dollars?
+00:04:41,305 --> 00:04:46,041
+To afford this lunch bag you would need ten dollars off instead.
 
 61
-00:04:44,750 --> 00:04:48,462
-Ten dollars out of thirty is one third of the price.
+00:04:46,850 --> 00:04:51,010
+Leave the lunch bag on the shelf and return to our backpack.
 
 62
-00:04:48,637 --> 00:04:52,285
-A discount of exactly one third would do the trick.
+00:04:51,185 --> 00:04:54,172
+Its original price is eighty dollars.
 
 63
-00:04:52,460 --> 00:04:55,489
-For today, let us stick with just the backpack.
+00:04:54,347 --> 00:04:59,573
+The sticker promises twenty five percent off, so you save twenty dollars.
 
 64
-00:04:56,300 --> 00:05:00,993
+00:05:00,400 --> 00:05:05,093
 Before the cashier scans the backpack, name both amounts aloud.
 
 65
-00:05:01,168 --> 00:05:04,838
+00:05:05,268 --> 00:05:08,938
 You save twenty dollars and pay sixty dollars.
 
 66
-00:05:05,013 --> 00:05:08,490
+00:05:09,113 --> 00:05:12,590
 Which number would you compare with the cash in your wallet?
 
 67
-00:05:09,300 --> 00:05:12,756
+00:05:13,400 --> 00:05:16,856
 Add the money you kept to the money you handed over.
 
 68
-00:05:12,931 --> 00:05:15,171
+00:05:17,031 --> 00:05:19,271
 Do you get back to eighty dollars?
 
 69
-00:05:15,346 --> 00:05:20,829
+00:05:19,446 --> 00:05:24,929
 If the sum misses the original price, check your arithmetic before paying.
 
 70
-00:05:21,650 --> 00:05:26,685
+00:05:25,750 --> 00:05:30,785
 The register rings up sixty dollars for the backpack before tax.
 
 71
-00:05:26,860 --> 00:05:31,404
+00:05:30,960 --> 00:05:35,504
 Next time you spot a sale, find the savings and subtract them.
 
 72
-00:05:31,579 --> 00:05:35,995
+00:05:35,679 --> 00:05:40,095
 Or multiply the original price by the fraction you pay.

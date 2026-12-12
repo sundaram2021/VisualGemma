@@ -140,7 +140,7 @@ def scenes(program):
          'Compare final prices for the same purchase')
 
     chapter = 'Your turn'
-    beat('The lunch bag challenge', 'grid', [30, 'Off'],
+    beat('Quiz: the lunch bag', 'grid', [30, 'Off'],
          'A matching lunch bag costs thirty dollars before a discount of thirty percent. '
          'You have twenty dollars left to spend. '
          'Pause here and decide whether you can afford it before tax.',
@@ -158,16 +158,16 @@ def scenes(program):
     beat('One dollar short', 'compare', [['Budget', 20], ['Lunch bag', 21]],
          'Your twenty dollars will not quite cover the price. '
          'You need one more dollar, even before tax. '
-         'What discount would bring the lunch bag down to exactly twenty dollars?',
-         'You need to save $10 instead of $9')
+         'To afford this lunch bag you would need ten dollars off instead.',
+         'Lunch bag: $21 costs $1 more than your budget')
 
     chapter = 'At checkout'
-    beat('A third of the price', 'bar', [30, 10, 'Needed savings'],
-         'Ten dollars out of thirty is one third of the price. '
-         'A discount of exactly one third would do the trick. '
-         'For today, let us stick with just the backpack.',
-         '$30 - $10 = $20')
-    beat('Name both amounts', 'compare', [['Saved', saved], ['Paid', due]],
+    beat('Back to the backpack', 'bar', [price, saved, 'Backpack savings'],
+         'Leave the lunch bag on the shelf and return to our backpack. '
+         f'Its original price is {p} dollars. '
+         f'The sticker promises {off} percent off, so you save {s} dollars.',
+         f'Backpack: {percent}% of ${price} is ${saved}')
+    beat('Backpack: savings and price', 'compare', [['Saved', saved], ['Paid', due]],
          'Before the cashier scans the backpack, name both amounts aloud. '
          f'You save {s} dollars and pay {d} dollars. '
          'Which number would you compare with the cash in your wallet?',
