@@ -1,0 +1,38 @@
+tests/test_dual_review.py
+  s_81ba8fadf25db5::t_7ae27ad6af876d 1-25
+review_v2.py
+  s_81ba8fadf25db5::t_c5f221ae1c0700 1-29,31-159
+  s_81ba8fadf25db5::t_7ae27ad6af876d 30
+.github/workflows/dual-review.yml
+  s_81ba8fadf25db5::t_c5f221ae1c0700 1-26
+audit_v2.py
+  s_81ba8fadf25db5::t_3605985feadebe 1-79
+curriculum_v2/DATASET_CARD.md
+  s_81ba8fadf25db5::t_5f31a3c3905c54 1-17
+curriculum_v2/__init__.py
+  s_81ba8fadf25db5::t_b0edd741936afa 1-41
+curriculum_v2/cs.py
+  s_81ba8fadf25db5::t_4d7affdee63c74 1-214
+curriculum_v2/geometry.py
+  s_81ba8fadf25db5::t_8e254c726b6504 1-194
+curriculum_v2/number.py
+  s_81ba8fadf25db5::t_aee72fc513e27b 1-236
+prepare_v2.py
+  s_81ba8fadf25db5::t_528a16b8a4284b 1-169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be718ccdb0942cbcb6646fd337d4e4b9eaf204fe",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
