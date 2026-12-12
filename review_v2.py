@@ -27,7 +27,8 @@ notes (one short sentence citing specific visual evidence). Correctness requires
 diagram, spoken claims and final answer. Layout requires readable unclipped labels and no misleading overlap.
 Pedagogy requires a coherent illustrated explanation. Narration must match each corresponding visual state;
 judge the written script only. Earlier objects may persist. Missing, unrelated or unreadable evidence fails.
-If uncertain, mark the relevant field false.'''
+If uncertain, mark the relevant field false. Use exactly these keys and types:
+{"correctness":true,"layout":false,"pedagogy":true,"narration_alignment":false,"visible_answer":"42","notes":"Explain your own judgment."}'''
 
 
 def pack(folder):
@@ -60,10 +61,13 @@ def inputs():
 
 
 def check(vote):
+    if isinstance(vote, dict) and type(vote.get('visible_answer')) is int:
+        vote = dict(vote, visible_answer=str(vote['visible_answer']))
     if (not isinstance(vote, dict) or any(type(vote.get(f)) is not bool for f in FIELDS)
             or not isinstance(vote.get('visible_answer'), str)
             or not isinstance(vote.get('notes'), str) or not vote['notes'].strip()):
-        raise ValueError('invalid vote')
+        types = {k:type(vote.get(k)).__name__ for k in (*FIELDS, 'notes', 'visible_answer')} if isinstance(vote,dict) else type(vote).__name__
+        raise ValueError(f'invalid vote types: {types}')
     return {k:vote[k] for k in (*FIELDS, 'visible_answer', 'notes')}
 
 
@@ -73,7 +77,7 @@ def passes(vote, answer):
 
 def ask(model, row, image, speech=None):
     data = {'question':row['prompt'], 'script':speech or [b[1] for b in row['beats']]}
-    payload = dict(model=model, temperature=0.1, max_tokens=2048, messages=[
+    payload = dict(model=model, temperature=0.1, max_tokens=4096, messages=[
         {'role':'system','content':RUBRIC}, {'role':'user','content':[
             {'type':'text','text':json.dumps(data)}, {'type':'image_url','image_url':{
                 'url':'data:image/jpeg;base64,' + base64.b64encode(image).decode()}}]}])
@@ -88,6 +92,9 @@ def ask(model, row, image, speech=None):
                 raise ValueError('unexpected model or unfinished response')
             text = choice['message']['content'].strip().removeprefix('```json').removesuffix('```').strip()
             return check(json.loads(text))
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError):
+            if attempt:
+                raise
         except HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt:
                 raise ValueError(f'HTTP {exc.code}') from None
