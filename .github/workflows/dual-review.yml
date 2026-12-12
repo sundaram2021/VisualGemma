@@ -1,7 +1,13 @@
 name: VisualGemma v2 dual vision review
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      previous_run:
+        description: Optional prior review run ID to retry only missing votes
+        required: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: visualgemma-v2-review
   cancel-in-progress: false
@@ -14,10 +20,23 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 review_v2.py verify
+      - name: Download earlier decisions
+        if: inputs.previous_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.previous_run }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh run download "$RUN_ID" -n dual-review -D build/prior
       - name: Calibrate both judges and independently review every sheet
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
-        run: python3 review_v2.py review
+        run: |
+          if [ -d build/prior ]; then
+            python3 review_v2.py review --previous build/prior
+          else
+            python3 review_v2.py review
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

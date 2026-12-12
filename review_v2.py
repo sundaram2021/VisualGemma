@@ -124,8 +124,28 @@ def decide(votes, answer):
     return ('rejected','disputed','accepted')[count]
 
 
-def run(out):
+def verified(folder, samples):
+    report = json.loads((folder/'summary.json').read_bytes())
+    controls = json.loads((folder/'controls.json').read_bytes())
+    if (report['bundle_sha256'] != sha(BUNDLE) or report['rubric'] != fingerprint(RUBRIC)
+            or report['models'] != list(MODELS) or not all(controls[m]['ok'] is True for m in MODELS)):
+        raise ValueError('control or review provenance mismatch')
+    results = index(read_jsonl(folder/'reviews.jsonl'),'id')
+    if len(results) != len(samples):
+        raise ValueError('incomplete review ledger')
+    for row, _ in samples:
+        item = results[row['id']]
+        if (item['fingerprint'] != fingerprint(row) or set(item['votes']) != set(MODELS)
+                or item['status'] != decide(item['votes'], row['answer'])):
+            raise ValueError('review mismatch: '+row['id'])
+    if Counter(v['status'] for v in results.values()) != report['counts']:
+        raise ValueError('summary mismatch')
+    return results
+
+
+def run(out, previous=None):
     samples = list(inputs())
+    prior = verified(previous,samples) if previous else {}
     out.mkdir(parents=True, exist_ok=False)
     controls = {}
     for model in MODELS:
@@ -137,8 +157,10 @@ def run(out):
 
     def review(sample):
         row, image = sample
-        votes = {}
+        votes = dict(prior.get(row['id'],{}).get('votes',{}))
         for model in MODELS:
+            if model in votes and 'error' not in votes[model]:
+                continue
             try:
                 votes[model] = ask(model, row, image)
             except (ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
@@ -159,13 +181,56 @@ def run(out):
     (out/'summary.json').write_text(json.dumps(report,indent=2))
 
 
+def export(folder, source, dest):
+    import shutil
+    from audit_v2 import audit
+    audit(source)
+    samples = list(inputs())
+    results = verified(folder, samples)
+    with ZipFile(BUNDLE) as archive:
+        if archive.read('manifest.json') != (source/'manifest.json').read_bytes():
+            raise ValueError('different source dataset')
+    accepted = {k for k,v in results.items() if v['status']=='accepted'}
+    if not accepted:
+        raise ValueError('no unanimous passes')
+    dest.mkdir(parents=True,exist_ok=False)
+    report = json.loads((folder/'summary.json').read_bytes())
+    report['review'] = 'two independent vision votes on three frames and written narration per lesson'
+    for split in ('train','validation'):
+        rows = [r for r in read_jsonl(source/(split+'.jsonl')) if r['lesson_id'] in accepted]
+        report[split] = dict(records=len(rows), lessons=len({r['lesson_id'] for r in rows}),
+                             families=len({r['family'] for r in rows}), tasks=Counter(r['task'] for r in rows))
+        write_jsonl(dest/(split+'.jsonl'),rows)
+    labels = [dict(r,review='dual_vision_pass') for r in read_jsonl(source/'labels.jsonl') if r['id'] in accepted]
+    write_jsonl(dest/'labels.jsonl',labels)
+    (dest/'sheets').mkdir()
+    for key in accepted:
+        shutil.copyfile(source/'sheets'/(key+'.jpg'), dest/'sheets'/(key+'.jpg'))
+    shutil.copyfile(source/'benchmark.jsonl', dest/'benchmark.jsonl')
+    for name in ('controls.json','reviews.jsonl'):
+        shutil.copyfile(folder/name,dest/name)
+    report['sha256'] = {p.name:sha(p) for p in dest.glob('*.json*')}
+    (dest/'manifest.json').write_text(json.dumps(report,indent=2))
+    (dest/'README.md').write_text('Use train.jsonl only for SFT. validation.jsonl contains unseen families. '
+        'reviews.jsonl includes all decisions, including held lessons. Three stable frames and text were reviewed '
+        'per lesson, not audio, transitions or each derived task. See manifest.json for counts and hashes.')
+    package = shutil.make_archive(str(dest),'zip',dest)
+    with ZipFile(package) as bundle:
+        if bundle.testzip() is not None:
+            raise ValueError('archive integrity failed')
+    print(json.dumps(report, indent=2))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['pack','review','verify'])
+    parser.add_argument('action', choices=['pack','review','verify','export'])
+    parser.add_argument('--previous', type=Path)
     args = parser.parse_args()
     if args.action == 'pack':
         pack(Path('build/visualgemma-v2'))
+    elif args.action == 'export':
+        export(args.previous or Path('build/dual-review'),Path('build/visualgemma-v2'),Path('build/v2-reviewed'))
     elif args.action == 'verify':
         print('validated lessons:',len(list(inputs())))
     else:
-        run(Path('build/dual-review'))
+        run(Path('build/dual-review'),args.previous)
