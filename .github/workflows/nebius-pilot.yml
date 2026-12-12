@@ -1,6 +1,9 @@
 name: Nebius data pilot
 
 on:
+  push:
+    branches: [runs/nebius-first-batch]
+    paths: ['.github/workflows/nebius-pilot.yml']
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,12 +25,12 @@ jobs:
       - name: Verify generation plan
         run: python3 generate.py --dry-run
       - name: Generate and statically validate candidate scenes
-        if: ${{ !inputs.dry_run }}
+        if: ${{ (github.event_name == 'push' || !inputs.dry_run) }}
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
         run: python3 generate.py --out build/nebius-pilot
       - name: Upload candidate and failure records
-        if: ${{ !inputs.dry_run && !cancelled() }}
+        if: ${{ (github.event_name == 'push' || !inputs.dry_run) && !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nebius-pilot
