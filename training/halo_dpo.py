@@ -41,7 +41,7 @@ def merge_sft(root=SFT, destination=MERGED):
     selected = adapter(root)
     print('Merging SFT:', selected, flush=True)
     base = AutoModelForCausalLM.from_pretrained(
-        MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation='sdpa')
+        MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation='eager')
     merged = PeftModel.from_pretrained(base, str(selected)).merge_and_unload(safe_merge=True)
     merged.save_pretrained(destination)
     AutoTokenizer.from_pretrained(MODEL, revision=REVISION, token=False).save_pretrained(destination)
@@ -91,7 +91,7 @@ def main():
     # PEFT disables the new adapter for reference scores on the merged SFT policy.
     config = dict(
         model_name_or_path=str(MERGED), dataset=[pairs], output_dir=str(OUTPUT),
-        attn_implementation='sdpa', use_liger_kernel=False, bf16=True, pad_token='<pad>',
+        attn_implementation='eager', bf16=True, pad_token='<pad>',
         use_peft=True, lora_r=16, lora_alpha=32, lora_target_modules=['q_proj', 'k_proj', 'v_proj', 'o_proj'],
         beta=0.1, loss_type='sigmoid', max_length=MAX_LENGTH, learning_rate=5e-6,
         num_train_epochs=1, per_device_train_batch_size=1, gradient_accumulation_steps=4,

@@ -69,7 +69,7 @@ def worker(stage):
     tok=dpo.AutoTokenizer.from_pretrained(dpo.MODEL,revision=dpo.REVISION)
     prompts=[(r['id'], r['prompt']) for r in fresh()+read_jsonl(Path('benchmark.jsonl'))]
     model=dpo.AutoModelForCausalLM.from_pretrained(dpo.MODEL,revision=dpo.REVISION,dtype=torch.bfloat16,
-                                               attn_implementation='sdpa').to('cuda')
+                                               attn_implementation='eager').to('cuda')
     rows=[]
     for name in ('base','sft','dpo'):
         if name=='sft':
