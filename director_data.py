@@ -65,11 +65,11 @@ def examples(i):
         ['plot',[0,0,[a,b]],'Blue line: y = 0',f'The point starts {b} units above the axis.'],
         ['plot',[0,0,[a,b],[a,-b]],'Equal distances on opposite sides','Reflection preserves the horizontal coordinate and flips the vertical sign.'],
         eq(f'({a}, {b}) becomes ({a}, {-b})',f'The new vertical coordinate is negative {b}.')]
-    arr = [a+5,a,a+3]
-    yield 'swap', f'Show one ascending bubble sort pass over {arr}, comparing neighbors left to right.',[
-        cards(arr,'Initial array',f'Compare {a+5} and {a} first.'),
-        cards([a,a+5,a+3],f'Swap {a+5} with {a}',f'{a+5} exceeds {a}, so swap the first two values.'),
-        cards(sorted(arr),f'Swap {a+5} with {a+3}',f'Swap {a+5} with {a+3}. The array is now sorted.')]
+    arr = [a+b,a]
+    yield 'swap', f'Illustrate a compare-and-swap on {arr}. Put the smaller number on the left.',[
+        cards(arr,'Initial pair',f'The left value is {a+b}. The right value is {a}.'),
+        ['equation',[f'{a+b} > {a}'],'Compare the pair',f'{a+b} is greater than {a}. We need to swap.'],
+        cards(sorted(arr),'Pair after one swap',f'Now {a} is left and {a+b} is right.')]
     word = format(a*3,'06b')
     yield 'bits',f'Explain the decimal value of the unsigned binary word {word}.',[
         cards(word,'Binary digits','Read the bits with the smallest weight on the right.'),
