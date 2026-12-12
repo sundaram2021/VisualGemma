@@ -1,0 +1,28 @@
+sale_visual.py
+  s_81ba8fadf25db5::t_ef8a6dc844602f 78
+  s_81ba8fadf25db5::t_c1683a0675a093 86-87
+sale_script.py
+  s_81ba8fadf25db5::t_c1683a0675a093 143,161-162,165-170
+demos/backpack-discount-timeline.json
+  s_81ba8fadf25db5::t_ff57bf24460bce 531,541,572,604,628-629,642-643,657-658,665-667,670-672,675-676,680-681,684-686,689-691,698,713,744,777
+pilot-run/v5.md
+  s_81ba8fadf25db5::t_b279f559bfb73c 16
+demos/backpack-discount.srt
+  s_81ba8fadf25db5::t_ff57bf24460bce 206,210,214,218,222,226,230,234,238-239,242-243,246-247,250-251,254,258,262,266,270,274,278,282,286
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "90fd5223ebcc50b7c1137f8106598df05ddb919e",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
