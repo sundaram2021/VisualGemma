@@ -1,0 +1,23 @@
+training/v8_drafts.py
+  s_81ba8fadf25db5::t_0d2ffb36993d15 11
+  s_81ba8fadf25db5::t_bd8ddd951fe959 24-25
+  s_81ba8fadf25db5::t_893d0c9d4076e5 34
+train_v8.py
+  s_81ba8fadf25db5::t_cc33caefcb9b70 198-206,208-212,216-217,219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a12a195fca1a530a07d2ba375a3411dfde9a612d",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
