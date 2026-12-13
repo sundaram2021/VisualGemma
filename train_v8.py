@@ -395,17 +395,23 @@ def prepare(api):
     if train_ids & val_ids:
         raise ValueError('train/validation lesson_id overlap')
     used = {}
-    for name, rows in splits.items():
-        for row in rows:
+    for name in ('train', 'validation'):
+        kept = []
+        for row in splits[name]:
             gold = _gold(row)
             sig = _sig_of_gold(gold)
             if sig in bench_sigs:
-                raise ValueError('benchmark signature overlap: ' + str(row.get('lesson_id')))
+                if name == 'validation':
+                    raise ValueError('benchmark signature overlap in validation: ' + str(row.get('lesson_id')))
+                print('V8_DROPPED_BENCH_OVERLAP', row.get('lesson_id'), flush=True)
+                continue
             if used.setdefault(sig, name) != name:
                 raise ValueError('validation signature overlap with train')
             computed, _plan = solve(gold['op'], gold['args'])
             if computed != gold:
                 raise ValueError('trace does not reproduce via solve: ' + str(row.get('lesson_id')))
+            kept.append(row)
+        splits[name] = kept
     _publish_v8(splits, bench, [v7_rev, mining_sha], len(repairs), preferences,
                 mining_sha, dict(class_counts), len(cases))
 
