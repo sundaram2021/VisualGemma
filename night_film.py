@@ -144,12 +144,13 @@ def front(s,k,p,t,vol):
             puck(im,x,lerp(1070,572,q)-sin(pi*q)*112,223,bool(i))
         word(im,960,302,'Which one?',91)
         return im
-    if s=='protest':
+    if s in ('protest','second'):
         mira(im,66,70,943,t,0,'listen',1)
         d.rounded_rectangle((960,322,1700,667),115,CREAM)
         d.polygon([(1550,614),(1745,766),(1652,550)],CREAM)
-        word(im,1322,435,'But there are' if k<20 else 'Is blue',66,INK)
-        word(im,1322,554,'still four!' if k<20 else 'due?',92,BLUE,'ink')
+        question = ('Always go','second?') if s=='second' else (('But there are','still four!') if k<20 else ('Is blue','due?'))
+        word(im,1322,435,question[0],66,INK)
+        word(im,1322,554,question[1],92,BLUE,'ink')
     else:
         pose='think' if k in (2,16,27) else 'point' if s in ('offer','prize') or k==44 else 'explain'
         h=round(950+40*ease(p)) if s=='host' else 880
@@ -261,7 +262,7 @@ def measures(s,k,p,t):
     if s in ('stretch','stretchEnd','complement'):
         z=ease((p-.31)*2.1) if s=='stretch' else 1
         w=lerp(176,1408/7,z)
-        word(im,960,175,'Given that red stayed out' if s=='complement' else 'Same four moons',90)
+        word(im,960,175,'One sun out. Seven left.' if s=='complement' else 'Same four moons',90)
         if s=='stretch' and 0<z<1:
             puck(im,1488+222*z,515-225*z,64)
         for j in range(8):
@@ -270,10 +271,15 @@ def measures(s,k,p,t):
                 continue
             d.rounded_rectangle((x+2,382,x+w-3,640),18,'#213b54' if j<4 else '#713731')
             puck(im,x+w/2,510,68,j<4)
-        d.line((960,295,960,377),CREAM,3);d.line((960,647,960,700),CREAM,3);word(im,960,270,'½',52)
-        if s=='complement':word(im,960,818,'4/7   +   3/7   =   1',91,GOLD)
-        elif z>.999:word(im,960,818,'4/7  ≈  57.1%',85,GOLD)
-        elif z==0:word(im,960,818,'4/8  =  50%',85,GOLD)
+        if s=='complement':
+            for i in range(4):
+                if p>.17+.092*i:
+                    star(d,256+(i+.5)*w,325,32,GOLD,5)
+            word(im,960,818,'4 blue out of 7  =  4/7',85,GOLD)
+        else:
+            d.line((960,295,960,377),CREAM,3);d.line((960,647,960,700),CREAM,3);word(im,960,270,'½',52)
+            if z>.999:word(im,960,818,'4/7  ≈  57.1%',85,GOLD)
+            elif z==0:word(im,960,818,'4/8  =  50%',85,GOLD)
     elif s=='coin':
         word(im,960,161,'A coin has no memory',77)
         q=abs(cos(p*pi*6));w=max(14,round(224*q))
@@ -285,7 +291,7 @@ def measures(s,k,p,t):
         lift=ease((p-.28)*3) if s=='reveal' else 0
         word(im,960,167,'Now you know: red is out' if lift>.65 else 'What if I hide the first pick?',72)
         put(im,bag(560),241,323)
-        shift=round(105*(1-ease(p*2.6))) if k==39 else 0
+        shift=round(105*(1-ease(p*2.6))) if s=='secret' else 0
         cup=Image.new('RGBA',SIZE)
         glass=ImageDraw.Draw(cup)
         d.ellipse((989,729,1574,809),INK)
@@ -319,7 +325,7 @@ def frame(k,part,j):
     t=(part['start']+j)/FPS
     p=min(1,j/part['voice'])
     s=part['shot']
-    if s in ('hook','offer','host','protest','end','prize'):
+    if s in ('hook','offer','host','protest','second','end','prize'):
         im=front(s,k,p,t,part['mouth'][j] if part['speaker']=='Mira' else 0)
     elif s in ('line','doors','doorsWin','unavailable','fraction'):
         im=doors(s,p,t)
@@ -328,7 +334,7 @@ def frame(k,part,j):
     else:
         im=pairs(s,k,p,t)
     # Keep the table alive between spoken beats with a slow, restrained camera push.
-    if s not in ('host','offer','end','protest','prize','hook'):
+    if s not in ('host','offer','end','protest','second','prize','hook'):
         depth=round(23*(1+sin(.49*t)))
         if depth:
             im=im.resize(SIZE, Image.Resampling.BILINEAR,box=(depth,depth*9/16,1920-depth,1080-depth*9/16))
