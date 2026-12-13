@@ -189,7 +189,25 @@ def _orbits(d, values, p):
         _text(d, lx, y - size - 22, name, 23, INK, 170)
 
 
-_RENDER = dict(bars=_bars, fraction=_fraction, equation=_equation, graph=_graph, plot=_plot, orbits=_orbits)
+def _code(d, lines, p):
+    """Editor panel: code lines reveal progressively; final line highlighted."""
+    import re as _re
+    d.rounded_rectangle((108, 190, 1172, 498), 22, '#0d1b2e')
+    d.rounded_rectangle((108, 190, 1172, 236), 22, '#16324a')
+    for i, c in enumerate(('#ff6b4a', '#ffc353', '#38d39f')):
+        _circle(d, 150 + i * 38, 213, 10, c)
+    _text(d, 790, 213, 'app.py', 24, '#9fb8cc', 300, 'mono')
+    shown = max(1, int(round(p * len(lines))))
+    keywords = ('from', 'import', 'def', 'return', 'class', 'if', 'else', 'for', 'in', 'with', 'as', 'raise', 'app', 'route')
+    for i, line in enumerate(lines[:shown]):
+        y = 272 + i * 38
+        if i == len(lines) - 1 and p > .6:
+            d.rounded_rectangle((128, y - 24, 1152, y + 24), 10, '#1d4a3a')
+        color = '#ffc353' if line.lstrip().startswith('@') else '#e8eef4'
+        _text(d, 150, y, line if line else ' ', 27, color, 990, 'mono', left=True)
+
+
+_RENDER = dict(bars=_bars, fraction=_fraction, equation=_equation, graph=_graph, plot=_plot, orbits=_orbits, code=_code)
 
 
 def frame(scene, progress, index, total):

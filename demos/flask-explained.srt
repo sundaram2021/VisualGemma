@@ -1,0 +1,275 @@
+1
+00:00:00,758 --> 00:00:03,866
+Mira: What if a complete website fit in ten lines of Python?
+
+2
+00:00:04,041 --> 00:00:05,350
+Mira: This one really does.
+
+3
+00:00:05,525 --> 00:00:10,837
+Mira: Create the application object, connect a web address to a function, and return a page.
+
+4
+00:00:11,675 --> 00:00:13,717
+Mira: Save that file as app dot py.
+
+5
+00:00:13,892 --> 00:00:15,458
+Mira: Then tell Flask to run it.
+
+6
+00:00:15,633 --> 00:00:20,396
+Mira: Open the address in your browser, and there is your page, served by your own machine.
+
+7
+00:00:21,217 --> 00:00:22,967
+Mira: Flask is deliberately small.
+
+8
+00:00:23,142 --> 00:00:25,186
+Mira: It stands on two proven shoulders.
+
+9
+00:00:25,362 --> 00:00:27,591
+Mira: Werkzeug handles requests and routing.
+
+10
+00:00:27,766 --> 00:00:29,611
+Mira: Jinja2 renders templates.
+
+11
+00:00:29,786 --> 00:00:31,707
+Mira: Flask itself ties them together.
+
+12
+00:00:32,508 --> 00:00:40,210
+Mira: Austrian developer Armin Ronan built Flask around twenty years ago, partly as an April Fools joke that refused to die.
+
+13
+00:00:40,385 --> 00:00:42,430
+Mira: Today the Pallets team maintains it.
+
+14
+00:00:43,508 --> 00:00:45,662
+Mira: Now watch the decorator do its job.
+
+15
+00:00:45,836 --> 00:00:48,603
+Mira: It registers this function for an address pattern.
+
+16
+00:00:48,778 --> 00:00:52,666
+Mira: Whatever arrives after user slash becomes the name argument.
+
+17
+00:00:53,467 --> 00:00:57,432
+Mira: Routes can also restrict which HTTP methods they accept.
+
+18
+00:00:57,607 --> 00:01:02,188
+Mira: Here only a POST submission, the kind a form sends, is allowed through this door.
+
+19
+00:01:03,008 --> 00:01:09,471
+Mira: When no route matches, or your own code cannot find something, abort stops with an honest error status.
+
+20
+00:01:09,646 --> 00:01:12,647
+Mira: Four zero four is web language for not found.
+
+21
+00:01:13,467 --> 00:01:16,709
+Mira: A real application is a bundle of these signposts.
+
+22
+00:01:16,884 --> 00:01:19,516
+Mira: Each address leads to exactly one function.
+
+23
+00:01:19,691 --> 00:01:22,234
+Mira: That map of addresses is the routing table.
+
+24
+00:01:23,300 --> 00:01:27,268
+Mira: Inside a view, the request object describes what the visitor sent.
+
+25
+00:01:27,443 --> 00:01:30,147
+Mira: Query values land in request dot args.
+
+26
+00:01:30,322 --> 00:01:32,936
+Mira: Form fields arrive in request dot form.
+
+27
+00:01:33,758 --> 00:01:38,325
+Mira: To answer with structured data instead of a web page, return jsonify.
+
+28
+00:01:38,500 --> 00:01:44,044
+Mira: It builds a JSON response with the right content type, ready for JavaScript to consume.
+
+29
+00:01:44,883 --> 00:01:46,738
+Mira: HTTP itself forgets.
+
+30
+00:01:46,913 --> 00:01:50,423
+Mira: Flask sets cookies so the next visit can be recognised.
+
+31
+00:01:50,598 --> 00:01:54,811
+Mira: That small memory trick powers logins and shopping carts everywhere.
+
+32
+00:01:55,633 --> 00:01:57,035
+Mira: Trace one round trip.
+
+33
+00:01:57,210 --> 00:01:58,452
+Mira: The browser asks.
+
+34
+00:01:58,627 --> 00:02:00,348
+Mira: Werkzeug parses and routes.
+
+35
+00:02:00,523 --> 00:02:02,477
+Mira: Your function thinks and answers.
+
+36
+00:02:02,652 --> 00:02:04,238
+Mira: The response travels back.
+
+37
+00:02:04,414 --> 00:02:06,281
+Mira: That loop is the whole framework.
+
+38
+00:02:07,342 --> 00:02:10,264
+Mira: Real pages need more than one line of text.
+
+39
+00:02:10,439 --> 00:02:16,600
+Mira: Jinja templates let you write the HTML once, then fill in names and data like blanks in a form.
+
+40
+00:02:17,425 --> 00:02:19,238
+Mira: Double braces print a value.
+
+41
+00:02:19,413 --> 00:02:22,322
+Mira: Percent signs run small logic such as loops.
+
+42
+00:02:22,497 --> 00:02:26,655
+Mira: Confusingly, that percent sign has nothing do with percentages here.
+
+43
+00:02:27,467 --> 00:02:31,691
+Mira: Stylesheets, images and browser scripts do not change per visitor.
+
+44
+00:02:31,866 --> 00:02:37,263
+Mira: Flask serves those static files directly, so your views only handle the changing parts.
+
+45
+00:02:38,092 --> 00:02:39,083
+Mira: Put it together.
+
+46
+00:02:39,258 --> 00:02:40,979
+Mira: The template provides structure.
+
+47
+00:02:41,154 --> 00:02:42,675
+Mira: Your view provides data.
+
+48
+00:02:42,850 --> 00:02:47,138
+Mira: Jinja stitches them into the final HTML the browser displays.
+
+49
+00:02:48,217 --> 00:02:56,643
+Mira: Under the hood, a Flask application is a WSGI callable, Python’s standard handshake between web servers and frameworks.
+
+50
+00:02:56,818 --> 00:03:00,342
+Mira: Gunicorn speaks it just as happily as Flask’s own server.
+
+51
+00:03:01,175 --> 00:03:04,277
+Mira: Flask keeps the current request in a context local.
+
+52
+00:03:04,452 --> 00:03:09,840
+Mira: So deep inside your code you can ask for the request without passing it through every function.
+
+53
+00:03:10,675 --> 00:03:13,880
+Mira: When the tiny core is not enough, extensions plug in.
+
+54
+00:03:14,055 --> 00:03:20,946
+Mira: Databases, logins and mail all attach to the same application object without bloating Flask itself.
+
+55
+00:03:21,758 --> 00:03:26,571
+Mira: Debug mode reloads your code on every save and shows a debugger on errors.
+
+56
+00:03:26,746 --> 00:03:30,638
+Mira: It is wonderful while learning, and dangerous on a public server.
+
+57
+00:03:30,813 --> 00:03:31,829
+Mira: Never ship it.
+
+58
+00:03:32,883 --> 00:03:35,902
+Mira: Flask’s built-in server is for development only.
+
+59
+00:03:36,077 --> 00:03:40,586
+Mira: In production, a server like Gunicorn runs several workers in parallel.
+
+60
+00:03:40,761 --> 00:03:43,639
+Mira: That division of labour keeps real traffic flowing.
+
+61
+00:03:44,467 --> 00:03:47,060
+Mira: Real deployments keep secrets out of the code.
+
+62
+00:03:47,235 --> 00:03:52,845
+Mira: Read them from environment variables, so the same code base can run safely on many machines.
+
+63
+00:03:53,675 --> 00:03:54,530
+Mira: Your turn.
+
+64
+00:03:54,705 --> 00:03:58,544
+Mira: This route converts the address segment to an integer and squares it.
+
+65
+00:03:58,718 --> 00:04:00,556
+Mira: Visit slash square slash nine.
+
+66
+00:04:00,731 --> 00:04:02,470
+Mira: What number should the browser show?
+
+67
+00:04:03,300 --> 00:04:06,296
+Mira: Eighty one, because nine times nine is eighty one.
+
+68
+00:04:06,471 --> 00:04:09,671
+Mira: You have just read a Flask route the way the framework does.
+
+69
+00:04:09,846 --> 00:04:12,449
+Mira: Congratulations, you now speak Flask.
