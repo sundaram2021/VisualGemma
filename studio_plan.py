@@ -97,4 +97,7 @@ def plan(prompt):
     program,_=solve(op,args)
     if 'trace' in draft and draft['trace']!=program['trace']:
         source+=' · recalculated trace'
-    return dict(scenes=expand(program),source=source,program=program)
+    from style_packs import infer as infer_style
+    style = {'night-market': 'film', 'classroom-photo': 'film-classroom',
+             'documentary': 'film-documentary', 'kids-bright': 'film-kids'}[infer_style(prompt)]
+    return dict(scenes=expand(program),source=source,program=program,style=style)

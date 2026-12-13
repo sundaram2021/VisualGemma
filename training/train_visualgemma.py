@@ -59,7 +59,7 @@ def main():
                                    allow_patterns=["*.safetensors", "*.json", "*.jinja", "*.model"])
     output = Path(config["output_dir"])
     dataset_path = train_path
-    if manifest.get('version') in ('v2-reviewed','v3-director','v4-grounded','v5-grounded','v6-grounded','v7-grounded'):
+    if manifest.get('version') in ('v2-reviewed','v3-director','v4-grounded','v5-grounded','v6-grounded','v7-grounded','v8-grounded'):
         from datasets import DatasetDict, load_dataset
         validation = get_file('validation.jsonl')
         if hashlib.sha256(validation.read_bytes()).hexdigest() != manifest['validation_sha256']:

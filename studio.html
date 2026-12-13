@@ -250,6 +250,7 @@ $('create').onsubmit = async event => {
   message('status','Planning scenes…','busy');
   try {
     const plan = await api('plan', {prompt});
+    if (plan.style) $('style').value = plan.style;
     editor.value = JSON.stringify(check(plan.scenes), null, 2);
     source = plan.source;
     selected = 0;

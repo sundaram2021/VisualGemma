@@ -47,7 +47,7 @@ def check_training_data(api, dataset, revision):
             or not isinstance(families, list) or len(set(families)) < 6):
         sys.exit("Invalid manifest or insufficient training rows/families")
     prompts = {row["messages"][0]["content"].strip().casefold() for row in rows}
-    if manifest.get('version') in ('v3-director','v2-reviewed','v4-grounded','v5-grounded','v6-grounded','v7-grounded'):
+    if manifest.get('version') in ('v3-director','v2-reviewed','v4-grounded','v5-grounded','v6-grounded','v7-grounded','v8-grounded'):
         raw = download('validation.jsonl').read_bytes()
         validation = [json.loads(line) for line in raw.splitlines() if line.strip()]
         if (not validation or len(validation) != manifest['validation_rows']
