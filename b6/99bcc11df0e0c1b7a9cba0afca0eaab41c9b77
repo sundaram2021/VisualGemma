@@ -1,0 +1,31 @@
+demos/route-demo.srt
+  s_81ba8fadf25db5::t_8fa289f467ed69 1-339
+demos/route-demo-timeline.json
+  s_81ba8fadf25db5::t_8fa289f467ed69 1
+.github/workflows/review-lesson.yml
+  s_81ba8fadf25db5::t_b7160e309ffffd 7
+demos/route-demo.json
+  s_81ba8fadf25db5::t_8fa289f467ed69 1-24
+demos/README.md
+  s_81ba8fadf25db5::t_88026ba5895b67 1-6
+film_director.py
+  s_81ba8fadf25db5::t_eee7b85001f534 202-205
+review_lesson.py
+  s_81ba8fadf25db5::t_3b9f8b114fde6e 23-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b699bcc11df0e0c1b7a9cba0afca0eaab41c9b77",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
