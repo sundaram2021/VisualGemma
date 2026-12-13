@@ -39,6 +39,7 @@ class Prompt(BaseModel):
 
 class Board(BaseModel):
     scenes:list[dict]=Field(min_length=1,max_length=24)
+    style:str=Field(default='diagram',pattern='^(diagram|film)$')
 
 
 def validate_scene(s):
@@ -82,10 +83,14 @@ def storyboard(request:Prompt):
         raise HTTPException(422,str(error)[:200]) from error
 
 
-def run(key,scenes):
+def run(key,scenes,style='diagram'):
     jobs[key]=dict(status='rendering')
     try:
-        metrics=produce(scenes,frame,key)
+        if style=='film':
+            from film_director import build as film_build
+            metrics=film_build(scenes,key,'build')
+        else:
+            metrics=produce(scenes,frame,key)
         jobs[key]=dict(status='done',video=f'/media/{key}.mp4',captions=f'/media/{key}.srt',metrics=metrics)
     except Exception as error:
         jobs[key]=dict(status='failed',error=f'{type(error).__name__}: {str(error)[:160]}')
@@ -100,13 +105,13 @@ def render(request:Board):
             validate_scene(s)
     except (KeyError,TypeError,ValueError,IndexError,ArithmeticError,AttributeError) as error:
         raise HTTPException(422,'Invalid scene: '+str(error)[:160]) from error
-    key=digest(request.scenes)
+    key=digest([request.scenes,request.style])
     with lock:
         if key not in jobs or jobs[key]['status']=='failed':
             if sum(j['status'] in ('queued','rendering') for j in jobs.values())>=3:
                 raise HTTPException(429,'Render queue full')
             jobs[key]=dict(status='queued')
-            pool.submit(run,key,request.scenes)
+            pool.submit(run,key,request.scenes,request.style)
     return dict(id=key)
 
 

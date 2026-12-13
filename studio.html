@@ -98,6 +98,7 @@ details{margin-top:20px;border-block:1px solid var(--line);padding:16px 0}
   <section id="board" hidden aria-labelledby="boardTitle">
     <div class="row">
       <div><h2 id="boardTitle" tabindex="-1">Storyboard</h2><p id="source"></p></div>
+      <span><label for="style" class="hint">Style</label> <select id="style"><option value="diagram">Diagram lesson</option><option value="film">Cinematic film</option></select></span>
       <button id="render" class="primary">Render video <span aria-hidden="true">▷</span></button>
     </div>
     <p id="renderState" role="status"></p>
@@ -269,7 +270,7 @@ $('render').onclick = async () => {
   message('renderState','Submitting storyboard…','hint busy');
   try {
     const scenes = check(JSON.parse(editor.value));
-    const {id} = await api('render', {scenes});
+    const {id} = await api('render', {scenes, style: $('style').value});
     if (id == null) throw new Error('Missing render job ID.');
     while (true) {
       const job = await api('jobs/' + encodeURIComponent(id));

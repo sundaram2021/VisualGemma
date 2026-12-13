@@ -38,6 +38,12 @@ def main():
             for name in ('movie','captions'):
                 url=page.locator('#'+name).get_attribute('href')
                 assert page.request.get(url).ok
+            page.select_option('#style','film')
+            page.click('#render')
+            page.get_by_text('Video ready.',exact=True).wait_for(timeout=420000)
+            for name in ('movie','captions'):
+                url=page.locator('#'+name).get_attribute('href')
+                assert page.request.get(url).ok
             assert not errors,errors
             browser.close()
     finally:
