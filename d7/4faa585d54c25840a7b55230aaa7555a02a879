@@ -1,0 +1,28 @@
+demos/flask-explained-timeline.json
+  s_81ba8fadf25db5::t_8dd1d8822ffd3e 1
+flask_script.py
+  s_81ba8fadf25db5::t_b7ecab6ee4481d 1-77
+studio_visual.py
+  s_81ba8fadf25db5::t_0138fd7db9d3ae 192-206,208-210
+  s_81ba8fadf25db5::t_c9cf26503002a0 207
+demos/README.md
+  s_81ba8fadf25db5::t_d673290d83a524 7-12
+demos/flask-explained.srt
+  s_81ba8fadf25db5::t_8dd1d8822ffd3e 1-275
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d74faa585d54c25840a7b55230aaa7555a02a879",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
