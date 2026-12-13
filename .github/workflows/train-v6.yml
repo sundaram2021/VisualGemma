@@ -1,0 +1,68 @@
+name: V6 screened transfer training
+on:
+  workflow_dispatch:
+    inputs:
+      evidence:
+        description: Optional prior screening artifact run ID
+        required: false
+permissions:
+  actions: read
+  contents: read
+concurrency: v6-experiment
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - if: inputs.evidence != ''
+        env:
+          PREVIOUS: ${{ inputs.evidence }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$PREVIOUS" =~ ^[0-9]+$ ]]
+          gh run download "$PREVIOUS" -n v6-screen -D build/v6
+      - name: Render the new operators
+        if: inputs.evidence == ''
+        run: |
+          docker build -t vg6 - <<'DOCKERFILE'
+          FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
+          USER root
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+          mkdir -p build
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --memory 9g --cpus 3 --pids-limit 512 --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e OPENBLAS_NUM_THREADS=1 -e OMP_NUM_THREADS=1 \
+            -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
+            vg6 train_v6.py render > build/log 2>&1
+      - name: Screen with two Nebius judges
+        if: inputs.evidence == ''
+        env:
+          NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+        run: python3 train_v6.py review
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && inputs.evidence == ''
+        with:
+          name: v6-screen
+          path: |
+            build/v6/*.jsonl
+            build/v6/*/contact.jpg
+      - run: pip install -q transformers==5.26.0 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml regex
+      - name: Publish, train and compare using identical prompts
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 train_v6.py prepare | tee build-release.log
+          revision=$(awk '/^PRIVATE_DATASET_VERIFIED /{print $3}' build-release.log)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          python3 train_v6.py train "$revision"
+          python3 train_v6.py eval
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v6-measure
+          path: build/measure/
+          if-no-files-found: error
