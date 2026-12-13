@@ -18,7 +18,7 @@ import random
 import re
 import subprocess
 import time
-from math import sin
+from math import sin, cos, pi
 from pathlib import Path
 
 import av
@@ -191,13 +191,48 @@ def _chapter_banner(im, scene, j, frames):
 
 
 # ---------------------------------------------------------------- frame
+def _graph_film(im, data, p):
+    """Native full-scale weighted graph: large nodes, edges and cost pills."""
+    edges, path = data
+    nodes = list(dict.fromkeys(x for e in edges for x in e[:2]))
+    cx, cy, rx, ry = 1280, 440, 390, 150
+    pos = {}
+    for i, v in enumerate(nodes):
+        a = pi + 2 * pi * i / len(nodes)
+        pos[v] = (cx + rx * cos(a), cy + ry * sin(a))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((725, 258, 1835, 626), 28, '#f3f7fb', outline=GOLD, width=4)
+    active = [frozenset(pair) for pair in zip(path, path[1:])]
+    appear = int(len(edges) * ease(min(1.0, p * 1.6)))
+    for i, (u, v, w) in enumerate(edges):
+        if i >= appear:
+            continue
+        a, b = pos[u], pos[v]
+        hot = frozenset((u, v)) in active
+        d.line([a, b], GOLD if hot else '#9daec4', 10 if hot else 5)
+        mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        f = _font(36, 'type')
+        label = str(w)
+        tw = f.getlength(label) + 30
+        d.rounded_rectangle((mx - tw / 2, my - 26, mx + tw / 2, my + 26), 13, INK if hot else '#405ac5')
+        d.text((mx, my), label, font=f, anchor='mm', fill='white')
+    for v, (x, y) in pos.items():
+        r = 47
+        d.ellipse((x - r, y - r, x + r, y + r), INK if v not in path else '#157568', outline=GOLD, width=5)
+        d.text((x, y), str(v), font=_font(44, 'type'), anchor='mm', fill='white')
+
+
 def compose_frame(scene, idx, total, p=0.78, t=0.0, vol=0.0, j=0, frames=240,
                   first_in_chapter=False, last=False, global_frame=0):
     """One cinematic frame: market, Mira left, diagram right, props front."""
     p = max(0.0, min(1.0, p))
     im = _background(t, p)
-    panel = _panel(scene, p, idx, total)
-    px, py, pw, ph = _pin_panel(im, panel)
+    if scene.get('kind') == 'graph':
+        _graph_film(im, scene.get('data'), p)
+        px, py, pw, ph = 735, 268, 1100, 358
+    else:
+        panel = _panel(scene, p, idx, total)
+        px, py, pw, ph = _pin_panel(im, panel)
 
     cx = px + pw // 2
     _hw = _font(58, 'title').getlength(str(scene.get('headline', '')))
