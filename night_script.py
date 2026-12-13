@@ -37,7 +37,7 @@ CHAPTERS = [
 ]),
 ('Is blue due?', [
 ('protest','Jules',"So after red, blue is due? Like when a coin lands on heads five times?",.35),
-('host','Mira',"Blue isn't due. The bag has changed, that's all. Here, let me show you what I mean.",.3),
+('memory','Mira',"Blue isn't due. Look. Put the first piece back, red or blue, and you have the same eight pieces. The bag has no memory.",.3),
 ('return','Mira',"Same first pick. Red again. But this time I'm putting it back.",.55),
 ('even','Mira',"Give the bag a shake. Now what are your chances?",2.0),
 ('even','Jules',"Four out of eight. We're back to half.",.3),

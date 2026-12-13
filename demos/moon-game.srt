@@ -279,233 +279,237 @@ Jules: So after red, blue is due?
 Jules: Like when a coin lands on heads five times?
 
 71
-00:02:47,125 --> 00:02:48,083
+00:02:47,125 --> 00:02:48,167
 Mira: Blue isn't due.
 
 72
-00:02:48,083 --> 00:02:50,000
-Mira: The bag has changed, that's all.
+00:02:48,167 --> 00:02:48,333
+Mira: Look.
 
 73
-00:02:50,000 --> 00:02:52,083
-Mira: Here, let me show you what I mean.
+00:02:48,333 --> 00:02:53,667
+Mira: Put the first piece back, red or blue, and you have the same eight pieces.
 
 74
-00:02:52,500 --> 00:02:53,708
-Mira: Same first pick.
+00:02:53,667 --> 00:02:55,250
+Mira: The bag has no memory.
 
 75
-00:02:53,708 --> 00:02:54,625
-Mira: Red again.
+00:02:55,667 --> 00:02:56,875
+Mira: Same first pick.
 
 76
-00:02:54,625 --> 00:02:56,625
-Mira: But this time I'm putting it back.
+00:02:56,875 --> 00:02:57,792
+Mira: Red again.
 
 77
-00:02:57,292 --> 00:02:58,625
-Mira: Give the bag a shake.
+00:02:57,792 --> 00:02:59,792
+Mira: But this time I'm putting it back.
 
 78
-00:02:58,625 --> 00:03:00,292
-Mira: Now what are your chances?
+00:03:00,458 --> 00:03:01,792
+Mira: Give the bag a shake.
 
 79
-00:03:02,417 --> 00:03:03,542
-Jules: Four out of eight.
+00:03:01,792 --> 00:03:03,458
+Mira: Now what are your chances?
 
 80
-00:03:03,542 --> 00:03:04,667
-Jules: We're back to half.
+00:03:05,583 --> 00:03:06,708
+Jules: Four out of eight.
 
 81
-00:03:05,083 --> 00:03:05,500
-Mira: Right.
+00:03:06,708 --> 00:03:07,833
+Jules: We're back to half.
 
 82
-00:03:05,500 --> 00:03:06,958
-Mira: Both times you saw red.
+00:03:08,250 --> 00:03:08,667
+Mira: Right.
 
 83
-00:03:06,958 --> 00:03:10,000
-Mira: The difference is where that red piece ended up.
+00:03:08,667 --> 00:03:10,125
+Mira: Both times you saw red.
 
 84
-00:03:10,000 --> 00:03:12,333
-Mira: On the counter, or back in the bag.
+00:03:10,125 --> 00:03:13,167
+Mira: The difference is where that red piece ended up.
 
 85
-00:03:12,875 --> 00:03:15,250
-Mira: Putting it back is called replacement.
+00:03:13,167 --> 00:03:15,500
+Mira: On the counter, or back in the bag.
 
 86
-00:03:15,250 --> 00:03:19,417
-Mira: Without replacement, the first draw changes what you can pick next.
+00:03:16,042 --> 00:03:18,417
+Mira: Putting it back is called replacement.
 
 87
-00:03:19,958 --> 00:03:24,000
-Mira: An ordinary fair coin doesn't lose its heads side after a flip.
+00:03:18,417 --> 00:03:22,583
+Mira: Without replacement, the first draw changes what you can pick next.
 
 88
-00:03:24,000 --> 00:03:28,500
-Mira: With independent flips, the next one still has a half chance of heads.
+00:03:23,125 --> 00:03:27,167
+Mira: An ordinary fair coin doesn't lose its heads side after a flip.
 
 89
-00:03:29,042 --> 00:03:29,542
-Mira: All right.
+00:03:27,167 --> 00:03:31,667
+Mira: With independent flips, the next one still has a half chance of heads.
 
 90
-00:03:29,542 --> 00:03:32,083
-Mira: Let's see if you can run the stall.
+00:03:32,208 --> 00:03:32,708
+Mira: All right.
 
 91
-00:03:32,083 --> 00:03:32,375
-Mira: New round.
+00:03:32,708 --> 00:03:35,250
+Mira: Let's see if you can run the stall.
 
 92
-00:03:32,375 --> 00:03:33,917
-Mira: All eight pieces are back.
+00:03:35,250 --> 00:03:35,542
+Mira: New round.
 
 93
-00:03:34,333 --> 00:03:37,208
-Mira: This time I pull a blue moon and leave it out.
+00:03:35,542 --> 00:03:37,083
+Mira: All eight pieces are back.
 
 94
-00:03:37,208 --> 00:03:38,500
-Mira: You still want blue.
+00:03:37,500 --> 00:03:40,375
+Mira: This time I pull a blue moon and leave it out.
 
 95
-00:03:38,500 --> 00:03:40,708
-Mira: What fraction would you bet on now?
+00:03:40,375 --> 00:03:41,667
+Mira: You still want blue.
 
 96
-00:03:44,417 --> 00:03:45,792
-Jules: Seven pieces left.
+00:03:41,667 --> 00:03:43,875
+Mira: What fraction would you bet on now?
 
 97
-00:03:45,792 --> 00:03:48,292
-Jules: But now one of my winners is gone.
+00:03:47,583 --> 00:03:48,958
+Jules: Seven pieces left.
 
 98
-00:03:48,292 --> 00:03:49,708
-Jules: Three out of seven?
+00:03:48,958 --> 00:03:51,458
+Jules: But now one of my winners is gone.
 
 99
-00:03:50,250 --> 00:03:50,958
-Mira: You got it.
+00:03:51,458 --> 00:03:52,875
+Jules: Three out of seven?
 
 100
-00:03:50,958 --> 00:03:53,250
-Mira: And notice how that feels different.
+00:03:53,417 --> 00:03:54,125
+Mira: You got it.
 
 101
-00:03:53,250 --> 00:03:56,417
-Mira: Same number of doors, but one fewer way to win.
+00:03:54,125 --> 00:03:56,417
+Mira: And notice how that feels different.
 
 102
-00:03:56,958 --> 00:03:59,792
-Mira: Take out a sun, and blue has the advantage.
+00:03:56,417 --> 00:03:59,583
+Mira: Same number of doors, but one fewer way to win.
 
 103
-00:03:59,792 --> 00:04:02,917
-Mira: Take out a moon, and blue is at a disadvantage.
+00:04:00,125 --> 00:04:02,958
+Mira: Take out a sun, and blue has the advantage.
 
 104
-00:04:02,917 --> 00:04:05,208
-Mira: Put either one back, and it's even.
+00:04:02,958 --> 00:04:06,083
+Mira: Take out a moon, and blue is at a disadvantage.
 
 105
-00:04:05,833 --> 00:04:06,708
-Jules: Hang on.
+00:04:06,083 --> 00:04:08,375
+Mira: Put either one back, and it's even.
 
 106
-00:04:06,708 --> 00:04:09,292
-Jules: Could I just let you go first every time?
+00:04:09,000 --> 00:04:09,875
+Jules: Hang on.
 
 107
-00:04:09,292 --> 00:04:11,167
-Jules: Would that give me an edge?
+00:04:09,875 --> 00:04:12,458
+Jules: Could I just let you go first every time?
 
 108
-00:04:11,958 --> 00:04:12,542
-Mira: Try it.
+00:04:12,458 --> 00:04:14,333
+Jules: Would that give me an edge?
 
 109
-00:04:12,542 --> 00:04:14,917
-Mira: This time I'll hide my piece under this cup.
+00:04:15,125 --> 00:04:15,708
+Mira: Try it.
 
 110
-00:04:14,917 --> 00:04:16,500
-Mira: You know I took one out.
+00:04:15,708 --> 00:04:18,083
+Mira: This time I'll hide my piece under this cup.
 
 111
-00:04:16,500 --> 00:04:17,875
-Mira: You don't know which color.
+00:04:18,083 --> 00:04:19,667
+Mira: You know I took one out.
 
 112
-00:04:19,250 --> 00:04:22,333
-Mira: If I took red, you get four chances in seven.
+00:04:19,667 --> 00:04:21,042
+Mira: You don't know which color.
 
 113
-00:04:22,333 --> 00:04:25,500
-Mira: If I took blue, you get three chances in seven.
+00:04:22,417 --> 00:04:25,500
+Mira: If I took red, you get four chances in seven.
 
 114
-00:04:25,500 --> 00:04:28,292
-Mira: And those two stories are equally likely.
+00:04:25,500 --> 00:04:28,667
+Mira: If I took blue, you get three chances in seven.
 
 115
-00:04:29,083 --> 00:04:31,042
-Mira: Put the stories side by side.
+00:04:28,667 --> 00:04:31,458
+Mira: And those two stories are equally likely.
 
 116
-00:04:31,042 --> 00:04:35,583
-Mira: Seven winning chances across fourteen equally likely possibilities.
+00:04:32,250 --> 00:04:34,208
+Mira: Put the stories side by side.
 
 117
-00:04:35,583 --> 00:04:37,375
-Mira: You're right back at half.
+00:04:34,208 --> 00:04:38,750
+Mira: Seven winning chances across fourteen equally likely possibilities.
 
 118
-00:04:38,417 --> 00:04:40,833
-Jules: So the helpful part isn't going second.
+00:04:38,750 --> 00:04:40,542
+Mira: You're right back at half.
 
 119
-00:04:40,833 --> 00:04:45,167
-Jules: It's getting to see that you took a red one, and knowing it stays out.
+00:04:41,583 --> 00:04:44,000
+Jules: So the helpful part isn't going second.
 
 120
-00:04:45,708 --> 00:04:48,542
-Mira: That's the heart of conditional probability.
+00:04:44,000 --> 00:04:48,333
+Jules: It's getting to see that you took a red one, and knowing it stays out.
 
 121
-00:04:48,542 --> 00:04:54,542
-Mira: When somebody tells you what happened, ask yourself, which possibilities are still open to me?
+00:04:48,875 --> 00:04:51,708
+Mira: That's the heart of conditional probability.
 
 122
-00:04:55,125 --> 00:04:56,792
-Mira: Back to my original offer.
+00:04:51,708 --> 00:04:57,708
+Mira: When somebody tells you what happened, ask yourself, which possibilities are still open to me?
 
 123
-00:04:56,792 --> 00:05:02,167
-Mira: You can take the first turn, or play after you've seen me take a red sun and keep it.
+00:04:58,292 --> 00:04:59,958
+Mira: Back to my original offer.
 
 124
-00:05:02,958 --> 00:05:04,708
-Jules: I'll take the second turn.
+00:04:59,958 --> 00:05:05,333
+Mira: You can take the first turn, or play after you've seen me take a red sun and keep it.
 
 125
-00:05:04,708 --> 00:05:06,583
-Jules: Four sevenths beats a half.
+00:05:06,125 --> 00:05:07,875
+Jules: I'll take the second turn.
 
 126
-00:05:07,167 --> 00:05:08,750
-Mira: I'd make the same choice.
+00:05:07,875 --> 00:05:09,750
+Jules: Four sevenths beats a half.
 
 127
-00:05:08,750 --> 00:05:10,542
-Mira: No guarantee, of course.
+00:05:10,333 --> 00:05:11,917
+Mira: I'd make the same choice.
 
 128
-00:05:10,542 --> 00:05:14,042
+00:05:11,917 --> 00:05:13,708
+Mira: No guarantee, of course.
+
+129
+00:05:13,708 --> 00:05:17,208
 Mira: But now you know exactly where that extra chance came from.

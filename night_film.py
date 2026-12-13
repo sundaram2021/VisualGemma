@@ -259,7 +259,22 @@ def doors(s,p,t):
 
 def measures(s,k,p,t):
     im=table().copy();d=ImageDraw.Draw(im)
-    if s in ('stretch','stretchEnd','complement'):
+    if s=='memory':
+        word(im,960,157,'Is blue due?',80)
+        for blue,y in ((False,365),(True,660)):
+            q=ease((p-.27-.12*blue)/.27)
+            word(im,336,y,'Blue first' if blue else 'Red first',49,CREAM,'ink')
+            picked=3 if blue else 4
+            for j in range(8):
+                x=575+127*j
+                if j==picked:
+                    ring(d,x,y,49,LIGHT)
+                    puck(im,x,y-117*(1-q),52,blue)
+                else:
+                    puck(im,x,y,52,j<4)
+            if q==1:word(im,1660,y,'4/8',67,GOLD)
+        word(im,960,883,'Put it back. Same chance of blue.' if p>.66 else 'Return the first pick',58,GOLD,'ink')
+    elif s in ('stretch','stretchEnd','complement'):
         z=ease((p-.31)*2.1) if s=='stretch' else 1
         w=lerp(176,1408/7,z)
         word(im,960,175,'One sun out. Seven left.' if s=='complement' else 'Same four moons',90)
@@ -329,7 +344,7 @@ def frame(k,part,j):
         im=front(s,k,p,t,part['mouth'][j] if part['speaker']=='Mira' else 0)
     elif s in ('line','doors','doorsWin','unavailable','fraction'):
         im=doors(s,p,t)
-    elif s in ('stretch','stretchEnd','complement','split','coin','compare','secret','reveal','branches','average'):
+    elif s in ('memory','stretch','stretchEnd','complement','split','coin','compare','secret','reveal','branches','average'):
         im=measures(s,k,p,t)
     else:
         im=pairs(s,k,p,t)
