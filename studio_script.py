@@ -93,8 +93,8 @@ def _draw(args, shots):
          f'Before either draw: {hits}/{total} for {target}.')
     beat('Update', f'Take out one {first}', *shots[1][:2],
          f'Follow the {first} group as one object leaves it. Its count drops from {w[start[first]]} to {w[start[first]-1]}. '
-         'Check by adding the groups again, and you should find exactly one fewer object than before.',
-         f'{first}: {start[first]} - 1 = {start[first]-1}.')
+          f'Add both groups again. We started with {w[total]} objects and now have {w[total-1]} in the bag.',
+          f'{first}: {start[first]} - 1 = {start[first]-1}. Total: {total} - 1 = {total-1}.')
     beat('Update', 'Did we take a match?', 'equation',
          [f'{target}: {hits} - {int(first == target)} = {removed_hits}'],
          (f'The color we took out is also the color we want next. So we just set aside a possible match. '

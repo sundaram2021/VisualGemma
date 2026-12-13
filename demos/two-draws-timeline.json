@@ -216,11 +216,11 @@
         "blue",
         "blue"
       ],
-      "speech": "Follow the red group as one object leaves it. Its count drops from four to three. Check by adding the groups again, and you should find exactly one fewer object than before.",
-      "takeaway": "red: 4 - 1 = 3."
+      "speech": "Follow the red group as one object leaves it. Its count drops from four to three. Add both groups again. We started with eight objects and now have seven in the bag.",
+      "takeaway": "red: 4 - 1 = 3. Total: 8 - 1 = 7."
     },
     "start": 1716,
-    "frames": 282,
+    "frames": 278,
     "marks": [
       [
         7200,
@@ -234,8 +234,13 @@
       ],
       [
         167152,
-        326384,
-        "Check by adding the groups again, and you should find exactly one fewer object than before."
+        213232,
+        "Add both groups again."
+      ],
+      [
+        217432,
+        320856,
+        "We started with eight objects and now have seven in the bag."
       ]
     ]
   },
@@ -250,7 +255,7 @@
       "speech": "Look closely at the blue group. Taking out a red object lowers the total but leaves every possible match in place. The count of matches is still four.",
       "takeaway": "While one is out: 4 possible matches."
     },
-    "start": 1998,
+    "start": 1994,
     "frames": 257,
     "marks": [
       [
@@ -287,7 +292,7 @@
       "speech": "Without replacement means the red object stays out for the next draw. You can still see it in your mind. But you cannot pick that particular object a second time.",
       "takeaway": "Leave the first object out."
     },
-    "start": 2255,
+    "start": 2251,
     "frames": 256,
     "marks": [
       [
@@ -318,7 +323,7 @@
       "speech": "How many objects could actually come up next? Start with eight, subtract one, and leave it out. That gives us seven for the bottom number, called the denominator.",
       "takeaway": "Denominator = 7 available."
     },
-    "start": 2511,
+    "start": 2507,
     "frames": 242,
     "marks": [
       [
@@ -350,7 +355,7 @@
       "speech": "Read these counts from left to right. The first tells us how many choices give blue, and the second counts red. Together they account for every available choice, even if one group has nothing left.",
       "takeaway": "4 matches + 3 misses = 7."
     },
-    "start": 2753,
+    "start": 2749,
     "frames": 319,
     "marks": [
       [
@@ -382,7 +387,7 @@
       "speech": "The top number of a fraction is called the numerator. To find it, focus on the target color and ask one question. With seven choices available, how many would make us say we got blue?",
       "takeaway": "Numerator = 4 matching choices."
     },
-    "start": 3072,
+    "start": 3068,
     "frames": 300,
     "marks": [
       [
@@ -414,7 +419,7 @@
       "speech": "We started with four red and four blue. We drew red without replacement. Now four out of seven choices give us blue. The matches are already part of the total.",
       "takeaway": "Start: 4 red, 4 blue. Without replacement: 4/7."
     },
-    "start": 3372,
+    "start": 3368,
     "frames": 252,
     "marks": [
       [
@@ -451,7 +456,7 @@
       "speech": "Try pairing each match with a miss. We have four matches and three misses. So the matches make up more than half of the available choices for this draw.",
       "takeaway": "4 ways to match, 3 ways to miss."
     },
-    "start": 3624,
+    "start": 3620,
     "frames": 237,
     "marks": [
       [
@@ -482,7 +487,7 @@
       "speech": "Look for a whole number bigger than one that divides both counts evenly. There is no such number here. So our answer is already in simplest form, four sevenths.",
       "takeaway": "Simplest form: 4/7."
     },
-    "start": 3861,
+    "start": 3857,
     "frames": 268,
     "marks": [
       [
@@ -514,7 +519,7 @@
       "speech": "Now turn the question around. What chance do we have of getting red instead? The total stays at seven, but this time we count every miss and get three for the top number.",
       "takeaway": "P(second red) = 3/7."
     },
-    "start": 4129,
+    "start": 4125,
     "frames": 270,
     "marks": [
       [
@@ -545,7 +550,7 @@
       "speech": "Every choice belongs to exactly one of the two colors. Add the top numbers and keep the bottom number fixed. Getting one whole tells us the two shares fit together with no gap and no overlap.",
       "takeaway": "A match and a miss cover all possibilities."
     },
-    "start": 4399,
+    "start": 4395,
     "frames": 311,
     "marks": [
       [
@@ -578,7 +583,7 @@
       "speech": "Your turn to try a different version. Keep the same starting counts and the same first color, but draw with replacement. Would that make blue more likely or less likely than under our original rule?",
       "takeaway": "What if we draw with replacement?"
     },
-    "start": 4710,
+    "start": 4706,
     "frames": 306,
     "marks": [
       [
@@ -610,7 +615,7 @@
       "speech": "Pause here and write down two numbers before you compare. Which objects can come up under the new rule? Circle the ones that would give you blue and write your fraction.",
       "takeaway": "Use the same rule for both counts."
     },
-    "start": 5016,
+    "start": 5012,
     "frames": 240,
     "marks": [
       [
@@ -642,7 +647,7 @@
       "speech": "For the original rule, we counted four out of seven. This time we draw with replacement. Now we have four matches out of eight choices, giving us one half.",
       "takeaway": "Compare the chance of blue under both rules."
     },
-    "start": 5256,
+    "start": 5252,
     "frames": 249,
     "marks": [
       [
@@ -674,7 +679,7 @@
       "speech": "Leaving out a red object removes a miss while keeping every match. The same matches now occupy a bigger share of a smaller total. That makes a match more likely without replacement.",
       "takeaway": "The alternative is less likely."
     },
-    "start": 5505,
+    "start": 5501,
     "frames": 304,
     "marks": [
       [
@@ -707,7 +712,7 @@
       "speech": "Back to our actual question, we draw without replacement. The comparison helped us see why that detail matters. Trace the arrows from the known result to our target, with four matches out of seven choices.",
       "takeaway": "Without replacement: 4/7."
     },
-    "start": 5809,
+    "start": 5805,
     "frames": 321,
     "marks": [
       [
@@ -740,7 +745,7 @@
       "speech": "Imagine explaining this to someone who missed the first minute. Tell them where the first object went. Then show them how you counted all available objects before picking out the matches.",
       "takeaway": "Both counts must describe the same moment."
     },
-    "start": 6130,
+    "start": 6126,
     "frames": 296,
     "marks": [
       [
@@ -772,7 +777,7 @@
       "speech": "Given that red came first, the probability of blue next is four sevenths. For another problem like this, picture the instant before the next draw and count what you can actually pick.",
       "takeaway": "P(second blue) = 4/7."
     },
-    "start": 6426,
+    "start": 6422,
     "frames": 289,
     "marks": [
       [

@@ -38,7 +38,7 @@ def chapters(slug='backpack-discount'):
         sheet.save(image,format='JPEG',quality=93)
         group=script[4*i:4*i+4]
         if slug=='two-draws':
-            goal = ('Introduce the question and initial inventory.', 'Explain the first removal.',
+            goal = ('Introduce the question and initial inventory.', 'Show the initial probability, then remove the first object and update counts.',
                     'Build the updated counts without replacement.', 'Explain the resulting fraction and its complement.',
                     'Check the sum and introduce a comparison with replacement.', 'Compare and return to the original rule.')[i]
             request = ('Lesson context: initially four red and four blue. Red was drawn first and stays out '

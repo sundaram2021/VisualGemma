@@ -79,209 +79,213 @@ Follow the red group as one object leaves it.
 Its count drops from four to three.
 
 21
-00:01:32,765 --> 00:01:39,399
-Check by adding the groups again, and you should find exactly one fewer object than before.
+00:01:32,765 --> 00:01:34,685
+Add both groups again.
 
 22
-00:01:40,200 --> 00:01:42,333
-Look closely at the blue group.
+00:01:34,860 --> 00:01:39,169
+We started with eight objects and now have seven in the bag.
 
 23
-00:01:42,508 --> 00:01:49,548
-Taking out a red object lowers the total but leaves every possible match in place.
+00:01:40,000 --> 00:01:42,133
+Look closely at the blue group.
 
 24
-00:01:49,723 --> 00:01:52,219
-The count of matches is still four.
+00:01:42,308 --> 00:01:49,348
+Taking out a red object lowers the total but leaves every possible match in place.
 
 25
-00:01:53,050 --> 00:01:58,277
-Without replacement means the red object stays out for the next draw.
+00:01:49,523 --> 00:01:52,019
+The count of matches is still four.
 
 26
-00:01:58,452 --> 00:02:00,670
-You can still see it in your mind.
+00:01:52,850 --> 00:01:58,077
+Without replacement means the red object stays out for the next draw.
 
 27
-00:02:00,845 --> 00:02:05,005
-But you cannot pick that particular object a second time.
+00:01:58,252 --> 00:02:00,470
+You can still see it in your mind.
 
 28
-00:02:05,850 --> 00:02:08,986
-How many objects could actually come up next?
+00:02:00,645 --> 00:02:04,805
+But you cannot pick that particular object a second time.
 
 29
-00:02:09,161 --> 00:02:12,468
-Start with eight, subtract one, and leave it out.
+00:02:05,650 --> 00:02:08,786
+How many objects could actually come up next?
 
 30
-00:02:12,643 --> 00:02:17,101
-That gives us seven for the bottom number, called the denominator.
+00:02:08,961 --> 00:02:12,268
+Start with eight, subtract one, and leave it out.
 
 31
-00:02:17,950 --> 00:02:20,510
-Read these counts from left to right.
+00:02:12,443 --> 00:02:16,901
+That gives us seven for the bottom number, called the denominator.
 
 32
-00:02:20,685 --> 00:02:26,232
-The first tells us how many choices give blue, and the second counts red.
+00:02:17,750 --> 00:02:20,310
+Read these counts from left to right.
 
 33
-00:02:26,407 --> 00:02:33,063
-Together they account for every available choice, even if one group has nothing left.
+00:02:20,485 --> 00:02:26,032
+The first tells us how many choices give blue, and the second counts red.
 
 34
-00:02:33,900 --> 00:02:37,591
-The top number of a fraction is called the numerator.
+00:02:26,207 --> 00:02:32,863
+Together they account for every available choice, even if one group has nothing left.
 
 35
-00:02:37,766 --> 00:02:42,779
-To find it, focus on the target color and ask one question.
+00:02:33,700 --> 00:02:37,391
+The top number of a fraction is called the numerator.
 
 36
-00:02:42,954 --> 00:02:48,053
-With seven choices available, how many would make us say we got blue?
+00:02:37,566 --> 00:02:42,579
+To find it, focus on the target color and ask one question.
 
 37
-00:02:48,900 --> 00:02:51,801
-We started with four red and four blue.
+00:02:42,754 --> 00:02:47,853
+With seven choices available, how many would make us say we got blue?
 
 38
-00:02:51,976 --> 00:02:54,344
-We drew red without replacement.
+00:02:48,700 --> 00:02:51,601
+We started with four red and four blue.
 
 39
-00:02:54,519 --> 00:02:57,698
-Now four out of seven choices give us blue.
+00:02:51,776 --> 00:02:54,144
+We drew red without replacement.
 
 40
-00:02:57,873 --> 00:03:00,689
-The matches are already part of the total.
+00:02:54,319 --> 00:02:57,498
+Now four out of seven choices give us blue.
 
 41
-00:03:01,500 --> 00:03:04,017
-Try pairing each match with a miss.
+00:02:57,673 --> 00:03:00,489
+The matches are already part of the total.
 
 42
-00:03:04,192 --> 00:03:06,880
-We have four matches and three misses.
+00:03:01,300 --> 00:03:03,817
+Try pairing each match with a miss.
 
 43
-00:03:07,055 --> 00:03:12,538
-So the matches make up more than half of the available choices for this draw.
+00:03:03,992 --> 00:03:06,680
+We have four matches and three misses.
 
 44
-00:03:13,350 --> 00:03:18,961
-Look for a whole number bigger than one that divides both counts evenly.
+00:03:06,855 --> 00:03:12,338
+So the matches make up more than half of the available choices for this draw.
 
 45
-00:03:19,136 --> 00:03:21,290
-There is no such number here.
+00:03:13,150 --> 00:03:18,761
+Look for a whole number bigger than one that divides both counts evenly.
 
 46
-00:03:21,465 --> 00:03:25,945
-So our answer is already in simplest form, four sevenths.
+00:03:18,936 --> 00:03:21,090
+There is no such number here.
 
 47
-00:03:26,750 --> 00:03:28,947
-Now turn the question around.
+00:03:21,265 --> 00:03:25,745
+So our answer is already in simplest form, four sevenths.
 
 48
-00:03:29,122 --> 00:03:32,152
-What chance do we have of getting red instead?
+00:03:26,550 --> 00:03:28,747
+Now turn the question around.
 
 49
-00:03:32,327 --> 00:03:39,409
-The total stays at seven, but this time we count every miss and get three for the top number.
+00:03:28,922 --> 00:03:31,952
+What chance do we have of getting red instead?
 
 50
-00:03:40,250 --> 00:03:44,410
-Every choice belongs to exactly one of the two colors.
+00:03:32,127 --> 00:03:39,209
+The total stays at seven, but this time we count every miss and get three for the top number.
 
 51
-00:03:44,585 --> 00:03:48,340
-Add the top numbers and keep the bottom number fixed.
+00:03:40,050 --> 00:03:44,210
+Every choice belongs to exactly one of the two colors.
 
 52
-00:03:48,515 --> 00:03:55,000
-Getting one whole tells us the two shares fit together with no gap and no overlap.
+00:03:44,385 --> 00:03:48,140
+Add the top numbers and keep the bottom number fixed.
 
 53
-00:03:55,800 --> 00:03:58,339
-Your turn to try a different version.
+00:03:48,315 --> 00:03:54,800
+Getting one whole tells us the two shares fit together with no gap and no overlap.
 
 54
-00:03:58,514 --> 00:04:04,487
-Keep the same starting counts and the same first color, but draw with replacement.
+00:03:55,600 --> 00:03:58,139
+Your turn to try a different version.
 
 55
-00:04:04,662 --> 00:04:10,251
-Would that make blue more likely or less likely than under our original rule?
+00:03:58,314 --> 00:04:04,287
+Keep the same starting counts and the same first color, but draw with replacement.
 
 56
-00:04:11,100 --> 00:04:15,111
-Pause here and write down two numbers before you compare.
+00:04:04,462 --> 00:04:10,051
+Would that make blue more likely or less likely than under our original rule?
 
 57
-00:04:15,286 --> 00:04:17,974
-Which objects can come up under the new rule?
+00:04:10,900 --> 00:04:14,911
+Pause here and write down two numbers before you compare.
 
 58
-00:04:18,149 --> 00:04:22,266
-Circle the ones that would give you blue and write your fraction.
+00:04:15,086 --> 00:04:17,774
+Which objects can come up under the new rule?
 
 59
-00:04:23,100 --> 00:04:26,983
-For the original rule, we counted four out of seven.
+00:04:17,949 --> 00:04:22,066
+Circle the ones that would give you blue and write your fraction.
 
 60
-00:04:27,158 --> 00:04:29,760
-This time we draw with replacement.
+00:04:22,900 --> 00:04:26,783
+For the original rule, we counted four out of seven.
 
 61
-00:04:29,935 --> 00:04:34,714
-Now we have four matches out of eight choices, giving us one half.
+00:04:26,958 --> 00:04:29,560
+This time we draw with replacement.
 
 62
-00:04:35,550 --> 00:04:40,798
-Leaving out a red object removes a miss while keeping every match.
+00:04:29,735 --> 00:04:34,514
+Now we have four matches out of eight choices, giving us one half.
 
 63
-00:04:40,973 --> 00:04:46,157
-The same matches now occupy a bigger share of a smaller total.
+00:04:35,350 --> 00:04:40,598
+Leaving out a red object removes a miss while keeping every match.
 
 64
-00:04:46,332 --> 00:04:49,937
-That makes a match more likely without replacement.
+00:04:40,773 --> 00:04:45,957
+The same matches now occupy a bigger share of a smaller total.
 
 65
-00:04:50,750 --> 00:04:54,910
-Back to our actual question, we draw without replacement.
+00:04:46,132 --> 00:04:49,737
+That makes a match more likely without replacement.
 
 66
-00:04:55,085 --> 00:04:58,882
-The comparison helped us see why that detail matters.
+00:04:50,550 --> 00:04:54,710
+Back to our actual question, we draw without replacement.
 
 67
-00:04:59,057 --> 00:05:05,991
-Trace the arrows from the known result to our target, with four matches out of seven choices.
+00:04:54,885 --> 00:04:58,682
+The comparison helped us see why that detail matters.
 
 68
-00:05:06,800 --> 00:05:11,109
-Imagine explaining this to someone who missed the first minute.
+00:04:58,857 --> 00:05:05,791
+Trace the arrows from the known result to our target, with four matches out of seven choices.
 
 69
-00:05:11,284 --> 00:05:14,122
-Tell them where the first object went.
+00:05:06,600 --> 00:05:10,909
+Imagine explaining this to someone who missed the first minute.
 
 70
-00:05:14,297 --> 00:05:20,782
-Then show them how you counted all available objects before picking out the matches.
+00:05:11,084 --> 00:05:13,922
+Tell them where the first object went.
 
 71
-00:05:21,600 --> 00:05:27,360
-Given that red came first, the probability of blue next is four sevenths.
+00:05:14,097 --> 00:05:20,582
+Then show them how you counted all available objects before picking out the matches.
 
 72
-00:05:27,535 --> 00:05:35,236
+00:05:21,400 --> 00:05:27,160
+Given that red came first, the probability of blue next is four sevenths.
+
+73
+00:05:27,335 --> 00:05:35,036
 For another problem like this, picture the instant before the next draw and count what you can actually pick.
