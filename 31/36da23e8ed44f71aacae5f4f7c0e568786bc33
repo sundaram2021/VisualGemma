@@ -1,0 +1,38 @@
+assets/photo/manifest.json
+  s_81ba8fadf25db5::t_3dd9c9b25ee454 1-20
+tests/test_style_packs.py
+  s_81ba8fadf25db5::t_52c46e79085350 1-20
+style_packs.py
+  s_81ba8fadf25db5::t_4c249cd1b5a03c 1-11,13-29,33-35,37-52
+  s_81ba8fadf25db5::t_c9bf0cc3e9924e 30-32,36
+  s_81ba8fadf25db5::t_bb487039423f83 12
+studio.py
+  s_81ba8fadf25db5::t_c2642acb02c81d 42,89,91-93
+compose_lesson.py
+  s_81ba8fadf25db5::t_a40cac9a9d89e5 25
+film_director.py
+  s_81ba8fadf25db5::t_86517449b67845 152-156,158
+  s_81ba8fadf25db5::t_d8065dc80fcae0 388,390-396
+  s_81ba8fadf25db5::t_0bd15c3e3711d1 15
+  s_81ba8fadf25db5::t_05757ac2a6ff2d 302-316,593,595-597
+  s_81ba8fadf25db5::t_c92aa72d1de665 338-351,356
+  s_81ba8fadf25db5::t_2fbda4f3443602 108-133,135-146
+studio.html
+  s_81ba8fadf25db5::t_29e4184c9c955f 101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3136da23e8ed44f71aacae5f4f7c0e568786bc33",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
