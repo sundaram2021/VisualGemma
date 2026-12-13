@@ -1,0 +1,30 @@
+film_director.py
+  s_81ba8fadf25db5::t_ca754993983ab3 196-197,224-227
+  s_81ba8fadf25db5::t_d5eaca3c6eafea 228-230
+route_episode.py
+  s_81ba8fadf25db5::t_bc8cf06db27fec 298,370
+  s_81ba8fadf25db5::t_e8f4a79515bd4d 251
+  s_81ba8fadf25db5::t_bf3d977bf17225 263
+  s_81ba8fadf25db5::t_5c297ff2779afc 288,295
+  s_81ba8fadf25db5::t_78f1a4e321ff9b 376
+  s_81ba8fadf25db5::t_602e362c6f5390 274
+  s_81ba8fadf25db5::t_c39beabe576ed4 142-147,231,258,304
+demos/route-demo-timeline.json
+  s_81ba8fadf25db5::t_510ccd722ad063 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5a8d260981fe4bba290e208783f751ce24f0eec7",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
