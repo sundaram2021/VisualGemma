@@ -77,7 +77,7 @@ def film_sections():
                                  'Respond to mathematical errors, misplaced explanations or unreadable visuals. '
                                  'A learner question may express a misconception before the tutor responds.'],
                  narration=' '.join(f"{x['speaker']}: {x['text']}" for x in script[i:i+8]))
-        yield row,dict(duration_seconds=sum(s[2] for s in spans[i:i+8])/24),image.getvalue()
+        yield row,dict(duration_seconds=sum(s[2] for s in spans[i:i+8])/24,film=True),image.getvalue()
 
 
 def main():
@@ -90,20 +90,20 @@ def main():
             if slug=='moon-game':
                 bad='Nine of the eight pieces are blue. The chance of blue is therefore greater than one.'
             row=dict(row,narration=bad)
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 return request_review(model,os.environ['NEBIUS_API_KEY'],row,receipt,image)
-            except ValueError:
-                if attempt:
-                    raise
+            except ValueError as exc:
+                if attempt==2:
+                    return {'error':str(exc)}
     def evaluate(model):
         control=ask(model,0,True)
-        if control['correctness']:
-            raise ValueError('judge missed false savings')
+        if control.get('correctness') is not False:
+            return {'negative':control,'chapters':[{'error':'control failed'}]*6}
         return {'negative':control,'chapters':[ask(model,i) for i in range(6)]}
     with ThreadPoolExecutor(max_workers=2) as pool:
         votes=dict(zip(MODELS,pool.map(evaluate,MODELS)))
-    passes=[all(v['chapters'][i][f] for v in votes.values() for f in FIELDS) for i in range(6)]
+    passes=[all(v['chapters'][i].get(f) is True for v in votes.values() for f in FIELDS) for i in range(6)]
     report=dict(video_sha256=hashlib.sha256((ROOT/(slug+'.mp4')).read_bytes()).hexdigest(),
                 passes=passes,votes=votes)
     Path('lesson-review.json').write_text(json.dumps(report,indent=2))

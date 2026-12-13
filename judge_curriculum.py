@@ -54,14 +54,14 @@ def _request_review(model, key, row, receipt, image):
             ]},
         ],
         "temperature": 0.1,
-        "max_tokens": 4096,
+        "max_tokens": 8192 if receipt.get('film') else 4096,
     }
     if model.startswith("Qwen/Qwen3.5"):
         payload["chat_template_kwargs"] = {"enable_thinking": False}
     request = Request(ENDPOINT, data=json.dumps(payload).encode(), method="POST",
                       headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     try:
-        with urlopen(request, timeout=90) as response:
+        with urlopen(request, timeout=160 if receipt.get('film') else 90) as response:
             result = json.loads(response.read(500_000))
         content = result["choices"][0]["message"]["content"]
         if not isinstance(content, str):
