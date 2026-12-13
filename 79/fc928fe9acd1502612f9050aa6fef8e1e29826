@@ -1,0 +1,21 @@
+judge_curriculum.py
+  s_81ba8fadf25db5::t_79cc46a3c1c5e3 57,64
+review_lesson.py
+  s_81ba8fadf25db5::t_79cc46a3c1c5e3 80,93,96-98,101-102,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "79fc928fe9acd1502612f9050aa6fef8e1e29826",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
