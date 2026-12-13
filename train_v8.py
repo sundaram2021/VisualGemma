@@ -195,17 +195,28 @@ def mine(api, cases=None):
     if cases is None:
         cases = problems()
     requests = [(c['id'], PREFIX7 + c['prompt']) for c in cases]
-    payload = base64.b64encode(json.dumps(requests).encode()).decode()
+    # Stage inputs as files (the jobs API rejects oversized inline commands).
+    api.create_repo(MINING, repo_type='dataset', private=True, exist_ok=False)
+    api.upload_file(repo_id=MINING, repo_type='dataset', path_in_repo='prompts.json',
+                    path_or_fileobj=json.dumps(requests).encode(),
+                    commit_message='V8 mining prompts (no gold traces)')
+    api.upload_file(repo_id=MINING, repo_type='dataset', path_in_repo='worker.py',
+                    path_or_fileobj=Path('training/v8_drafts.py').read_bytes(),
+                    commit_message='V8 mining worker')
+    stage_rev = api.dataset_info(MINING).sha
     bootstrap = Path('training/bootstrap_halo.sh').read_text().split('python -c "import os,runpy;')[0]
-    worker = Path('training/v8_drafts.py').read_text()
-    if 'DRAFT_PAYLOAD' not in worker:
-        raise ValueError('training/v8_drafts.py missing DRAFT_PAYLOAD placeholder')
+    bootstrap += ("python - <<'PY'\nfrom huggingface_hub import hf_hub_download\nimport os, shutil\n"
+                  "for name in ('prompts.json', 'worker.py'):\n"
+                  "    p = hf_hub_download(os.environ['VG_OUTPUT'], name, repo_type='dataset',\n"
+                  "                        revision=os.environ['VG_STAGE_REV'], token=os.environ['HF_TOKEN'])\n"
+                  "    shutil.copy(p, name)\nPY\npython worker.py\n")
     job = api.run_job(image='nvcr.io/nvidia/pytorch:26.03-py3', flavor='h200', timeout=1200,
         env=dict(VG_MODEL='google/gemma-4-E4B-it',
                  VG_BASE='4ecc2ba63bcac23ba4a767fc87025b1450f84c9c',
-                 VG_SFT=V7ADAPTER, VG_REV=V7ADAPTER_REV, VG_OUTPUT=MINING),
+                 VG_SFT=V7ADAPTER, VG_REV=V7ADAPTER_REV, VG_OUTPUT=MINING, VG_STAGE_REV=stage_rev,
+                 VG_PROMPTS='prompts.json'),
         secrets={'HF_TOKEN': os.environ['HF_TOKEN']},
-        command=['bash', '-c', bootstrap + "\npython - <<'PY'\n" + worker.replace('DRAFT_PAYLOAD', payload) + "\nPY\n"])
+        command=['bash', '-c', bootstrap])
     print('V8_MINING_JOB', job.id, flush=True)
     follow(api, job.id, 65, 20)
     info = api.dataset_info(MINING)
