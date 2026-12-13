@@ -39,7 +39,7 @@ class Prompt(BaseModel):
 
 class Board(BaseModel):
     scenes:list[dict]=Field(min_length=1,max_length=24)
-    style:str=Field(default='diagram',pattern='^(diagram|film)$')
+    style:str=Field(default='diagram',pattern='^(diagram|film|film-classroom|film-documentary|film-kids)$')
 
 
 def validate_scene(s):
@@ -86,9 +86,11 @@ def storyboard(request:Prompt):
 def run(key,scenes,style='diagram'):
     jobs[key]=dict(status='rendering')
     try:
-        if style=='film':
+        if style.startswith('film'):
             from film_director import build as film_build
-            metrics=film_build(scenes,key,'build')
+            pack={'film':'night-market','film-classroom':'classroom-photo',
+                  'film-documentary':'documentary','film-kids':'kids-bright'}[style]
+            metrics=film_build(scenes,key,'build',style=pack)
         else:
             metrics=produce(scenes,frame,key)
         jobs[key]=dict(status='done',video=f'/media/{key}.mp4',captions=f'/media/{key}.srt',metrics=metrics)

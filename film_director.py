@@ -12,6 +12,7 @@ studio_visual by cropping its panel (x 60..1220, y 151..521) and pinning
 the panel into the market scene, so the lesson data stays identical to
 the studio renderer while the framing stays cinematic.
 """
+from functools import lru_cache
 import hashlib
 import json
 import random
@@ -104,16 +105,57 @@ def _market_large():
     return cached
 
 
+ACTIVE_STYLE = 'night-market'
+
+
+@lru_cache(None)
+def _plate(name):
+    path = Path('assets/photo') / (name + '.jpg')
+    im = Image.open(path).convert('RGB')
+    scale = max(2040 / im.width, 1148 / im.height)
+    im = im.resize((round(im.width * scale), round(im.height * scale)), Image.Resampling.LANCZOS)
+    x = (im.width - 2040) // 2
+    y = (im.height - 1148) // 2
+    return im.crop((x, y, x + 2040, y + 1148))
+
+
+@lru_cache(None)
+def _gradient(top, bottom):
+    im = Image.new('RGB', (2040, 1148), top)
+    d = ImageDraw.Draw(im)
+    trgb = tuple(int(top[i:i + 2], 16) for i in (1, 3, 5))
+    brgb = tuple(int(bottom[i:i + 2], 16) for i in (1, 3, 5))
+    for y in range(1148):
+        f = y / 1147
+        d.line((0, y, 2040, y), tuple(round(a + (b - a) * f) for a, b in zip(trgb, brgb)))
+    return im
+
+
 def _background(t, p):
-    """Parallax crop of the continuous market: drifts against the push."""
-    big = _market_large()
+    """Parallax crop of the active style's continuous setting."""
+    from style_packs import get_style
+    back = get_style(ACTIVE_STYLE)['background']
+    if back.startswith('plate:'):
+        big = _plate(back.split(':', 1)[1])
+        wood_top = None
+    elif back == 'gradient-dark':
+        big = _gradient('#0b0f14', '#131a22')
+    elif back == 'gradient-bright':
+        big = _gradient('#8fe3cf', '#f9f3df')
+    else:
+        big = _market_large()
     ox = int(round(60 + 34 * (0.5 - p) + 10 * sin(t * 0.30)))
     oy = int(round(34 + 14 * (0.5 - p) + 6 * sin(t * 0.23)))
     ox = max(0, min(120, ox))
     oy = max(0, min(68, oy))
     im = big.crop((ox, oy, ox + 1920, oy + 1080)).copy()
+    if not back.startswith('plate:') and back != 'gradient-dark' and back != 'gradient-bright':
+        d = ImageDraw.Draw(im)
+        lights = range(11)  # string lights, gently swaying
+    else:
+        lights = ()
     d = ImageDraw.Draw(im)
-    for i in range(11):  # string lights, gently swaying
+    for i in lights:
         x = 135 + i * 164 + int(18 * sin(t * 0.6 + i))
         y = 281 + int(178 * (1 + sin(i * 17 + t * 0.56)))
         star(d, x, y, 4 + 5 * (1 + sin(i + 2 * t)), GOLD)
@@ -257,10 +299,21 @@ def compose_frame(scene, idx, total, p=0.78, t=0.0, vol=0.0, j=0, frames=240,
     # Tactile progress puck travelling under the panel, synced to scene progress.
     puck(im, lerp(px + 30, px + pw - 30, p), py + ph + 14 + 3 * sin(t * 3), 15, p > .5)
 
-    # Host, integrated at left, cropped by the frame edge like a foreground actor.
-    h = 720
-    mira(im, -165, 935 - h + int(6 * sin(t * 1.6)), h, t, float(vol),
-         _default_pose(scene), 0 if _default_pose(scene) == 'think' else 1)
+    # Host by style: full illustrated Mira, photoreal presenter inset, or none.
+    from style_packs import get_style
+    host_mode = get_style(ACTIVE_STYLE)['host']
+    if host_mode == 'full':
+        h = 720
+        mira(im, -165, 935 - h + int(6 * sin(t * 1.6)), h, t, float(vol),
+             _default_pose(scene), 0 if _default_pose(scene) == 'think' else 1)
+    elif host_mode == 'inset-photo':
+        inset = Image.open('assets/photo/presenter.jpg').convert('RGB').resize((330, 330), Image.Resampling.LANCZOS)
+        mask = Image.new('L', inset.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, 330, 330), 42, fill=255)
+        bob = int(5 * sin(t * 1.6))
+        im.paste(inset, (58, 560 + bob), mask)
+        rim = ImageDraw.Draw(im)
+        rim.rounded_rectangle((58, 560 + bob, 388, 890 + bob), 42, outline=GOLD, width=5)
 
     # Foreground table + tactile props (visual only; bottom band stays quiet).
     d = ImageDraw.Draw(im)
@@ -282,11 +335,25 @@ def preview_frame(scene, index=0, total=1, p=0.78, t=0.0, vol=0.5):
     return compose_frame(scene, index, total, p=p, t=t, vol=vol)
 
 
+def _cue_progress(part, j):
+    """Map frame time to sentence progress so visual reveals land on the spoken cue."""
+    marks = part.get('marks') or []
+    if not marks:
+        return min(1.0, j / max(1, part['voice']))
+    local = j / FPS
+    base = part['start'] / FPS
+    for i, (a, b, _txt) in enumerate(marks):
+        if local + base < b:
+            frac = 0.0 if b <= a else max(0.0, min(1.0, (local + base - a) / (b - a)))
+            return (i + frac) / len(marks)
+    return 1.0
+
+
 def _frame_for_part(part, j):
     scene = part.get('scene', part)
     idx, total = part.get('_index', 0), part.get('_total', 1)
     voice = max(1, part['voice'])
-    p = min(1.0, j / voice)
+    p = _cue_progress(part, j)
     vol = part['mouth'][j] if part.get('speaker') == 'Mira' and j < len(part.get('mouth', [])) else 0.0
     global_frame = part['start'] + j
     t = global_frame / FPS
@@ -318,11 +385,15 @@ def _trim(audio):
     if not len(active):
         raise ValueError('silent speech clip')
     audio = audio[max(0, active[0] - 1200):active[-1] + 1800].copy()
+    # Peak-cap only: per-clip RMS normalization caused audible level jumps between sentences.
     peak = np.max(np.abs(audio)) or 1.0
-    rms = np.sqrt(np.mean(audio ** 2)) or peak
-    audio *= min(.86 / peak, .12 / rms)
-    audio[:240] *= np.linspace(0, 1, 240)
-    audio[-240:] *= np.linspace(1, 0, 240)
+    if peak > .86:
+        audio *= .86 / peak
+    fade = min(720, len(audio) // 4)
+    if fade:
+        ramp = np.linspace(0, 1, fade)
+        audio[:fade] *= ramp
+        audio[-fade:] *= ramp[::-1]
     return audio.astype('float32')
 
 
@@ -519,8 +590,11 @@ def _mux(parts, slug, outdir, picture, mix_wav, srt):
     return movie
 
 
-def build(scenes, slug, outdir='build'):
+def build(scenes, slug, outdir='build', style='night-market'):
     """Synthesize, score, render 1920x1080@24, mux, preview and verify."""
+    global ACTIVE_STYLE
+    from style_packs import get_style
+    ACTIVE_STYLE = get_style(style)['name']
     if not scenes:
         raise ValueError('no scenes')
     for i, scene in enumerate(scenes):

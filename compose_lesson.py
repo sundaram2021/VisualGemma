@@ -22,7 +22,7 @@ TICK = RATE // FPS
 ROOT = Path('build')
 CACHE = ROOT/'lesson-cache'
 FF = get_ffmpeg_exe()
-VOICE, SPEED = 'af_heart', .78
+VOICE, SPEED = 'af_heart', .92
 MODELS = {'kokoro-v1.0.int8.onnx':'6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb',
           'voices-v1.0.bin':'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'}
 

@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "name": "study-desk.jpg",
+      "prompt": "Photorealistic wide 16:9 interior photograph of a warm wooden teacher desk in a cozy evening classroom, soft window light, blank empty desktop surface in lower half, shallow depth of field, colorful glass counters and coins arranged neatly on the right side, cinematic, no people, no text, no UI",
+      "tool": "reapi.image-gen.gemini-3-pro-image",
+      "sha256": "3ee059824b626ced75bd75228c420d776ec7463e7d227b500eea8e8da90d773f",
+      "width": 1376,
+      "height": 768
+    },
+    {
+      "name": "presenter.jpg",
+      "prompt": "Photorealistic portrait photograph of a friendly young woman teacher in her late twenties with round glasses and mustard sweater, smiling gently at camera, plain deep teal studio background, soft key light, head and shoulders, editorial photography, no text",
+      "tool": "piapi.image-gen.gpt-image-2",
+      "sha256": "e14646bf22290cbe4c176a2ae4d47944ee7083a64446482f4e781485483ca57a",
+      "width": 1024,
+      "height": 1024
+    }
+  ]
+}
