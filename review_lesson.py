@@ -20,6 +20,31 @@ def chapters(slug='backpack-discount'):
     if slug=='moon-game':
         yield from film_sections()
         return
+    if slug=='route-demo':
+        from route_episode import scenes as route_scenes
+        program=json.loads((ROOT/'route-demo.json').read_bytes())['program']
+        script=route_scenes(program)
+        parts=json.loads((ROOT/'route-demo-timeline.json').read_bytes())
+        if [p['scene'] for p in parts]!=script:
+            raise ValueError('script mismatch')
+        points={p['start']+int(p['voice']*f) for p in parts for f in (.38,.91)}
+        with av.open(str(ROOT/'route-demo.mp4')) as media:
+            frames=[f.to_image().resize((560,315)) for i,f in enumerate(media.decode(video=0)) if i in points]
+        if len(frames)!=48:
+            raise ValueError('missing sampled frames')
+        for i in range(6):
+            sheet=Image.new('RGB',(2240,630))
+            for j,img in enumerate(frames[8*i:8*i+8]):
+                sheet.paste(img,(560*(j%4),315*(j//4)))
+            image=BytesIO()
+            sheet.save(image,format='JPEG',quality=93)
+            group=script[4*i:4*i+4]
+            row=dict(prompt='Teach Dijkstra shortest paths to a beginner with a small map. Review only this section: '+group[0]['chapter'],
+                     code='',checks=['Frames are pairs per scene. Graph edges carry numeric costs.',
+                                     'Check settled order, route totals and final cost against narration.'],
+                     narration=' '.join(s['speech'] for s in group))
+            yield row,dict(duration_seconds=sum(p['frames'] for p in parts[4*i:4*i+4])/24,film=True),image.getvalue()
+        return
     if slug=='two-draws':
         from studio_plan import plan, PROBABILITY
         script=plan(PROBABILITY)['scenes']

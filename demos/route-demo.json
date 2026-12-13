@@ -1,0 +1,24 @@
+{
+  "program": [
+    "A",
+    "C",
+    [
+      [
+        "A",
+        "B",
+        2
+      ],
+      [
+        "B",
+        "C",
+        4
+      ],
+      [
+        "A",
+        "C",
+        9
+      ]
+    ]
+  ],
+  "note": "Authored demo program; V6 transfer training covered route operations"
+}

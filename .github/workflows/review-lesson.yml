@@ -4,7 +4,7 @@ on:
     inputs:
       lesson:
         type: choice
-        options: [moon-game, two-draws, backpack-discount]
+        options: [moon-game, route-demo, two-draws, backpack-discount]
         required: true
 permissions:
   contents: read

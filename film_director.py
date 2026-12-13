@@ -199,6 +199,10 @@ def compose_frame(scene, idx, total, p=0.78, t=0.0, vol=0.0, j=0, frames=240,
     px, py, pw, ph = _pin_panel(im, panel)
 
     cx = px + pw // 2
+    _hw = _font(58, 'title').getlength(str(scene.get('headline', '')))
+    _hw = min(_hw, pw)
+    _hd = ImageDraw.Draw(im)
+    _hd.rounded_rectangle((cx - _hw / 2 - 26, py - 104, cx + _hw / 2 + 26, py - 20), 20, '#081826')
     _word(im, cx, py - 62, scene.get('headline', ''), 58, MILK, 'title', limit=pw)
     dock = ImageDraw.Draw(im)
     dock.line((px + 30, py - 28, px + pw - 30, py - 28), GOLD, 4)

@@ -1,0 +1,339 @@
+1
+00:00:00,758 --> 00:00:03,433
+Mira: We need the cheapest route from A to C.
+
+2
+00:00:03,608 --> 00:00:08,156
+Mira: Look at the little costs on every road before choosing anything.
+
+3
+00:00:08,331 --> 00:00:12,827
+Mira: The route with fewer roads is not always the cheapest route.
+
+4
+00:00:13,633 --> 00:00:17,414
+Mira: Here is the whole map, with every road cost showing.
+
+5
+00:00:17,589 --> 00:00:19,722
+Mira: The road from A to B costs two.
+
+6
+00:00:19,897 --> 00:00:22,612
+Mira: The road from B to C costs four.
+
+7
+00:00:22,787 --> 00:00:25,104
+Mira: The road from A to C costs nine.
+
+8
+00:00:25,925 --> 00:00:28,044
+Mira: Start at A with distance zero.
+
+9
+00:00:28,219 --> 00:00:34,814
+Mira: The trace records each relaxation so every candidate total can be checked later.
+
+10
+00:00:34,989 --> 00:00:37,818
+Mira: Every other place starts unknown for now.
+
+11
+00:00:37,993 --> 00:00:41,995
+Mira: We only trust distances reached through known places.
+
+12
+00:00:42,800 --> 00:00:45,713
+Mira: The direct road from A to C costs nine.
+
+13
+00:00:45,888 --> 00:00:52,635
+Mira: Tentative distances can improve while their endpoints remain unsettled and open.
+
+14
+00:00:52,810 --> 00:00:56,922
+Mira: That cost is a complete candidate route total already.
+
+15
+00:00:57,097 --> 00:01:00,314
+Mira: A detour could still beat it with cheaper roads.
+
+16
+00:01:01,383 --> 00:01:03,668
+Mira: A settles first, at zero.
+
+17
+00:01:03,843 --> 00:01:09,186
+Mira: Keeping the cheaper note stops older totals misleading the whole search.
+
+18
+00:01:09,361 --> 00:01:12,469
+Mira: Settling means its best distance is final.
+
+19
+00:01:12,644 --> 00:01:15,781
+Mira: No later route can improve on starting there.
+
+20
+00:01:15,956 --> 00:01:19,152
+Mira: That one fixed number anchors the whole search.
+
+21
+00:01:19,967 --> 00:01:24,784
+Mira: From A, reaching B costs zero plus two, which equals two.
+
+22
+00:01:24,959 --> 00:01:30,278
+Mira: From A, reaching C costs zero plus nine, which equals nine.
+
+23
+00:01:30,453 --> 00:01:34,988
+Mira: These are first known distances, not final answers yet.
+
+24
+00:01:35,800 --> 00:01:38,441
+Mira: After zero, B is known at two.
+
+25
+00:01:38,616 --> 00:01:44,354
+Mira: Comparing complete totals is fairer than judging any single road alone.
+
+26
+00:01:44,529 --> 00:01:48,116
+Mira: It is the nearest known place, so it settles next.
+
+27
+00:01:48,291 --> 00:01:51,565
+Mira: That rule keeps every later distance honest.
+
+28
+00:01:52,383 --> 00:01:56,505
+Mira: Tentative distances are notes we may improve later.
+
+29
+00:01:56,680 --> 00:02:03,521
+Mira: One expensive road can make an otherwise short route surprisingly costly overall.
+
+30
+00:02:03,696 --> 00:02:08,584
+Mira: A cheaper route to C replaces its earlier note immediately.
+
+31
+00:02:08,759 --> 00:02:13,196
+Mira: Dearer notes are discarded whenever a cheaper total appears.
+
+32
+00:02:14,258 --> 00:02:15,969
+Mira: B settles at two.
+
+33
+00:02:16,144 --> 00:02:21,351
+Mira: When a place settles, its cheapest distance has already been fully proved.
+
+34
+00:02:21,526 --> 00:02:24,609
+Mira: The winning trip there adds zero plus two.
+
+35
+00:02:24,784 --> 00:02:28,585
+Mira: Once settled, that distance will not change again.
+
+36
+00:02:29,425 --> 00:02:34,246
+Mira: From B, reaching C costs two plus four, which equals six.
+
+37
+00:02:34,421 --> 00:02:39,093
+Mira: Every new total is a candidate until its endpoint settles.
+
+38
+00:02:39,925 --> 00:02:43,593
+Mira: The settled order so far is A, B, and C.
+
+39
+00:02:43,768 --> 00:02:49,402
+Mira: A smaller first step does not guarantee the smallest complete journey total.
+
+40
+00:02:49,577 --> 00:02:53,460
+Mira: Their final distances are zero, two, and six.
+
+41
+00:02:53,635 --> 00:02:58,416
+Mira: Order matters because each step unlocks the next nearest place.
+
+42
+00:02:59,217 --> 00:03:03,416
+Mira: Settling always takes the nearest remaining known distance.
+
+43
+00:03:03,591 --> 00:03:08,796
+Mira: The nearest known place is the next one to settle, without exception here.
+
+44
+00:03:08,971 --> 00:03:11,603
+Mira: The newest settled place is C at six.
+
+45
+00:03:11,778 --> 00:03:16,139
+Mira: Unsettled places may still receive cheaper notes later.
+
+46
+00:03:17,217 --> 00:03:20,713
+Mira: Now add the road costs along each complete route.
+
+47
+00:03:20,888 --> 00:03:23,582
+Mira: The cheapest complete route costs six.
+
+48
+00:03:23,756 --> 00:03:28,054
+Mira: We compare complete totals, never single roads alone.
+
+49
+00:03:28,883 --> 00:03:33,191
+Mira: This route goes A to B to C, and its legs total six.
+
+50
+00:03:33,366 --> 00:03:37,082
+Mira: This total is a real candidate for the answer.
+
+51
+00:03:37,883 --> 00:03:41,735
+Mira: This route goes A to C, and its legs total nine.
+
+52
+00:03:41,910 --> 00:03:47,792
+Mira: Cheap roads joined together can beat one impressive but expensive road.
+
+53
+00:03:47,967 --> 00:03:52,063
+Mira: Comparing totals tells us which candidate survives.
+
+54
+00:03:52,883 --> 00:03:55,583
+Mira: The winning total is cheaper by three.
+
+55
+00:03:55,758 --> 00:04:01,241
+Mira: Route costs are sums, so every road along them must be added carefully.
+
+56
+00:04:01,416 --> 00:04:05,715
+Mira: A larger first road can still lead to a smaller finish.
+
+57
+00:04:05,890 --> 00:04:09,430
+Mira: We keep the smallest complete total as our answer.
+
+58
+00:04:10,508 --> 00:04:14,303
+Mira: Pause and predict which place settles after the start.
+
+59
+00:04:14,478 --> 00:04:17,914
+Mira: Choose between B and C before reading on.
+
+60
+00:04:18,089 --> 00:04:21,968
+Mira: Say your choice aloud, then check the settled order.
+
+61
+00:04:24,800 --> 00:04:27,269
+Mira: Yes, B settles next at two.
+
+62
+00:04:27,444 --> 00:04:32,763
+Mira: Nearest known distance settles first, even over tempting shortcuts.
+
+63
+00:04:32,938 --> 00:04:36,990
+Mira: That is why ordering by known distance matters so much.
+
+64
+00:04:37,800 --> 00:04:41,040
+Mira: Now guess the final route cost from A to C.
+
+65
+00:04:41,215 --> 00:04:45,961
+Mira: A dearer note is cleared away as soon as a cheaper route is found.
+
+66
+00:04:46,136 --> 00:04:50,203
+Mira: Add a promising route slowly and keep your answer ready.
+
+67
+00:04:50,378 --> 00:04:54,299
+Mira: No peeking at the highlighted road will spoil the check.
+
+68
+00:04:57,133 --> 00:04:59,643
+Mira: The best route costs six in total.
+
+69
+00:04:59,818 --> 00:05:05,855
+Mira: A direct road is merely one candidate among all complete routes available.
+
+70
+00:05:06,030 --> 00:05:10,422
+Mira: Check that answer against every rival candidate you found.
+
+71
+00:05:10,597 --> 00:05:14,366
+Mira: The solver trace settles this result as final.
+
+72
+00:05:15,425 --> 00:05:18,436
+Mira: Follow the highlighted roads from A to C.
+
+73
+00:05:18,611 --> 00:05:23,363
+Mira: Each highlighted road was relaxed before its endpoint settled.
+
+74
+00:05:23,538 --> 00:05:26,517
+Mira: Together they form the cheapest complete route.
+
+75
+00:05:27,342 --> 00:05:30,648
+Mira: The legs add two plus four, totaling six.
+
+76
+00:05:30,822 --> 00:05:34,754
+Mira: That addition is the final cost, with nothing hidden.
+
+77
+00:05:34,929 --> 00:05:38,482
+Mira: Every leg was settled in the order the trace shows.
+
+78
+00:05:39,300 --> 00:05:42,235
+Mira: Settle the nearest known place each time.
+
+79
+00:05:42,410 --> 00:05:48,092
+Mira: Unknown places wait patiently until a known road gives them a distance.
+
+80
+00:05:48,267 --> 00:05:51,399
+Mira: Relax its roads and keep the cheaper note.
+
+81
+00:05:51,574 --> 00:05:55,734
+Mira: Stop when the destination settles at its final distance.
+
+82
+00:05:56,550 --> 00:05:59,543
+Mira: The shortest route is A then B then C.
+
+83
+00:05:59,718 --> 00:06:05,145
+Mira: A settled distance is final, so that place never needs another visit.
+
+84
+00:06:05,320 --> 00:06:07,682
+Mira: It costs six from start to finish.
+
+85
+00:06:07,857 --> 00:06:12,928
+Mira: Settle nearest, relax roads, and trust the smallest settled total.
