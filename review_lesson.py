@@ -29,13 +29,13 @@ def chapters(slug='backpack-discount'):
             raise ValueError('script mismatch')
         points={p['start']+int(p['voice']*f) for p in parts for f in (.38,.91)}
         with av.open(str(ROOT/'route-demo.mp4')) as media:
-            frames=[f.to_image().resize((560,315)) for i,f in enumerate(media.decode(video=0)) if i in points]
+            frames=[f.to_image().crop((700,150,1920,790)).resize((732,384)) for i,f in enumerate(media.decode(video=0)) if i in points]
         if len(frames)!=48:
             raise ValueError('missing sampled frames')
         for i in range(6):
-            sheet=Image.new('RGB',(2240,630))
+            sheet=Image.new('RGB',(2928,768))
             for j,img in enumerate(frames[8*i:8*i+8]):
-                sheet.paste(img,(560*(j%4),315*(j//4)))
+                sheet.paste(img,(732*(j%4),384*(j//4)))
             image=BytesIO()
             sheet.save(image,format='JPEG',quality=93)
             group=script[4*i:4*i+4]

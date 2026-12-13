@@ -142,7 +142,8 @@ def _panel(scene, p, idx, total):
                    kind=kind, data=data,
                    takeaway=str(scene.get('takeaway', '')))
     full = studio_visual.frame(adapter, quant / 60, idx, max(1, total))
-    panel = full.crop((60, 151, 1220, 515))
+    box = (60, 151, 950, 515) if kind == 'graph' else (60, 151, 1220, 515)
+    panel = full.crop(box)
     h = round(PANEL_W * panel.height / panel.width)
     panel = panel.resize((PANEL_W, h), Image.Resampling.LANCZOS)
     if len(_PANEL_CACHE) > 1024:
