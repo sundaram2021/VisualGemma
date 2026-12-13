@@ -172,7 +172,24 @@ def _plot(d, values, p):
         _circle(d, px(x), py(y), 9+round(4*focus), TEAL, WHITE, 2)
 
 
-_RENDER = dict(bars=_bars, fraction=_fraction, equation=_equation, graph=_graph, plot=_plot)
+def _orbits(d, values, p):
+    """Top-down solar system: values=[[name, radius_fraction, size, color, speed], ...]."""
+    from lantern_art import star
+    cx, cy = 640, 334
+    star(d, cx, cy, 34)
+    _circle(d, cx, cy, 30, '#ffd23e')
+    shown = values
+    for i, (name, frac, size, color, speed) in enumerate(shown):
+        rx, ry = 500 * frac, 190 * frac
+        d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline='#9daec4', width=2)
+        ang = 2 * pi * (speed * p + i * 0.37)
+        x, y = cx + rx * cos(ang), cy + ry * sin(ang)
+        _circle(d, x, y, max(7, round(size)), color)
+        lx = max(120, min(1160, x))
+        _text(d, lx, y - size - 22, name, 23, INK, 170)
+
+
+_RENDER = dict(bars=_bars, fraction=_fraction, equation=_equation, graph=_graph, plot=_plot, orbits=_orbits)
 
 
 def frame(scene, progress, index, total):
