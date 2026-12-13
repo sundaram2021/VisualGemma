@@ -193,7 +193,8 @@ def _chapter_banner(im, scene, j, frames):
 # ---------------------------------------------------------------- frame
 def _graph_film(im, data, p):
     """Native full-scale weighted graph: large nodes, edges and cost pills."""
-    edges, path = data
+    edges, path = data[0], data[1]
+    distances = data[2] if len(data) > 2 else {}
     nodes = list(dict.fromkeys(x for e in edges for x in e[:2]))
     cx, cy, rx, ry = 1280, 440, 390, 150
     pos = {}
@@ -220,6 +221,13 @@ def _graph_film(im, data, p):
         r = 47
         d.ellipse((x - r, y - r, x + r, y + r), INK if v not in path else '#157568', outline=GOLD, width=5)
         d.text((x, y), str(v), font=_font(44, 'type'), anchor='mm', fill='white')
+        if v in distances:
+            label = f'{v}: {distances[v]}'
+            f = _font(30, 'type')
+            tw = f.getlength(label) + 24
+            py = min(y + 75, 596)
+            d.rounded_rectangle((x - tw / 2, py - 21, x + tw / 2, py + 21), 10, GOLD)
+            d.text((x, py), label, font=f, anchor='mm', fill=INK)
 
 
 def compose_frame(scene, idx, total, p=0.78, t=0.0, vol=0.0, j=0, frames=240,
