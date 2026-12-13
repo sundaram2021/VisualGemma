@@ -222,8 +222,7 @@ def scenes(program):
     else:
         add('The choice', 'Every road has a cost', 'graph', [diagram, []], map_sents,
             'Road costs are added along a route')
-    add('The choice', 'Start known, the rest unknown', 'equation',
-        [f'{S}: 0', f'{T}: unknown'] if S != T else [f'{S}: 0'], [
+    add('The choice', 'Start known, the rest unknown', 'graph', [diagram, [S]], [
         f'Start at {s_talk} with distance zero.',
         'Every other place starts unknown for now.',
         'We only trust distances reached through known places.',
@@ -243,20 +242,19 @@ def scenes(program):
         ], 'No direct candidate exists', pose='think')
 
     # ---- chapter 2: First steps -------------------------------------------
-    add('First steps', f'Settle {S} at zero', 'chain', [S], [
+    add('First steps', f'Settle {S} at zero', 'graph', [diagram, [S]], [
         f'{s_talk} settles first, at zero.',
         'Settling means its best distance is final.',
         'No later route can improve on starting there.',
         'That one fixed number anchors the whole search.',
     ], 'The start settles at zero', optional=(3,))
     from_start = [r for r in relaxes if r[0] == S]
-    add('First steps', f'Try every road leaving {S}', 'equation',
-        [f'{u} to {v}: {b} + {w} = {c}' for u, v, b, w, c in from_start[:2]] or [f'{S}: 0'],
+    add('First steps', f'Try every road leaving {S}', 'graph', [diagram, [S]],
         [relax_sentence(r) for r in from_start[:2]] + [
             'These are first known distances, not final answers yet.'],
         'Relaxing gives each neighbour a candidate', optional=tuple(range(len(from_start[:2]))))
     second = settles[1] if len(settles) > 1 else (S, '0')
-    add('First steps', 'The nearest known place is next', 'chain', settled_nodes[:2] or [S], [
+    add('First steps', 'The nearest known place is next', 'graph', [diagram, settled_nodes[:2] or [S]], [
         f'After zero, { _label_speech(second[0])} is known at {spell_number(second[1])}.',
         'It is the nearest known place, so it settles next.',
         'That rule keeps every later distance honest.',
@@ -267,7 +265,7 @@ def scenes(program):
             known[v] = c
     cand_lines = [f'{v}: {c}' for v, c in list(known.items())[:2]] or [f'{S}: 0']
     focus = T if T in known else (next(iter(known), S))
-    add('First steps', 'Keep the cheaper note', 'equation', cand_lines, [
+    add('First steps', 'Keep the cheaper note', 'graph', [diagram, settled_nodes[:2]], [
         'Tentative distances are notes we may improve later.',
         f'A cheaper route to {_label_speech(focus)} replaces its earlier note immediately.',
         'Dearer notes are discarded whenever a cheaper total appears.',
@@ -280,25 +278,24 @@ def scenes(program):
     if inc2:
         sents9.append(f'The winning trip there adds {spell_number(inc2[1])} plus {spell_number(inc2[2])}.')
     sents9.append('Once settled, that distance will not change again.')
-    add('Settling in order', f'{node2[0]} settles at {_fmt(node2[1])}', 'equation',
-        [f'{node2[0]}: {_fmt(node2[1])}'], sents9, 'Settled distances never change', pose='point')
+    add('Settling in order', f'{node2[0]} settles at {_fmt(node2[1])}', 'graph',
+        [diagram, settled_nodes[:2]], sents9, 'Settled distances never change', pose='point')
     from2 = [r for r in relaxes if r[0] == node2[0]]
     sents10 = [relax_sentence(r) for r in from2[:2]]
     if not sents10:
         sents10 = [f'No road from {_label_speech(node2[0])} reaches an unsettled place.']
     sents10.append('Every new total is a candidate until its endpoint settles.')
-    add('Settling in order', f'Relax onwards from {node2[0]}', 'equation',
-        [f'{u} to {v}: {b} + {w} = {c}' for u, v, b, w, c in from2[:2]] or [f'{node2[0]}: {_fmt(node2[1])}'],
+    add('Settling in order', f'Relax onwards from {node2[0]}', 'graph',
+        [diagram, settled_nodes[:2]],
         sents10, 'Relaxing offers new candidate totals', optional=tuple(range(len(from2[:2]))))
     prefix = settled_nodes[:3]
-    add('Settling in order', 'The settled order so far', 'chain', prefix, [
+    add('Settling in order', 'The settled order so far', 'graph', [diagram, prefix], [
         f'The settled order so far is {_join_words([_label_speech(n) for n in prefix])}.',
         f"Their final distances are {_join_words([spell_number(settled_cost[n]) for n in prefix])}.",
         'Order matters because each step unlocks the next nearest place.',
     ], 'Settle in order of distance', pose='point', optional=(2,))
     last_two = settles[-2:]
-    add('Settling in order', 'Latest settled distances', 'equation',
-        [f'{n}: {_fmt(c)}' for n, c in last_two], [
+    add('Settling in order', 'Latest settled distances', 'graph', [diagram, settled_nodes], [
         'Settling always takes the nearest remaining known distance.',
         f'The newest settled place is {_label_speech(last_two[-1][0])} at {spell_number(last_two[-1][1])}.',
         'Unsettled places may still receive cheaper notes later.',
@@ -364,13 +361,13 @@ def scenes(program):
     # ---- chapter 5: Your turn (quiz, quiz) ---------------------------------
     options = [v for _u, v, _b, _w, _c in (from_start or relaxes) if v != S]
     options = list(dict.fromkeys(options))[:3]
-    add('Your turn', 'Quiz: which place settles next?', 'chain', [S], [
+    add('Your turn', 'Quiz: which place settles next?', 'graph', [diagram, [S]], [
         'Pause and predict which place settles after the start.',
         (f'Choose between {_join_words([_label_speech(o) for o in options])} before reading on.'
          if options else 'Say your choice aloud before reading on.'),
         'Say your choice aloud, then check the settled order.',
     ], 'Predict the next settled place', pose='think')
-    add('Your turn', 'Did the nearest place settle?', 'chain', settled_nodes[:2] or [S], [
+    add('Your turn', 'Did the nearest place settle?', 'graph', [diagram, settled_nodes[:2] or [S]], [
         f'Yes, {_label_speech(second[0])} settles next at {spell_number(second[1])}.',
         'Nearest known distance settles first, even over tempting shortcuts.',
         'That is why ordering by known distance matters so much.',
