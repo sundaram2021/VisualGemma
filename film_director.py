@@ -225,7 +225,8 @@ def _graph_film(im, data, p):
             label = f'{v}: {distances[v]}'
             f = _font(30, 'type')
             tw = f.getlength(label) + 24
-            py = min(y + 75, 596)
+            py = y - 75 if y > 440 else y + 75
+            py = max(285, min(py, 600))
             d.rounded_rectangle((x - tw / 2, py - 21, x + tw / 2, py + 21), 10, GOLD)
             d.text((x, py), label, font=f, anchor='mm', fill=INK)
 

@@ -273,8 +273,8 @@ def scenes(program):
     focus = T if T in known else (next(iter(known), S))
     add('First steps', 'Keep the cheaper note', 'graph', with_dists(settled_nodes[:2], known), [
         'Tentative distances are notes we may improve later.',
-        f'A cheaper route to {_label_speech(focus)} replaces its earlier note immediately.',
-        'Dearer notes are discarded whenever a cheaper total appears.',
+        f'For now, the note for {_label_speech(focus)} is still only a candidate.',
+        'When a cheaper total appears later, it replaces the dearer note.',
     ], 'Cheaper notes replace dearer ones')
 
     # ---- chapter 3: Settling in order --------------------------------------
@@ -381,7 +381,7 @@ def scenes(program):
     add('Your turn', 'Quiz: what does the best route cost?', 'graph', [diagram, []], [
         f'Now guess the final route cost from {s_talk} to {t_talk}.',
         'Add a promising route slowly and keep your answer ready.',
-        'No peeking at the highlighted road will spoil the check.',
+        'Keep your guess ready before the roads light up.',
     ], 'Guess the final cost', pose='think')
     add('Your turn', 'Check the settled total', 'equation',
         [f"{' -> '.join(best_path)}: {_fmt(best_cost)}"] if reachable else [f'{T}: unreachable'], [
