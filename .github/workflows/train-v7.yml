@@ -1,0 +1,35 @@
+name: V7 bench-spec training
+on:
+  workflow_dispatch:
+    inputs:
+      expansion_revision:
+        description: Optional pinned revision of sundaram2021/visualgemma-v7-expansion
+        required: false
+permissions:
+  contents: read
+concurrency: v7-experiment
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: pip install -q transformers==5.26.0 huggingface-hub==2.5.0 jinja2==3.1.6 pyyaml regex
+      - name: Prepare, train and compare against V6
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          VG_EXPANSION_REV: ${{ inputs.expansion_revision }}
+        run: |
+          set -euo pipefail
+          python3 train_v7.py prepare | tee build-release.log
+          revision=$(awk '/^PRIVATE_DATASET_VERIFIED /{print $3}' build-release.log)
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+          python3 train_v7.py train "$revision"
+          python3 train_v7.py eval
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v7-measure
+          path: build/measure/
+          if-no-files-found: error
