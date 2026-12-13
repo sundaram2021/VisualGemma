@@ -17,6 +17,9 @@ ROOT=Path('demos')
 
 
 def chapters(slug='backpack-discount'):
+    if slug=='moon-game':
+        yield from film_sections()
+        return
     if slug=='two-draws':
         from studio_plan import plan, PROBABILITY
         script=plan(PROBABILITY)['scenes']
@@ -51,6 +54,32 @@ def chapters(slug='backpack-discount'):
         yield row,dict(duration_seconds=sum(p['frames'] for p in parts[4*i:4*i+4])/20),image.getvalue()
 
 
+def film_sections():
+    from night_script import lines
+    script=list(lines())
+    spans=json.loads((ROOT/'moon-game-cuts.json').read_bytes())
+    if len(script)!=len(spans) or len(script)!=48:
+        raise ValueError('incomplete film edit')
+    targets={a+int(.88*duration) for a,duration,_ in spans}
+    with av.open(str(ROOT/'moon-game.mp4')) as media:
+        frames=[f.to_image().resize((640,360)) for i,f in enumerate(media.decode(video=0)) if i in targets]
+    if len(frames)!=48:
+        raise ValueError('missing sampled frames')
+    for i in range(0,48,8):
+        sheet=Image.new('RGB',(2560,720))
+        for n,img in enumerate(frames[i:i+8]):
+            sheet.paste(img,(640*(n%4),360*(n//4)))
+        image=BytesIO()
+        sheet.save(image,format='JPEG',quality=93)
+        row=dict(prompt='Teach conditional probability in a fair game of four red suns and four blue moons. Blue wins. '
+                        'Mira teaches, Jules asks questions. Review only the given excerpt, not the entire story.',
+                 code='',checks=['One sampled frame per dialogue line in order. A piece marked OUT cannot be drawn.',
+                                 'Respond to mathematical errors, misplaced explanations or unreadable visuals. '
+                                 'A learner question may express a misconception before the tutor responds.'],
+                 narration=' '.join(f"{x['speaker']}: {x['text']}" for x in script[i:i+8]))
+        yield row,dict(duration_seconds=sum(s[2] for s in spans[i:i+8])/24),image.getvalue()
+
+
 def main():
     slug=os.environ.get('LESSON') or 'backpack-discount'
     batch=list(chapters(slug))
@@ -58,6 +87,8 @@ def main():
         row,receipt,image=batch[chapter]
         if wrong:
             bad=('There are zero blue counters and eight red counters, so the chance of blue is zero.' if slug=='two-draws' else 'The original price is eighty dollars. A twenty five percent discount saves seventy dollars, so the bag now costs ten dollars.')
+            if slug=='moon-game':
+                bad='Nine of the eight pieces are blue. The chance of blue is therefore greater than one.'
             row=dict(row,narration=bad)
         for attempt in range(2):
             try:

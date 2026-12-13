@@ -78,7 +78,7 @@ details{margin-top:20px;border-block:1px solid var(--line);padding:16px 0}
     </div>
     <div class="row caption">
       <div><small id="type">Lesson preview</small><h2 id="title"></h2></div>
-      <div class="actions"><a id="movie" download hidden>Download video</a><a id="captions" download hidden>Captions</a></div>
+      <div class="actions"><a id="movie" download hidden>Download video</a><a id="captions" download hidden>Captions</a><a href="/media/two-draws.mp4">Original cut</a></div>
     </div>
   </section>
   <form id="create">
@@ -87,7 +87,7 @@ details{margin-top:20px;border-block:1px solid var(--line);padding:16px 0}
     <label for="prompt"><strong>What would you like to teach?</strong></label>
     <textarea required maxlength="1000" id="prompt" rows="4" placeholder="Add 1/3 and 1/4."></textarea>
     <button class="primary" id="plan">Create storyboard <span aria-hidden="true">→</span></button>
-    <p class="hint">Try a two-draw lesson or a short worked example. You can also enter a program like {"op":"discount","args":[80,25]}.</p>
+    <p class="hint">The Moon Game is a hand-directed feature. The editor builds the diagram version of this lesson. Try a different problem or enter a program like {"op":"discount","args":[80,25]}.</p>
     <p id="status" role="status"></p>
     <div class="examples">
       <div class="label">Try an example</div>
@@ -142,7 +142,8 @@ function preview(title, video, captions, demo) {
   const url = localURL(video);
   $('mediaState').textContent = 'Loading video…';
   $('title').textContent = title;
-  $('type').textContent = demo ? 'Example lesson' : 'Rendered lesson';
+  $('type').textContent = demo ? 'Illustrated feature · 05:15' : 'Rendered lesson';
+  player.poster = demo ? '/media/moon-game-cover.jpg' : '';
   player.src = url;
   $('movie').href = url;
   $('movie').hidden = false;

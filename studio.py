@@ -66,8 +66,8 @@ def home():
 
 @app.get('/api/examples')
 def examples():
-    return [dict(prompt=p,title=v[0],video='/media/two-draws.mp4' if p==PROBABILITY else None,
-                 captions='/media/two-draws.srt' if p==PROBABILITY else None)
+    return [dict(prompt=p,title='The Moon Game' if p==PROBABILITY else v[0],video='/media/moon-game.mp4' if p==PROBABILITY else None,
+                 captions='/media/moon-game.srt' if p==PROBABILITY else None)
             for p,v in EXAMPLES.items()]
 
 
@@ -119,9 +119,11 @@ def job(key:str):
 
 @app.get('/media/{name}')
 def media(name:str):
-    if not re.fullmatch(r'(?:two-draws|[a-f0-9]{64})\.(?:mp4|srt)',name):
+    if name=='moon-game-cover.jpg':
+        return FileResponse('demos/moon-game-cover.jpg')
+    if not re.fullmatch(r'(?:moon-game|two-draws|[a-f0-9]{64})\.(?:mp4|srt)',name):
         raise HTTPException(404,'Unknown media')
-    path=Path('demos' if name.startswith('two-draws') else 'build')/name
+    path=Path('demos' if name.startswith(('moon-game','two-draws')) else 'build')/name
     if not path.is_file():
         raise HTTPException(404,'Media not found')
     return FileResponse(path)

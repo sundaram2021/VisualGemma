@@ -1,4 +1,16 @@
-# V5: Backpack discount
+# The Moon Game
+
+[Watch](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/moon-game.mp4) · [Gallery](moon-game-preview.jpg) · [Captions](moon-game.srt) · [Compare the earlier lesson](two-draws.mp4)
+
+Mira and Jules play a night-market game with four red suns and four blue moons. The lesson moves from a prediction to physical pairing, a seven-door explanation, replacement, and a hidden draw. The counters are assumed equally likely. Under the hidden draw each color has probability 1/2 on the first draw, so the second-draw chance of blue is (4/7 + 3/7)/2 = 1/2. After a known red stays out the chance is 4/7.
+
+This is a hand-directed production study with original character art, animation, dialogue and procedural music. The voices are synthetic Kokoro voices (af_heart, am_michael). Speech amplitude drives the host's mouth. Captions are optional and sentence timings within lines are approximate. The studio previews this cut; new user storyboards use the general-purpose renderer.
+
+Using the media dependencies and model downloads below, run `python night_audio.py`, `python night_film.py --render`, then `python night_release.py --encode --package`. Render with Georgia and Segoe UI on Windows or DejaVu fallbacks on Linux. `night_audio.py` caches recordings; for changes to only the mix use `python night_film.py --mux` after generating the soundtrack, provided the cut timings did not change.
+
+Design references: [3Blue1Brown's probability lesson](https://www.3blue1brown.com/lessons/bayes-theorem) (intuition before symbols), [TED-Ed's frog riddle](https://ed.ted.com/lessons/can-you-solve-the-frog-riddle-derek-abbott/digdeeper) (a choice before an explanation), and [Brame's educational video review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5132380/) (signaling, conversational language and active prediction).
+
+## V5: Backpack discount
 
 [Video](backpack-discount.mp4) · [Preview](backpack-discount-preview.jpg) · [Model response](backpack-discount.json) · [Captions](backpack-discount.srt)
 
