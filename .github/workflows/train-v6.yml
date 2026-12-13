@@ -25,7 +25,6 @@ jobs:
           [[ "$PREVIOUS" =~ ^[0-9]+$ ]]
           gh run download "$PREVIOUS" -n v6-screen -D build/v6
       - name: Render the new operators
-        if: inputs.evidence == ''
         run: |
           docker build -t vg6 - <<'DOCKERFILE'
           FROM manimcommunity/manim@sha256:fcfbe690ac5d7bf051fa3ec641adc95e1a280a82df46dbd1aee775c0fb56a660
@@ -39,12 +38,11 @@ jobs:
             -v "$PWD:/src:ro" -v "$PWD/build:/src/build" -w /src --entrypoint python \
             vg6 train_v6.py render > build/log 2>&1
       - name: Screen with two Nebius judges
-        if: inputs.evidence == ''
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
         run: python3 train_v6.py review
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always() && inputs.evidence == ''
+        if: always()
         with:
           name: v6-screen
           path: |

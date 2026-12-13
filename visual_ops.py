@@ -95,22 +95,28 @@ def _route(start, target, edges):
         # For small graphs show the competing simple paths as well as the optimum.
         if len(graph)<=4:
             choices = []
-            def visit(path,cost):
+            def visit(path,cost,terms):
                 if path[-1]==target:
-                    choices.append((''.join(path),_fmt(cost)))
+                    choices.append((''.join(path),cost,terms))
                     return
                 for nxt,w in graph[path[-1]]:
                     if nxt not in path:
-                        visit(path+[nxt],cost+w)
-            visit([start],Decimal(0))
-            if 1<=len(choices)<=5:
-                shots[1][3]='Settle the nearest vertex first.'
-                shots[2][3]='Keep lower costs when relaxing edges.'
-                shots.append(['cards',[f'{p}:{cost}' for p,cost in choices], 'Simple routes : cost',
-                              'Compare totals for all simple routes.'])
+                        visit(path+[nxt],cost+w,terms+[_fmt(w)])
+            visit([start],Decimal(0),[])
+            if 1<=len(choices)<=5 and start!=target:
+                choices.sort(key=lambda item:item[1])
+                _check(choices[0][1]==total,'route computation mismatch')
+                shots=[['graph',[diagram,[]],f'From {start} to {target}',
+                        f'Compare paths from {start} to {target} by adding edge weights.']]
+                for k in range(0,len(choices),2):
+                    group=choices[k:k+2]
+                    lines=[p+': '+' + '.join(terms)+' = '+_fmt(cost) if len(terms)>1 else p+': '+_fmt(cost)
+                           for p,cost,terms in group]
+                    shots.append(['equation',lines,'Route totals',
+                                  ' '.join(f'{p} costs {_fmt(cost)}.' for p,cost,_ in group)])
         trace.append(f'path={"->".join(route)} cost={_fmt(total)}')
         shots.append(['graph', [diagram,list(route)], ' → '.join(route)+f' : {_fmt(total)}',
-                      'The highlighted path gives the minimum cost.'])
+                      f'The highlighted route costs {_fmt(total)}, the minimum.'])
     else:
         trace.append(f'{target} unreachable')
         shots.append(['cards', [target], 'Unreachable',
