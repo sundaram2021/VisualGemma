@@ -1,0 +1,55 @@
+night_audio.py
+  s_81ba8fadf25db5::t_08c0cb68bb8f99 1-111
+demos/moon-game.json
+  s_81ba8fadf25db5::t_ae36b604988162 1-19
+lantern_art.py
+  s_81ba8fadf25db5::t_f3473568fc9b6e 1-129,132-178
+  s_81ba8fadf25db5::t_f5a34bc556c01a 130-131
+studio.html
+  s_81ba8fadf25db5::t_ce42e77f613853 81,90,145-146
+demos/moon-game.srt
+  s_81ba8fadf25db5::t_ae36b604988162 1-503
+night_script.py
+  s_81ba8fadf25db5::t_796288cea4c872 1-53,59-69
+  s_81ba8fadf25db5::t_7aca68d5434c71 54-58
+.github/workflows/review-lesson.yml
+  s_81ba8fadf25db5::t_ce42e77f613853 7
+media-requirements.txt
+  s_81ba8fadf25db5::t_ce42e77f613853 6
+review_lesson.py
+  s_81ba8fadf25db5::t_ce42e77f613853 20-22,57-82,90-91
+demos/README.md
+  s_81ba8fadf25db5::t_f1ddd12255b0f5 1-13
+demos/moon-game-cuts.json
+  s_81ba8fadf25db5::t_c09d65227c76a5 1
+night_film.py
+  s_81ba8fadf25db5::t_9ac4c970b75218 1-110,112-154,156-166,168-187,189-201,204-208,210-213,215-218,220-246,249,251-253,255-264,267-272,274-286,290,295-303,306-307,310-326,332-359,366-368,370-371,375,385-390
+  s_81ba8fadf25db5::t_aac84c3d207ddb 372-374,376,378,380-383
+  s_81ba8fadf25db5::t_fec1fcaaa35766 188,265,287-289,291-294
+  s_81ba8fadf25db5::t_3ee5d2ca71ec62 111,155,167,202-203,209,214,219,247-248,250,254,266,273,304-305,308-309,327-331
+  s_81ba8fadf25db5::t_d91b4aafe2452e 360-365,369,377,379,384,391
+night_release.py
+  s_81ba8fadf25db5::t_11b7518b64ca36 1-12,14-80,83-85
+  s_81ba8fadf25db5::t_ce42e77f613853 81
+  s_81ba8fadf25db5::t_f1ddd12255b0f5 13,82
+studio.py
+  s_81ba8fadf25db5::t_ce42e77f613853 69-70,122-124,126
+README.md
+  s_81ba8fadf25db5::t_f1ddd12255b0f5 3-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4d1eea7615334bcac83d62a3a5429f2a19d1475b",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
