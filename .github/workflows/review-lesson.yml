@@ -1,5 +1,11 @@
-name: Review V5 lesson chapters
-on: workflow_dispatch
+name: Review lesson chapters
+on:
+  workflow_dispatch:
+    inputs:
+      lesson:
+        type: choice
+        options: [two-draws, backpack-discount]
+        required: true
 permissions:
   contents: read
 jobs:
@@ -14,6 +20,7 @@ jobs:
       - run: python3 review_lesson.py
         env:
           NEBIUS_API_KEY: ${{ secrets.NEBIUS_API_KEY }}
+          LESSON: ${{ inputs.lesson }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

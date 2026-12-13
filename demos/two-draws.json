@@ -1,0 +1,9 @@
+{
+  "id": "demo",
+  "arm": "v6",
+  "revision": "f78d585a694c6da8af544648f67971b0a53db14c",
+  "prompt": "Explain why the probability of blue changes when drawing without replacement. A bag has 4 red and 4 blue counters. The first draw was red. What is the chance of blue on the second draw?",
+  "raw": "{\"op\": \"draw\", \"args\": [\"red\", 4, \"blue\", 4, \"red\", \"blue\", true], \"trace\": [\"1/2\"]}",
+  "final": "{\"op\": \"draw\", \"args\": [\"red\", 4, \"blue\", 4, \"red\", \"blue\", true], \"trace\": [\"1/2\"]}",
+  "retry": false
+}

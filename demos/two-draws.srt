@@ -1,0 +1,283 @@
+1
+00:00:00,300 --> 00:00:02,348
+The first draw came up red.
+
+2
+00:00:02,523 --> 00:00:06,022
+How likely is it that the second draw will be blue?
+
+3
+00:00:06,197 --> 00:00:11,082
+Before you guess, think about what happens to the object you just picked.
+
+4
+00:00:11,900 --> 00:00:17,425
+Imagine pausing between the two draws and looking back at the first result.
+
+5
+00:00:17,600 --> 00:00:22,144
+We already know it was red, so we need no guess about that draw.
+
+6
+00:00:22,319 --> 00:00:25,690
+We only need a probability for what comes next.
+
+7
+00:00:26,500 --> 00:00:29,017
+Go back to the beginning for a moment.
+
+8
+00:00:29,192 --> 00:00:33,480
+Count the objects by color and say each number aloud.
+
+9
+00:00:33,655 --> 00:00:39,138
+You should get four for red and four for blue, before we set anything aside.
+
+10
+00:00:39,950 --> 00:00:43,193
+Picture giving each object its own number.
+
+11
+00:00:43,368 --> 00:00:48,104
+Even two objects of the same color would get different numbers.
+
+12
+00:00:48,279 --> 00:00:55,319
+A fair draw gives each number the same chance, but the colors need not be equally likely.
+
+13
+00:00:56,150 --> 00:00:58,603
+Now add the sizes of the groups.
+
+14
+00:00:58,778 --> 00:01:02,789
+That gives us four plus four, or eight objects in all.
+
+15
+00:01:02,964 --> 00:01:09,791
+Write that starting total beside the two color counts so we can check exactly what changes.
+
+16
+00:01:10,600 --> 00:01:14,248
+Before either draw, four out of eight would give us blue.
+
+17
+00:01:14,423 --> 00:01:20,823
+Each equal piece represents one possible pick, like a section of a whole bar.
+
+18
+00:01:20,998 --> 00:01:25,286
+The shaded pieces show which picks give the color we want.
+
+19
+00:01:26,100 --> 00:01:29,855
+Follow the red group as one object leaves it.
+
+20
+00:01:30,030 --> 00:01:32,590
+Its count drops from four to three.
+
+21
+00:01:32,765 --> 00:01:39,399
+Check by adding the groups again, and you should find exactly one fewer object than before.
+
+22
+00:01:40,200 --> 00:01:42,333
+Look closely at the blue group.
+
+23
+00:01:42,508 --> 00:01:49,548
+Taking out a red object lowers the total but leaves every possible match in place.
+
+24
+00:01:49,723 --> 00:01:52,219
+The count of matches is still four.
+
+25
+00:01:53,050 --> 00:01:58,277
+Without replacement means the red object stays out for the next draw.
+
+26
+00:01:58,452 --> 00:02:00,670
+You can still see it in your mind.
+
+27
+00:02:00,845 --> 00:02:05,005
+But you cannot pick that particular object a second time.
+
+28
+00:02:05,850 --> 00:02:08,986
+How many objects could actually come up next?
+
+29
+00:02:09,161 --> 00:02:12,468
+Start with eight, subtract one, and leave it out.
+
+30
+00:02:12,643 --> 00:02:17,101
+That gives us seven for the bottom number, called the denominator.
+
+31
+00:02:17,950 --> 00:02:20,510
+Read these counts from left to right.
+
+32
+00:02:20,685 --> 00:02:26,232
+The first tells us how many choices give blue, and the second counts red.
+
+33
+00:02:26,407 --> 00:02:33,063
+Together they account for every available choice, even if one group has nothing left.
+
+34
+00:02:33,900 --> 00:02:37,591
+The top number of a fraction is called the numerator.
+
+35
+00:02:37,766 --> 00:02:42,779
+To find it, focus on the target color and ask one question.
+
+36
+00:02:42,954 --> 00:02:48,053
+With seven choices available, how many would make us say we got blue?
+
+37
+00:02:48,900 --> 00:02:51,460
+Say it with me, four out of seven.
+
+38
+00:02:51,635 --> 00:02:57,651
+That little word out reminds us that the matches already belong to the total.
+
+39
+00:02:57,826 --> 00:03:00,386
+We never add them to the total again.
+
+40
+00:03:01,200 --> 00:03:03,717
+Try pairing each match with a miss.
+
+41
+00:03:03,892 --> 00:03:06,580
+We have four matches and three misses.
+
+42
+00:03:06,755 --> 00:03:12,238
+So the matches make up more than half of the available choices for this draw.
+
+43
+00:03:13,050 --> 00:03:18,661
+Look for a whole number bigger than one that divides both counts evenly.
+
+44
+00:03:18,836 --> 00:03:20,990
+There is no such number here.
+
+45
+00:03:21,165 --> 00:03:25,645
+So our answer is already in simplest form, four sevenths.
+
+46
+00:03:26,450 --> 00:03:28,647
+Now turn the question around.
+
+47
+00:03:28,822 --> 00:03:31,852
+What chance do we have of getting red instead?
+
+48
+00:03:32,027 --> 00:03:39,109
+The total stays at seven, but this time we count every miss and get three for the top number.
+
+49
+00:03:39,950 --> 00:03:44,110
+Every choice belongs to exactly one of the two colors.
+
+50
+00:03:44,285 --> 00:03:48,040
+Add the top numbers and keep the bottom number fixed.
+
+51
+00:03:48,215 --> 00:03:54,700
+Getting one whole tells us the two shares fit together with no gap and no overlap.
+
+52
+00:03:55,500 --> 00:03:58,039
+Your turn to try a different version.
+
+53
+00:03:58,214 --> 00:04:04,187
+Keep the same starting counts and the same first color, but draw with replacement.
+
+54
+00:04:04,362 --> 00:04:09,951
+Would that make blue more likely or less likely than under our original rule?
+
+55
+00:04:10,800 --> 00:04:14,811
+Pause here and write down two numbers before you compare.
+
+56
+00:04:14,986 --> 00:04:17,674
+Which objects can come up under the new rule?
+
+57
+00:04:17,849 --> 00:04:21,966
+Circle the ones that would give you blue and write your fraction.
+
+58
+00:04:22,800 --> 00:04:25,424
+Let us work through that change together.
+
+59
+00:04:25,599 --> 00:04:28,458
+This time we put the red object back.
+
+60
+00:04:28,633 --> 00:04:34,606
+Counting both groups under this new rule gives us four matches out of eight choices.
+
+61
+00:04:35,450 --> 00:04:40,698
+Leaving out a red object removes a miss while keeping every match.
+
+62
+00:04:40,873 --> 00:04:46,057
+The same matches now occupy a bigger share of a smaller total.
+
+63
+00:04:46,232 --> 00:04:49,837
+That makes a match more likely without replacement.
+
+64
+00:04:50,650 --> 00:04:54,810
+Back to our actual question, we draw without replacement.
+
+65
+00:04:54,985 --> 00:04:58,782
+The comparison helped us see why that detail matters.
+
+66
+00:04:58,957 --> 00:05:05,891
+Trace the arrows from the known result to our target, with four matches out of seven choices.
+
+67
+00:05:06,700 --> 00:05:11,009
+Imagine explaining this to someone who missed the first minute.
+
+68
+00:05:11,184 --> 00:05:14,022
+Tell them where the first object went.
+
+69
+00:05:14,197 --> 00:05:20,682
+Then show them how you counted all available objects before picking out the matches.
+
+70
+00:05:21,500 --> 00:05:27,260
+Given that red came first, the probability of blue next is four sevenths.
+
+71
+00:05:27,435 --> 00:05:35,136
+For another problem like this, picture the instant before the next draw and count what you can actually pick.

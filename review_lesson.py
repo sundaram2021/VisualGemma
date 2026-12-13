@@ -16,13 +16,17 @@ MODELS=('google/gemma-3-27b-it','moonshotai/Kimi-K3.1-Pro')
 ROOT=Path('demos')
 
 
-def chapters():
-    script=expand(json.loads((ROOT/'backpack-discount.json').read_bytes()))
-    parts=json.loads((ROOT/'backpack-discount-timeline.json').read_bytes())
+def chapters(slug='backpack-discount'):
+    if slug=='two-draws':
+        from studio_plan import plan, PROBABILITY
+        script=plan(PROBABILITY)['scenes']
+    else:
+        script=expand(json.loads((ROOT/'backpack-discount.json').read_bytes()))
+    parts=json.loads((ROOT/(slug+'-timeline.json')).read_bytes())
     if [p['scene'] for p in parts]!=script:
         raise ValueError('script mismatch')
     points={p['start']+int(p['frames']*f) for p in parts for f in (.38,.91)}
-    with av.open(str(ROOT/'backpack-discount.mp4')) as media:
+    with av.open(str(ROOT/(slug+'.mp4'))) as media:
         frames=[frame.to_image().resize((560,315)) for i,frame in enumerate(media.decode(video=0)) if i in points]
     if len(frames)!=48:
         raise ValueError('missing sampled frames')
@@ -33,19 +37,27 @@ def chapters():
         image=BytesIO()
         sheet.save(image,format='JPEG',quality=93)
         group=script[4*i:4*i+4]
-        row=dict(prompt='Explain sale prices to a beginner. Review this chapter only: '+group[0]['chapter'],
+        request=('Explain conditional probability with four red and four blue objects. First red stays out; compare both replacement rules. ' if slug=='two-draws' else 'Explain sale prices to a beginner. ')
+        row=dict(prompt=request+'Review this group of four scenes only: '+group[0]['chapter'],
                  code='',checks=['Frames are pairs per scene. Cells and bars fill progressively. Check final values, explanations and readability.'],
                  narration=' '.join(s['speech'] for s in group))
         yield row,dict(duration_seconds=sum(p['frames'] for p in parts[4*i:4*i+4])/20),image.getvalue()
 
 
 def main():
-    batch=list(chapters())
+    slug=os.environ.get('LESSON') or 'backpack-discount'
+    batch=list(chapters(slug))
     def ask(model,chapter,wrong=False):
         row,receipt,image=batch[chapter]
         if wrong:
-            row=dict(row,narration='The original price is eighty dollars. A twenty five percent discount saves seventy dollars, so the bag now costs ten dollars.')
-        return request_review(model,os.environ['NEBIUS_API_KEY'],row,receipt,image)
+            bad=('There are zero blue counters and eight red counters, so the chance of blue is zero.' if slug=='two-draws' else 'The original price is eighty dollars. A twenty five percent discount saves seventy dollars, so the bag now costs ten dollars.')
+            row=dict(row,narration=bad)
+        for attempt in range(2):
+            try:
+                return request_review(model,os.environ['NEBIUS_API_KEY'],row,receipt,image)
+            except ValueError:
+                if attempt:
+                    raise
     def evaluate(model):
         control=ask(model,0,True)
         if control['correctness']:
@@ -54,7 +66,7 @@ def main():
     with ThreadPoolExecutor(max_workers=2) as pool:
         votes=dict(zip(MODELS,pool.map(evaluate,MODELS)))
     passes=[all(v['chapters'][i][f] for v in votes.values() for f in FIELDS) for i in range(6)]
-    report=dict(video_sha256=hashlib.sha256((ROOT/'backpack-discount.mp4').read_bytes()).hexdigest(),
+    report=dict(video_sha256=hashlib.sha256((ROOT/(slug+'.mp4')).read_bytes()).hexdigest(),
                 passes=passes,votes=votes)
     Path('lesson-review.json').write_text(json.dumps(report,indent=2))
     print('Chapter consensus',passes)

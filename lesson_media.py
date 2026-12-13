@@ -59,13 +59,8 @@ def _timeline(script):
         parts, frames = _layout(script, groups)
     if frames > 600*FPS:
         raise ValueError(f'Lesson still too long: {frames/FPS}s')
-    # Extend only end holds, in whole frames. Never stretch a cached waveform.
-    extra = max(0, 300*FPS - frames)
-    each, remainder = divmod(extra, len(parts))
-    track = np.zeros((frames + extra)*TICK, dtype=np.float32)
-    for i, (part, group) in enumerate(zip(parts, groups)):
-        part['start'] += i*each + min(i, remainder)
-        part['frames'] += each + (i < remainder)
+    track = np.zeros(frames*TICK, dtype=np.float32)
+    for part, group in zip(parts, groups):
         offset = part['start']*TICK
         for (begin, end, text), (_, audio) in zip(part['marks'], group):
             if audio.ndim != 1 or not len(audio) or not np.isfinite(audio).all() or not audio.any():
@@ -108,10 +103,10 @@ def _verify(movie, preview, timeline, srt, parts, reference):
     if saved != json.loads(json.dumps(parts)) or srt.read_text(encoding='utf8') != _captions(saved):
         raise ValueError('Timeline or subtitle mismatch')
     expected = sum(p['frames'] for p in saved)
-    if len(reference) != expected*TICK or not 300*FPS <= expected <= 600*FPS:
+    if len(reference) != expected*TICK or not 0 < expected <= 600*FPS:
         raise ValueError('Invalid lesson duration')
     stills = {p['start'] + int(.84*p['frames']): i for i, p in enumerate(saved)}
-    sheet = Image.new('RGB', (4*384, 6*216))
+    sheet = Image.new('RGB', (4*384, ((len(parts)+3)//4)*216))
     frames = samples = 0
     decoded = np.empty(len(reference) + TICK, dtype=np.float32)
     with av.open(str(movie)) as stream:
@@ -157,14 +152,14 @@ def _verify(movie, preview, timeline, srt, parts, reference):
 
 
 def produce(script, frame, slug):
-    """Render 24 scenes, publish verified files under build/, and return metrics."""
+    """Render short or long storyboards at the measured narration length."""
     started = time.monotonic()
     if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', slug):
         raise ValueError('Invalid lesson slug')
     script = list(script() if callable(script) else script)
     words = sum(len(s['speech'].split()) for s in script)
-    if len(script) != 24 or not 760 <= words <= 810 or any(not s['speech'].strip() for s in script):
-        raise ValueError(f'Expected 24 narrated scenes and 760–810 words; got {len(script)}, {words}')
+    if not 1<=len(script)<=24 or words>1100 or any(not s['speech'].strip() for s in script):
+        raise ValueError('Expected 1 to 24 narrated scenes with up to 1100 words')
     names = [slug + suffix for suffix in ('.mp4', '-preview.jpg', '-timeline.json', '.srt')]
     if slug.lower() in ('binary', 'how-binary-counts') and any((base.ROOT/n).exists() for n in names):
         raise FileExistsError('Choose a fresh slug to preserve binary artifacts')

@@ -1,4 +1,18 @@
-# VisualGemma data pilot
+# VisualGemma Studio
+
+[Watch Two Draws](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/two-draws.mp4) · [Scene gallery](demos/two-draws-preview.jpg) · [V6 results](pilot-run/v6.md)
+
+From the repository root, install dependencies in a virtual environment, then start the local studio:
+
+```sh
+python -m pip install -r studio-requirements.txt
+gh release download model-files-v1.0 -R thewh1teagle/kokoro-onnx -p kokoro-v1.0.int8.onnx -p voices-v1.0.bin -D build --skip-existing
+python studio.py
+```
+
+Open http://127.0.0.1:8000. Choose a prompt, inspect its storyboard, edit scene JSON if desired and render. Edited content is user-authored; the studio checks structure, not the truth of your edits. MP4 and SRT downloads use local storage. Use a single server process.
+
+Local mode supports built-in examples, the two-draw prompt pattern, simple binary and fraction requests, or explicit programs such as `{"op":"rate","args":[42,6,11]}`. All 18 operations have short diagram support. Two-color draws with 1–5 objects of each color use an extended 24-scene template. For live model extraction set `VG_LOCAL_V6=1` with CUDA, PyTorch, PEFT, regex, Transformers 5.26 and private adapter access. The default probability example uses recorded V6 output with an explicit rule correction. See [the protocol](v5_protocol.py) for operation definitions. For optional end-to-end tests install Playwright, run `python -m playwright install chromium --only-shell` and `python studio_smoke.py`.
 
 **V5:** [Watch the backpack discount lesson](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/backpack-discount.mp4) · [Prompt, response and reproduction](demos/README.md) · [Paired reasoning results](pilot-run/v5.md)
 

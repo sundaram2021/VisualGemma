@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>VisualGemma · Math lesson studio</title>
+<style>
+:root{--paper:#f8f5ed;--ink:#23241f;--muted:#69675e;--line:#d8d4c8;--coral:#ff634d;--white:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{width:min(1320px,92%);margin:auto}
+header,.row,.brand,.actions{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:86px;border-bottom:1px solid var(--ink)}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1.2px}
+.label,small{font:600 11px/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.4px}
+.local:before{content:'';display:inline-block;background:var(--coral);width:8px;height:8px;border-radius:50%;margin-right:9px}
+main{padding:clamp(24px,4vw,60px) 0 70px;display:grid;grid-template-columns:1.8fr minmax(340px,1fr);gap:38px clamp(24px,4vw,60px)}
+section,form{min-width:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:normal clamp(36px,3.8vw,60px)/1.06 Georgia,serif;letter-spacing:-.045em}
+h1{margin:12px 0 25px}
+h1 em{position:relative}
+h1 em:after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--coral);border-radius:50%;transform:rotate(-3deg)}
+h2{font-size:36px}h3{font-size:29px}
+.stage{position:relative;aspect-ratio:16/9;background:#21231f;border-radius:16px;overflow:hidden;box-shadow:0 12px 24px #332b1714}
+video{display:block;width:100%;height:100%;position:absolute;inset:0}
+#mediaState{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:white;pointer-events:none}
+.caption{align-items:baseline;margin-top:22px;flex-wrap:wrap}
+#title{margin-top:6px;font-size:clamp(26px,2.5vw,38px)}
+a,summary,button{cursor:pointer;color:inherit;font-weight:650;font-size:14px;text-underline-offset:4px}
+button,textarea{font-family:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);border-radius:30px;padding:10px 15px;transition:background .15s,border-color .15s}
+button:hover:not(:disabled),button[aria-current=true]{border-color:var(--ink);background:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #b13d2b;outline-offset:3px}
+textarea{display:block;width:100%;margin:9px 0 14px;background:var(--white);border:1px solid #bfbbae;border-radius:12px;padding:16px;font-size:17px;line-height:1.55;resize:vertical;min-height:115px}
+.primary{display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--coral);border:0;border-radius:11px;padding:15px 21px;font-size:16px;font-weight:700}
+.primary:hover:not(:disabled){background:#ff806c}
+form .primary{width:100%}
+.primary span{font-size:24px;line-height:1}
+.hint,.error,#status,#source{font-size:14px;color:var(--muted);margin-top:12px}
+.error:not(:empty),#status.error{color:#a22d20}
+#status.busy:before{content:'';display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--coral);border-radius:50%;margin-right:8px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.examples{margin-top:24px;border-top:1px solid var(--line);padding-top:17px}
+.actions{flex-wrap:wrap;gap:8px}
+#examples{margin-top:10px}
+#examples button{text-align:left}
+#board{grid-column:1/-1;border-top:1px solid var(--ink);padding-top:24px}
+#board>.row{flex-wrap:wrap}
+#render{background:var(--ink);color:white}
+#render:hover:not(:disabled){background:#47483e}
+#outline{display:grid;grid-template-columns:minmax(210px,1fr) 2fr;margin:24px 0;border:1px solid var(--line);border-radius:14px;background:var(--white);overflow:hidden}
+nav{max-height:340px;overflow:auto;background:#efebe0}
+nav button{display:block;text-align:left;border:none;border-radius:0;width:100%;padding:15px 20px}
+nav button[aria-current=true]{box-shadow:inset 4px 0 var(--coral);background:var(--white)}
+article{padding:clamp(18px,3vw,40px);min-width:0}
+article p{margin-top:14px;white-space:pre-line}
+#take{border-left:3px solid var(--coral);padding-left:14px;font-weight:600}
+#take:empty,.error:empty,[hidden]{display:none!important}
+details{margin-top:20px;border-block:1px solid var(--line);padding:16px 0}
+#json{font:14px/1.6 ui-monospace,Consolas,monospace;tab-size:2}
+@media(max-width:850px){main{grid-template-columns:1fr;width:min(92%,690px);gap:28px}header{height:68px}.brand{font-size:19px;gap:7px}.brand svg{width:32px}.local{font-size:10px;letter-spacing:1px}h1{margin:7px 0 18px;font-size:42px}.stage{border-radius:11px}.caption{margin-top:14px}.examples{margin-top:18px}#outline{grid-template-columns:1fr}nav{display:flex}nav button{width:auto;white-space:nowrap}nav button[aria-current=true]{box-shadow:inset 0 3px var(--coral)}#json{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="41" height="41" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ff634d"/><path d="M7 10h8l6 15-4 8zM22 9l13 10-13 9z" fill="#23241f"/></svg>VisualGemma</div>
+  <span class="label local">Local studio</span>
+</header>
+<main>
+  <section aria-label="Lesson preview">
+    <div class="stage">
+      <video id="player" controls playsinline preload="auto" aria-label="Lesson video"></video>
+      <div id="mediaState" role="status">Loading examples…</div>
+    </div>
+    <div class="row caption">
+      <div><small id="type">Lesson preview</small><h2 id="title"></h2></div>
+      <div class="actions"><a id="movie" download hidden>Download video</a><a id="captions" download hidden>Captions</a></div>
+    </div>
+  </section>
+  <form id="create">
+    <div class="label">Math lesson studio</div>
+    <h1>Create a <em>lesson</em></h1>
+    <label for="prompt"><strong>What would you like to teach?</strong></label>
+    <textarea required maxlength="1000" id="prompt" rows="4" placeholder="Add 1/3 and 1/4."></textarea>
+    <button class="primary" id="plan">Create storyboard <span aria-hidden="true">→</span></button>
+    <p class="hint">Try a two-draw lesson or a short worked example. You can also enter a program like {"op":"discount","args":[80,25]}.</p>
+    <p id="status" role="status"></p>
+    <div class="examples">
+      <div class="label">Try an example</div>
+      <div class="actions" id="examples"></div>
+      <p class="error" id="exampleError" role="alert"></p>
+    </div>
+  </form>
+  <section id="board" hidden aria-labelledby="boardTitle">
+    <div class="row">
+      <div><h2 id="boardTitle" tabindex="-1">Storyboard</h2><p id="source"></p></div>
+      <button id="render" class="primary">Render video <span aria-hidden="true">▷</span></button>
+    </div>
+    <p id="renderState" role="status"></p>
+    <div id="outline">
+      <nav id="chapters" aria-label="Storyboard chapters"></nav>
+      <article aria-live="polite"><h3 id="headline"></h3><p id="speech"></p><p id="take"></p></article>
+    </div>
+    <details id="advanced">
+      <summary>Advanced · Edit storyboard JSON</summary>
+      <label for="json" class="hint">Edit the scenes array. Rendering uses your current edits.</label>
+      <textarea id="json" rows="15" spellcheck="false" autocapitalize="off"></textarea>
+    </details>
+    <p class="error" id="invalid" role="alert"></p>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const player = $('player'), editor = $('json'), promptField = $('prompt');
+let busy = false, selected = 0, valid = false, source = '';
+
+async function api(path, body) {
+  const response = await fetch('/api/' + path, {
+    cache:'no-store', redirect:'error',
+    ...(body && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result || result.detail) {
+    throw new Error(result?.detail || `Unexpected server response (${response.status}).`);
+  }
+  return result;
+}
+
+function localURL(path) {
+  const url = new URL(path, location.href);
+  if (!path || url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)) {
+    throw new Error('Expected a local media URL.');
+  }
+  return url.href;
+}
+function preview(title, video, captions, demo) {
+  const url = localURL(video);
+  $('mediaState').textContent = 'Loading video…';
+  $('title').textContent = title;
+  $('type').textContent = demo ? 'Example lesson' : 'Rendered lesson';
+  player.src = url;
+  $('movie').href = url;
+  $('movie').hidden = false;
+  $('captions').hidden = true;
+  if (captions) {
+    $('captions').href = localURL(captions);
+    $('captions').hidden = false;
+  }
+}
+player.onloadeddata = () => $('mediaState').textContent = '';
+player.onerror = () => $('mediaState').textContent = 'Unable to play this video.';
+
+function lock(value) {
+  busy = value;
+  for (const control of $('create').elements) control.disabled = value;
+  editor.readOnly = value;
+  $('render').disabled = value || !valid;
+}
+function message(id, text, state = '') {
+  $(id).className = state;
+  $(id).textContent = text;
+}
+function choose(example) {
+  $('board').hidden = true;
+  promptField.value = example.prompt;
+  message('status', 'Example loaded. Create a storyboard to use this prompt.');
+  if (example.video) {
+    try { preview(example.title, example.video, example.captions, true); }
+    catch (error) { message('status', error.message, 'error'); }
+  }
+}
+async function examples() {
+  try {
+    const list = await api('examples');
+    for (const item of list) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.disabled = busy;
+      button.textContent = item.title;
+      button.onclick = () => choose(item);
+      $('examples').append(button);
+    }
+    const demo = list.find(item => item.video);
+    if (demo && !player.hasAttribute('src')) preview(demo.title, demo.video, demo.captions, true);
+    if (!busy && !promptField.value && demo) promptField.value = demo.prompt;
+    if (!list.length) $('exampleError').textContent = 'No examples available.';
+  } catch (error) {
+    $('exampleError').textContent = `Could not load examples: ${error.message}`;
+  }
+  if (!player.hasAttribute('src')) $('mediaState').textContent = 'Your rendered video will appear here.';
+}
+
+function check(scenes) {
+  const fields = ['chapter','headline','kind','data','speech','takeaway'];
+  if (!Array.isArray(scenes) || !scenes.length) throw new Error('Enter a non-empty array of scenes.');
+  scenes.forEach((scene, i) => {
+    for (const field of fields) {
+      if (scene?.[field] == null) throw new Error(`Scene ${i+1} needs a ${field} field.`);
+    }
+  });
+  return scenes;
+}
+function outline() {
+  const chapters = $('chapters');
+  chapters.replaceChildren();
+  try {
+    const scenes = check(JSON.parse(editor.value));
+    selected = Math.min(selected, scenes.length - 1);
+    function show(i) {
+      selected = i;
+      const scene = scenes[i];
+      $('headline').textContent = scene.headline;
+      $('speech').textContent = scene.speech;
+      $('take').textContent = scene.takeaway;
+      Array.from(chapters.children).forEach((button, index) => button.setAttribute('aria-current', String(i === index)));
+    }
+    scenes.forEach((scene, i) => {
+      const button = document.createElement('button');
+      button.textContent = `${String(i+1).padStart(2,'0')}  /  ${scene.chapter}`;
+      button.onclick = () => show(i);
+      chapters.append(button);
+    });
+    show(selected);
+    $('source').textContent = `${scenes.length} ${scenes.length === 1 ? 'scene' : 'scenes'} · ${source}`;
+    $('invalid').textContent = '';
+    valid = true;
+  } catch (error) {
+    $('invalid').textContent = `Check storyboard JSON: ${error.message}`;
+    $('source').textContent = source;
+    valid = false;
+  }
+  $('outline').hidden = !valid;
+  $('render').disabled = busy || !valid;
+}
+editor.oninput = () => { message('renderState',''); outline(); };
+promptField.oninput = () => { $('board').hidden = true; message('status',''); };
+$('create').onsubmit = async event => {
+  event.preventDefault();
+  const prompt = promptField.value.trim();
+  if (busy) return;
+  if (!prompt) return message('status','Enter a math prompt first.','error');
+  lock(true);
+  message('status','Planning scenes…','busy');
+  try {
+    const plan = await api('plan', {prompt});
+    editor.value = JSON.stringify(check(plan.scenes), null, 2);
+    source = plan.source;
+    selected = 0;
+    outline();
+    $('board').hidden = false;
+    $('advanced').open = false;
+    message('renderState','');
+    message('status','Storyboard ready. Review the scenes below.');
+    $('boardTitle').focus();
+    $('board').scrollIntoView({block:'start'});
+  } catch (error) {
+    message('status',error.message,'error');
+  } finally { lock(false); }
+};
+$('render').onclick = async () => {
+  if (busy || !valid) return;
+  lock(true);
+  message('renderState','Submitting storyboard…','hint busy');
+  try {
+    const scenes = check(JSON.parse(editor.value));
+    const {id} = await api('render', {scenes});
+    if (id == null) throw new Error('Missing render job ID.');
+    while (true) {
+      const job = await api('jobs/' + encodeURIComponent(id));
+      if (job.status === 'failed') throw new Error(job.error || 'Rendering failed.');
+      if (job.status === 'done') {
+        if (!job.video) throw new Error('Render finished without a video.');
+        preview(scenes[0].headline, job.video, job.captions, false);
+        message('renderState','Video ready.','hint');
+        player.scrollIntoView({block:'center'});
+        break;
+      }
+      if (!['queued','rendering'].includes(job.status)) throw new Error('Unknown render status.');
+      message('renderState', job.status === 'queued' ? 'Waiting in render queue…' : 'Rendering video…','hint busy');
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+  } catch (error) {
+    message('renderState',error.message,'error');
+  } finally { lock(false); }
+};
+examples();
+</script>
+</body>
+</html>

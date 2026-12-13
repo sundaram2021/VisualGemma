@@ -1,0 +1,791 @@
+[
+  {
+    "scene": {
+      "chapter": "Question",
+      "headline": "What could come next?",
+      "kind": "chain",
+      "data": [
+        "red",
+        "?"
+      ],
+      "speech": "The first draw came up red. How likely is it that the second draw will be blue? Before you guess, think about what happens to the object you just picked.",
+      "takeaway": "Known first: red. Wanted next: blue."
+    },
+    "start": 0,
+    "frames": 232,
+    "marks": [
+      [
+        7200,
+        56352,
+        "The first draw came up red."
+      ],
+      [
+        60552,
+        144520,
+        "How likely is it that the second draw will be blue?"
+      ],
+      [
+        148720,
+        265968,
+        "Before you guess, think about what happens to the object you just picked."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Question",
+      "headline": "Which part is uncertain?",
+      "kind": "cards",
+      "data": [
+        "Known",
+        "Next draw"
+      ],
+      "speech": "Imagine pausing between the two draws and looking back at the first result. We already know it was red, so we need no guess about that draw. We only need a probability for what comes next.",
+      "takeaway": "Treat the first result as information."
+    },
+    "start": 232,
+    "frames": 292,
+    "marks": [
+      [
+        7200,
+        139808,
+        "Imagine pausing between the two draws and looking back at the first result."
+      ],
+      [
+        144008,
+        253064,
+        "We already know it was red, so we need no guess about that draw."
+      ],
+      [
+        257264,
+        338160,
+        "We only need a probability for what comes next."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Count",
+      "headline": "Meet the two groups",
+      "kind": "dots",
+      "data": [
+        "red",
+        "red",
+        "red",
+        "red",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "speech": "Go back to the beginning for a moment. Count the objects by color and say each number aloud. You should get four for red and four for blue, before we set anything aside.",
+      "takeaway": "Start: 4 red, 4 blue."
+    },
+    "start": 524,
+    "frames": 269,
+    "marks": [
+      [
+        7200,
+        67616,
+        "Go back to the beginning for a moment."
+      ],
+      [
+        71816,
+        174728,
+        "Count the objects by color and say each number aloud."
+      ],
+      [
+        178928,
+        310512,
+        "You should get four for red and four for blue, before we set anything aside."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Count",
+      "headline": "Give every object a place",
+      "kind": "cards",
+      "data": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "speech": "Picture giving each object its own number. Even two objects of the same color would get different numbers. A fair draw gives each number the same chance, but the colors need not be equally likely.",
+      "takeaway": "Count individual objects, even when colors match."
+    },
+    "start": 793,
+    "frames": 324,
+    "marks": [
+      [
+        7200,
+        85024,
+        "Picture giving each object its own number."
+      ],
+      [
+        89224,
+        202888,
+        "Even two objects of the same color would get different numbers."
+      ],
+      [
+        207088,
+        376048,
+        "A fair draw gives each number the same chance, but the colors need not be equally likely."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Count",
+      "headline": "Find the starting total",
+      "kind": "equation",
+      "data": [
+        "4 + 4 = 8"
+      ],
+      "speech": "Now add the sizes of the groups. That gives us four plus four, or eight objects in all. Write that starting total beside the two color counts so we can check exactly what changes.",
+      "takeaway": "8 choices before the first draw."
+    },
+    "start": 1117,
+    "frames": 289,
+    "marks": [
+      [
+        7200,
+        66080,
+        "Now add the sizes of the groups."
+      ],
+      [
+        70280,
+        166536,
+        "That gives us four plus four, or eight objects in all."
+      ],
+      [
+        170736,
+        334576,
+        "Write that starting total beside the two color counts so we can check exactly what changes."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Count",
+      "headline": "A first look at probability",
+      "kind": "fraction",
+      "data": [
+        4,
+        8
+      ],
+      "speech": "Before either draw, four out of eight would give us blue. Each equal piece represents one possible pick, like a section of a whole bar. The shaded pieces show which picks give the color we want.",
+      "takeaway": "Before either draw: 4/8 for blue."
+    },
+    "start": 1406,
+    "frames": 310,
+    "marks": [
+      [
+        7200,
+        94752,
+        "Before either draw, four out of eight would give us blue."
+      ],
+      [
+        98952,
+        252552,
+        "Each equal piece represents one possible pick, like a section of a whole bar."
+      ],
+      [
+        256752,
+        359664,
+        "The shaded pieces show which picks give the color we want."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Update",
+      "headline": "Take out one red",
+      "kind": "dots",
+      "data": [
+        "red",
+        "red",
+        "red",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "speech": "Follow the red group as one object leaves it. Its count drops from four to three. Check by adding the groups again, and you should find exactly one fewer object than before.",
+      "takeaway": "red: 4 - 1 = 3."
+    },
+    "start": 1716,
+    "frames": 282,
+    "marks": [
+      [
+        7200,
+        97312,
+        "Follow the red group as one object leaves it."
+      ],
+      [
+        101512,
+        162952,
+        "Its count drops from four to three."
+      ],
+      [
+        167152,
+        326384,
+        "Check by adding the groups again, and you should find exactly one fewer object than before."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Update",
+      "headline": "Did we take a match?",
+      "kind": "equation",
+      "data": [
+        "blue: 4 - 0 = 4"
+      ],
+      "speech": "Look closely at the blue group. Taking out a red object lowers the total but leaves every possible match in place. The count of matches is still four.",
+      "takeaway": "While one is out: 4 possible matches."
+    },
+    "start": 1998,
+    "frames": 257,
+    "marks": [
+      [
+        7200,
+        58400,
+        "Look closely at the blue group."
+      ],
+      [
+        62600,
+        231560,
+        "Taking out a red object lowers the total but leaves every possible match in place."
+      ],
+      [
+        235760,
+        295664,
+        "The count of matches is still four."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Update",
+      "headline": "Without replacement",
+      "kind": "dots",
+      "data": [
+        "red",
+        "red",
+        "red",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "speech": "Without replacement means the red object stays out for the next draw. You can still see it in your mind. But you cannot pick that particular object a second time.",
+      "takeaway": "Leave the first object out."
+    },
+    "start": 2255,
+    "frames": 256,
+    "marks": [
+      [
+        7200,
+        132640,
+        "Without replacement means the red object stays out for the next draw."
+      ],
+      [
+        136840,
+        190088,
+        "You can still see it in your mind."
+      ],
+      [
+        194288,
+        294128,
+        "But you cannot pick that particular object a second time."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Build",
+      "headline": "Count all available choices",
+      "kind": "equation",
+      "data": [
+        "8 - 1 = 7"
+      ],
+      "speech": "How many objects could actually come up next? Start with eight, subtract one, and leave it out. That gives us seven for the bottom number, called the denominator.",
+      "takeaway": "Denominator = 7 available."
+    },
+    "start": 2511,
+    "frames": 242,
+    "marks": [
+      [
+        7200,
+        82464,
+        "How many objects could actually come up next?"
+      ],
+      [
+        86664,
+        166024,
+        "Start with eight, subtract one, and leave it out."
+      ],
+      [
+        170224,
+        277232,
+        "That gives us seven for the bottom number, called the denominator."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Build",
+      "headline": "Separate matches from misses",
+      "kind": "bars",
+      "data": [
+        4,
+        3
+      ],
+      "speech": "Read these counts from left to right. The first tells us how many choices give blue, and the second counts red. Together they account for every available choice, even if one group has nothing left.",
+      "takeaway": "4 matches + 3 misses = 7."
+    },
+    "start": 2753,
+    "frames": 319,
+    "marks": [
+      [
+        7200,
+        68640,
+        "Read these counts from left to right."
+      ],
+      [
+        72840,
+        205960,
+        "The first tells us how many choices give blue, and the second counts red."
+      ],
+      [
+        210160,
+        369904,
+        "Together they account for every available choice, even if one group has nothing left."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Build",
+      "headline": "Choose the numerator",
+      "kind": "cards",
+      "data": [
+        "blue",
+        "4"
+      ],
+      "speech": "The top number of a fraction is called the numerator. To find it, focus on the target color and ask one question. With seven choices available, how many would make us say we got blue?",
+      "takeaway": "Numerator = 4 matching choices."
+    },
+    "start": 3072,
+    "frames": 300,
+    "marks": [
+      [
+        7200,
+        95776,
+        "The top number of a fraction is called the numerator."
+      ],
+      [
+        99976,
+        220296,
+        "To find it, focus on the target color and ask one question."
+      ],
+      [
+        224496,
+        346864,
+        "With seven choices available, how many would make us say we got blue?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Build",
+      "headline": "Read the fraction aloud",
+      "kind": "fraction",
+      "data": [
+        4,
+        7
+      ],
+      "speech": "Say it with me, four out of seven. That little word out reminds us that the matches already belong to the total. We never add them to the total again.",
+      "takeaway": "P(second blue) = 4/7."
+    },
+    "start": 3372,
+    "frames": 246,
+    "marks": [
+      [
+        7200,
+        68640,
+        "Say it with me, four out of seven."
+      ],
+      [
+        72840,
+        217224,
+        "That little word out reminds us that the matches already belong to the total."
+      ],
+      [
+        221424,
+        282864,
+        "We never add them to the total again."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Interpret",
+      "headline": "How likely is that?",
+      "kind": "equation",
+      "data": [
+        "blue: 4",
+        "red: 3"
+      ],
+      "speech": "Try pairing each match with a miss. We have four matches and three misses. So the matches make up more than half of the available choices for this draw.",
+      "takeaway": "4 ways to match, 3 ways to miss."
+    },
+    "start": 3618,
+    "frames": 237,
+    "marks": [
+      [
+        7200,
+        67616,
+        "Try pairing each match with a miss."
+      ],
+      [
+        71816,
+        136328,
+        "We have four matches and three misses."
+      ],
+      [
+        140528,
+        272112,
+        "So the matches make up more than half of the available choices for this draw."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Interpret",
+      "headline": "Can we simplify?",
+      "kind": "equation",
+      "data": [
+        "4/7 = 4/7"
+      ],
+      "speech": "Look for a whole number bigger than one that divides both counts evenly. There is no such number here. So our answer is already in simplest form, four sevenths.",
+      "takeaway": "Simplest form: 4/7."
+    },
+    "start": 3855,
+    "frames": 268,
+    "marks": [
+      [
+        7200,
+        141856,
+        "Look for a whole number bigger than one that divides both counts evenly."
+      ],
+      [
+        146056,
+        197768,
+        "There is no such number here."
+      ],
+      [
+        201968,
+        309488,
+        "So our answer is already in simplest form, four sevenths."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Check",
+      "headline": "Check by counting the other color",
+      "kind": "fraction",
+      "data": [
+        3,
+        7
+      ],
+      "speech": "Now turn the question around. What chance do we have of getting red instead? The total stays at seven, but this time we count every miss and get three for the top number.",
+      "takeaway": "P(second red) = 3/7."
+    },
+    "start": 4123,
+    "frames": 270,
+    "marks": [
+      [
+        7200,
+        59936,
+        "Now turn the question around."
+      ],
+      [
+        64136,
+        136840,
+        "What chance do we have of getting red instead?"
+      ],
+      [
+        141040,
+        311024,
+        "The total stays at seven, but this time we count every miss and get three for the top number."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Check",
+      "headline": "Do both shares fill the whole?",
+      "kind": "equation",
+      "data": [
+        "4/7 + 3/7 = 7/7 = 1"
+      ],
+      "speech": "Every choice belongs to exactly one of the two colors. Add the top numbers and keep the bottom number fixed. Getting one whole tells us the two shares fit together with no gap and no overlap.",
+      "takeaway": "A match and a miss cover all possibilities."
+    },
+    "start": 4393,
+    "frames": 311,
+    "marks": [
+      [
+        7200,
+        107040,
+        "Every choice belongs to exactly one of the two colors."
+      ],
+      [
+        111240,
+        201352,
+        "Add the top numbers and keep the bottom number fixed."
+      ],
+      [
+        205552,
+        361200,
+        "Getting one whole tells us the two shares fit together with no gap and no overlap."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Challenge",
+      "headline": "Change just one rule",
+      "kind": "chain",
+      "data": [
+        "red",
+        "Put back",
+        "?"
+      ],
+      "speech": "Your turn to try a different version. Keep the same starting counts and the same first color, but draw with replacement. Would that make blue more likely or less likely than under our original rule?",
+      "takeaway": "What if we draw with replacement?"
+    },
+    "start": 4704,
+    "frames": 306,
+    "marks": [
+      [
+        7200,
+        68128,
+        "Your turn to try a different version."
+      ],
+      [
+        72328,
+        215688,
+        "Keep the same starting counts and the same first color, but draw with replacement."
+      ],
+      [
+        219888,
+        354032,
+        "Would that make blue more likely or less likely than under our original rule?"
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Challenge",
+      "headline": "Pause and write a fraction",
+      "kind": "cards",
+      "data": [
+        "Matches?",
+        "Total?"
+      ],
+      "speech": "Pause here and write down two numbers before you compare. Which objects can come up under the new rule? Circle the ones that would give you blue and write your fraction.",
+      "takeaway": "Use the same rule for both counts."
+    },
+    "start": 5010,
+    "frames": 240,
+    "marks": [
+      [
+        7200,
+        103456,
+        "Pause here and write down two numbers before you compare."
+      ],
+      [
+        107656,
+        172168,
+        "Which objects can come up under the new rule?"
+      ],
+      [
+        176368,
+        275184,
+        "Circle the ones that would give you blue and write your fraction."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Compare",
+      "headline": "With replacement",
+      "kind": "dots",
+      "data": [
+        "red",
+        "red",
+        "red",
+        "red",
+        "blue",
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "speech": "Let us work through that change together. This time we put the red object back. Counting both groups under this new rule gives us four matches out of eight choices.",
+      "takeaway": "Comparison only: 4/8 = 1/2."
+    },
+    "start": 5250,
+    "frames": 253,
+    "marks": [
+      [
+        7200,
+        70176,
+        "Let us work through that change together."
+      ],
+      [
+        74376,
+        142984,
+        "This time we put the red object back."
+      ],
+      [
+        147184,
+        290544,
+        "Counting both groups under this new rule gives us four matches out of eight choices."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Compare",
+      "headline": "What drives the difference?",
+      "kind": "equation",
+      "data": [
+        "With: 4/8",
+        "Without: 4/7"
+      ],
+      "speech": "Leaving out a red object removes a miss while keeping every match. The same matches now occupy a bigger share of a smaller total. That makes a match more likely without replacement.",
+      "takeaway": "The alternative is less likely."
+    },
+    "start": 5503,
+    "frames": 304,
+    "marks": [
+      [
+        7200,
+        133152,
+        "Leaving out a red object removes a miss while keeping every match."
+      ],
+      [
+        137352,
+        261768,
+        "The same matches now occupy a bigger share of a smaller total."
+      ],
+      [
+        265968,
+        352496,
+        "That makes a match more likely without replacement."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Review",
+      "headline": "Return to the original rule",
+      "kind": "chain",
+      "data": [
+        "red",
+        "Keep out",
+        "blue"
+      ],
+      "speech": "Back to our actual question, we draw without replacement. The comparison helped us see why that detail matters. Trace the arrows from the known result to our target, with four matches out of seven choices.",
+      "takeaway": "Without replacement: 4/7."
+    },
+    "start": 5807,
+    "frames": 321,
+    "marks": [
+      [
+        7200,
+        107040,
+        "Back to our actual question, we draw without replacement."
+      ],
+      [
+        111240,
+        202376,
+        "The comparison helped us see why that detail matters."
+      ],
+      [
+        206576,
+        372976,
+        "Trace the arrows from the known result to our target, with four matches out of seven choices."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Review",
+      "headline": "Teach it back",
+      "kind": "chain",
+      "data": [
+        "Update",
+        "Count all",
+        "Find matches"
+      ],
+      "speech": "Imagine explaining this to someone who missed the first minute. Tell them where the first object went. Then show them how you counted all available objects before picking out the matches.",
+      "takeaway": "Both counts must describe the same moment."
+    },
+    "start": 6128,
+    "frames": 296,
+    "marks": [
+      [
+        7200,
+        110624,
+        "Imagine explaining this to someone who missed the first minute."
+      ],
+      [
+        114824,
+        182920,
+        "Tell them where the first object went."
+      ],
+      [
+        187120,
+        342768,
+        "Then show them how you counted all available objects before picking out the matches."
+      ]
+    ]
+  },
+  {
+    "scene": {
+      "chapter": "Answer",
+      "headline": "Chance of blue next",
+      "kind": "equation",
+      "data": [
+        "P(second blue) = 4/7",
+        "Result = 4/7"
+      ],
+      "speech": "Given that red came first, the probability of blue next is four sevenths. For another problem like this, picture the instant before the next draw and count what you can actually pick.",
+      "takeaway": "P(second blue) = 4/7."
+    },
+    "start": 6424,
+    "frames": 289,
+    "marks": [
+      [
+        7200,
+        145440,
+        "Given that red came first, the probability of blue next is four sevenths."
+      ],
+      [
+        149640,
+        334472,
+        "For another problem like this, picture the instant before the next draw and count what you can actually pick."
+      ]
+    ]
+  }
+]
