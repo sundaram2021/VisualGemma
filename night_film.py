@@ -261,7 +261,7 @@ def measures(s,k,p,t):
     if s in ('stretch','stretchEnd','complement'):
         z=ease((p-.31)*2.1) if s=='stretch' else 1
         w=lerp(176,1408/7,z)
-        word(im,960,175,'Same four moons',90)
+        word(im,960,175,'Given that red stayed out' if s=='complement' else 'Same four moons',90)
         if s=='stretch' and 0<z<1:
             puck(im,1488+222*z,515-225*z,64)
         for j in range(8):
@@ -281,8 +281,9 @@ def measures(s,k,p,t):
         d.ellipse((960-w,299,960+w,747),GOLD,outline=CREAM,width=8)
         if q>.24:word(im,960,521,'H' if cos(p*pi*6)>0 else 'T',200,INK,limit=1.35*w)
         word(im,960,878,'Fair, independent flips: ½',62,CREAM,'ink')
-    elif s=='secret':
-        word(im,960,167,'What if I hide the first pick?',72)
+    elif s in ('secret','reveal'):
+        lift=ease((p-.28)*3) if s=='reveal' else 0
+        word(im,960,167,'Now you know: red is out' if lift>.65 else 'What if I hide the first pick?',72)
         put(im,bag(560),241,323)
         shift=round(105*(1-ease(p*2.6))) if k==39 else 0
         cup=Image.new('RGBA',SIZE)
@@ -291,8 +292,10 @@ def measures(s,k,p,t):
         path(cup,'M 1050 756 L 1108 366 Q 1295 332 1452 366 L 1520 756 Q 1290 815 1050 756 Z','#a75538',GOLD,8)
         glass.ellipse((1106,327,1456,405),'#ce8257',outline=GOLD,width=6)
         word(cup,1280,576,'?',169,CREAM,'ink')
-        put(im,cup,0,-shift)
-        word(im,960,912,'One out. Color unknown.',56,LIGHT,'type')
+        if lift:
+            puck(im,1281,642,123)
+        put(im,cup,round(910*lift),-shift-round(177*sin(pi*lift)))
+        word(im,960,912,'4 blue out of 7 left' if lift>.65 else 'One out. Color unknown.',56,LIGHT,'type')
     else:
         choice={'split':('Same first pick. Different rules.',[('Keep red out',4,7),('Put red back',4,8)]),
                 'compare':('Which game would you play?',[('Red out',4,7),('Blue out',3,7),('Put it back',4,8)]),
@@ -320,7 +323,7 @@ def frame(k,part,j):
         im=front(s,k,p,t,part['mouth'][j] if part['speaker']=='Mira' else 0)
     elif s in ('line','doors','doorsWin','unavailable','fraction'):
         im=doors(s,p,t)
-    elif s in ('stretch','stretchEnd','complement','split','coin','compare','secret','branches','average'):
+    elif s in ('stretch','stretchEnd','complement','split','coin','compare','secret','reveal','branches','average'):
         im=measures(s,k,p,t)
     else:
         im=pairs(s,k,p,t)

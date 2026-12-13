@@ -33,7 +33,7 @@ CHAPTERS = [
 ('fraction','Mira',"Exactly. Seven possible picks goes on the bottom. Four winning picks goes on top. Four sevenths.",.45),
 ('stretch','Mira',"Here's the bit I find beautiful. Watch the blue part as we go from four out of eight to four out of seven.",.3),
 ('stretchEnd','Mira',"The same four pieces now take up a bigger share of the whole. A little over fifty seven percent.",.55),
-('complement','Mira',"And the three suns account for the other three sevenths. Together, all seven possibilities are spoken for.",.45),
+('complement','Mira',"Given that red came out and stayed out, blue gets four sevenths and red gets three sevenths. That's conditional probability. We're counting only what's possible now.",.45),
 ]),
 ('Is blue due?', [
 ('protest','Jules',"So after red, blue is due? Like when a coin lands on heads five times?",.35),
@@ -55,7 +55,7 @@ CHAPTERS = [
 ('secret','Mira',"Try it. This time I'll hide my piece under this cup. You know I took one out. You don't know which color.",1.25),
 ('branches','Mira',"If I took red, you get four chances in seven. If I took blue, you get three chances in seven. And those two stories are equally likely.",.65),
 ('average','Mira',"Put the stories side by side. Seven winning chances across fourteen equally likely possibilities. You're right back at half.",.9),
-('secret','Jules',"So the helpful part isn't going second. It's getting to see that you took a red one, and knowing it stays out.",.4),
+('reveal','Jules',"So the helpful part isn't going second. It's getting to see that you took a red one, and knowing it stays out.",.4),
 ('host','Mira',"That's the heart of conditional probability. When somebody tells you what happened, ask yourself, which possibilities are still open to me?",.45),
 ('park','Mira',"Back to my original offer. You can take the first turn, or play after you've seen me take a red sun and keep it.",.65),
 ('prize','Jules',"I'll take the second turn. Four sevenths beats a half.",.45),

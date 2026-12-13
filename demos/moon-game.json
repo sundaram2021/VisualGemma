@@ -1,6 +1,6 @@
 {
-  "frames": 7558,
-  "seconds": 314.9166666666667,
+  "frames": 7644,
+  "seconds": 318.5,
   "size": [
     1920,
     1080
@@ -13,7 +13,7 @@
     "Your turn"
   ],
   "lines": 48,
-  "lufs": "-16.90",
+  "lufs": "-16.87",
   "peak_dbtp": "-1.62",
-  "sha256": "2b8a6d2d59417ae7d367c79afab3f926a270184998f1314867900a0591d0d6a6"
+  "sha256": "76a77dcae4d6c91108bc68e7ae8a68fe7aa529aaf709b885e13335e1cdf69ac6"
 }

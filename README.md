@@ -2,7 +2,7 @@
 
 [![The Moon Game: conditional probability at the night market](demos/moon-game-cover.jpg)](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/moon-game.mp4)
 
-**The Moon Game** · [Watch the 5:15 film](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/moon-game.mp4) · [Scene gallery](demos/moon-game-preview.jpg) · [English captions](demos/moon-game.srt) · [Earlier diagram version](demos/two-draws.mp4)
+**The Moon Game** · [Watch the 5:19 film](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/moon-game.mp4) · [Scene gallery](demos/moon-game-preview.jpg) · [English captions](demos/moon-game.srt) · [Earlier diagram version](demos/two-draws.mp4)
 
 [Watch Two Draws](https://raw.githubusercontent.com/sundaram2021/VisualGemma/main/demos/two-draws.mp4) · [Scene gallery](demos/two-draws-preview.jpg) · [V6 results](pilot-run/v6.md)
 
