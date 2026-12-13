@@ -37,7 +37,14 @@ def chapters(slug='backpack-discount'):
         image=BytesIO()
         sheet.save(image,format='JPEG',quality=93)
         group=script[4*i:4*i+4]
-        request=('Explain conditional probability with four red and four blue objects. First red stays out; compare both replacement rules. ' if slug=='two-draws' else 'Explain sale prices to a beginner. ')
+        if slug=='two-draws':
+            goal = ('Introduce the question and initial inventory.', 'Explain the first removal.',
+                    'Build the updated counts without replacement.', 'Explain the resulting fraction and its complement.',
+                    'Check the sum and introduce a comparison with replacement.', 'Compare and return to the original rule.')[i]
+            request = ('Lesson context: initially four red and four blue. Red was drawn first and stays out '
+                       'except in the explicit comparison with replacement. Section objective: '+goal+' ')
+        else:
+            request = 'Explain sale prices to a beginner. '
         row=dict(prompt=request+'Review this group of four scenes only: '+group[0]['chapter'],
                  code='',checks=['Frames are pairs per scene. Cells and bars fill progressively. Check final values, explanations and readability.'],
                  narration=' '.join(s['speech'] for s in group))

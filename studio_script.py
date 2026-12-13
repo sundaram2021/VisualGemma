@@ -123,9 +123,9 @@ def _draw(args, shots):
          f'With {choices} available, how many would make us say we got {target}?',
          f'Numerator = {n} matching choices.')
     beat('Build', 'Read the fraction aloud', 'fraction', [n, d],
-         f'Say it with me, {w[n]} out of {w[d]}. That little word out reminds us that the matches already belong to the total. '
-         'We never add them to the total again.',
-         f'P(second {target}) = {n}/{d}.')
+          f'We started with {w[na]} {a} and {w[nb]} {b}. We drew {first} {mode.lower()}. '
+          f'Now {w[n]} out of {w[d]} choices give us {target}. The matches are already part of the total.',
+          f'Start: {na} {a}, {nb} {b}. {mode}: {n}/{d}.')
     if n == 0:
         meaning = f'No available object is {target}. Even if we could try every available choice in turn, none would work. That makes the probability zero, which means this result is impossible.'
     elif n == d:
@@ -158,11 +158,11 @@ def _draw(args, shots):
          'Pause here and write down two numbers before you compare. Which objects can come up under the new rule? '
          f'Circle the ones that would give you {target} and write your fraction.',
          'Use the same rule for both counts.')
-    beat('Compare', alt_mode, *(shots[1] if replace else shots[0])[:2],
-         f'Let us work through that change together. This time we ' + ('keep' if replace else 'put')
-         + f' the {first} object ' + ('out' if replace else 'back')
-         + f'. Counting both groups under this new rule gives us {count(alt_n, "match", "matches")} out of {count(alt_d, "choice", "choices")}.',
-         f'Comparison only: {alt_n}/{alt_d} = {alternative}.')
+    beat('Compare', 'Compare both rules', 'equation',
+          [f'{mode}: {n}/{d}', f'{alt_mode}: {alt_n}/{alt_d}'],
+          f'For the original rule, we counted {w[n]} out of {w[d]}. '
+          f'This time we draw {alt_mode.lower()}. Now we have {w[alt_n]} matches out of {w[alt_d]} choices, giving us {_spoken(alternative)}.',
+          f'Compare the chance of {target} under both rules.')
     beat('Compare', 'What drives the difference?', 'equation',
          [f'With: {hits}/{total}', f'Without: {removed_hits}/{total-1}'],
          (f'Leaving out a {first} object removes a match but keeps every miss. '
