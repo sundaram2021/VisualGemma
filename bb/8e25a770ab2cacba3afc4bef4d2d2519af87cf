@@ -1,0 +1,27 @@
+studio_script.py
+  s_81ba8fadf25db5::t_c41c34b9121863 96-97
+demos/two-draws.srt
+  s_81ba8fadf25db5::t_e5085c6001f9ca 82-83,86-87,90-91,94-95,98-99,102-103,106-107,110-111,114-115,118-119,122-123,126-127,130-131,134-135,138-139,142-143,146-147,150-151,154-155,158-159,162-163,166-167,170-171,174-175,178-179,182-183,186-187,190-191,194-195,198-199,202-203,206-207,210-211,214-215,218-219,222-223,226-227,230-231,234-235,238-239,242-243,246-247,250-251,254-255,258-259,262-263,266-267,270-271,274-275,278-279,282-283,286-290
+demos/two-draws-timeline.json
+  s_81ba8fadf25db5::t_e5085c6001f9ca 219-220,223,237-243,258,295,326,358,390,422,459,490,522,553,586,618,650,682,715,748,780
+pilot-run/v6.md
+  s_81ba8fadf25db5::t_dedd8599943f8d 17
+review_lesson.py
+  s_81ba8fadf25db5::t_c41c34b9121863 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bb8e25a770ab2cacba3afc4bef4d2d2519af87cf",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
