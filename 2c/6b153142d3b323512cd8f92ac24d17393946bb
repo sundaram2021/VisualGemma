@@ -1,0 +1,31 @@
+.github/workflows/train-v6.yml
+  s_81ba8fadf25db5::t_396694c80694f1 1-68
+v6_holdout.jsonl
+  s_81ba8fadf25db5::t_70fccd66dc4ac7 1-24
+transfer_data.py
+  s_81ba8fadf25db5::t_70fccd66dc4ac7 1-138
+training/train_visualgemma.py
+  s_81ba8fadf25db5::t_164286018e69f7 62
+training/launch_hf_job.py
+  s_81ba8fadf25db5::t_164286018e69f7 50
+train_v5.py
+  s_81ba8fadf25db5::t_164286018e69f7 65-71,73,87-90,95,104,109,112,115-116,118,123-124,134,136-137,139,145,147,150-152,163,166
+train_v6.py
+  s_81ba8fadf25db5::t_164286018e69f7 1-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2c6b153142d3b323512cd8f92ac24d17393946bb",
+  "prompts": {},
+  "sessions": {
+    "s_81ba8fadf25db5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d999c9db9fferi0AnDHbw1tARR",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Sundaram Kumar Jha <jhasundaram@outlook.com>"
+    }
+  }
+}
